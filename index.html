@@ -60,11 +60,28 @@ header .hand{color:var(--soft)}
 #qotd .lbl{font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 #qotd blockquote{margin:0;font-family:var(--disp);font-size:1.25rem;line-height:1.4;text-wrap:balance}
 #qotd cite{font-style:normal;font-weight:800;color:var(--berry)}
-.dtabs{display:flex;gap:6px;margin-bottom:10px}
+.dtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .dtabs button{flex:1;min-width:0;background:transparent;border:2px solid rgba(255,249,238,.35);color:#fff9ee;padding:7px 6px;font-family:var(--body);font-weight:800;font-size:.9rem;white-space:nowrap;border-radius:999px;cursor:pointer}
 .dtabs button[aria-selected=true]{background:#e6a84a;border-color:#e6a84a;color:#2b1a0e}
 .board #linkNote,.board #links li.empty{color:rgba(255,249,238,.78)}
-#sLinks{display:flex;flex-direction:column;gap:10px}
+#sLinks,#sSpecials{display:flex;flex-direction:column;gap:10px}
+.dtabs button.rec::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#e0453a;animation:recblink 1s steps(2,start) infinite}
+@keyframes recblink{50%{opacity:.2}}
+.spview{position:relative;aspect-ratio:4/3;max-width:100%;border-radius:10px;overflow:hidden;background:#161a17;border:2px solid rgba(255,249,238,.25)}
+.spview video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.spview .off{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,249,238,.6);font-weight:800}
+.spview .rec{position:absolute;top:8px;left:8px;background:#e0453a;color:#fff;font-weight:800;font-size:.8rem;padding:2px 8px;border-radius:999px}
+#spPlay{width:100%;aspect-ratio:4/3;border-radius:10px;background:#000;object-fit:cover}
+#spDone{display:flex;flex-direction:column;gap:10px}
+.sprow{display:flex;gap:10px;flex-wrap:wrap}
+.sprow label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:.9rem}
+.sprow select{padding:5px 8px;max-width:100%}
+#spNote,#vaultList .meta{color:rgba(255,249,238,.78);font-size:.85rem}
+#vaultList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+#vaultList li{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1px dashed rgba(255,249,238,.3);min-width:0}
+#vaultList li.empty{border:0;text-align:center;color:rgba(255,249,238,.78);padding:12px 0}
+#vaultList b{overflow-wrap:anywhere}
+#vaultList video{width:100%;aspect-ratio:4/3;border-radius:10px;background:#000;object-fit:cover}
 #sClock{flex:1;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:14px 0 8px;container-type:inline-size}
 .clockface{display:flex;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap;font-family:var(--disp);font-variant-numeric:tabular-nums;font-size:clamp(2.4rem,20cqw,5rem);line-height:1.1;letter-spacing:0}
 #ckAmpm{font-size:clamp(1rem,6cqw,1.8rem)}
@@ -221,10 +238,22 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 </div>
 <div class="side-col">
 <section class="board side-timer" id="p-timer" aria-labelledby="hM">
- <div class="dtabs" role="tablist" id="dtabs" aria-label="Appetizers and Beverages">
-  <button role="tab" data-s="timer" id="hM">Appetizers</button><button role="tab" data-s="sides">Beverages</button>
+ <div class="dtabs" role="tablist" id="dtabs" aria-label="Snacks, Sides, Specials and the 86'D Collection">
+  <button role="tab" data-s="timer" id="hM">Snacks</button><button role="tab" data-s="sides">Sides</button><button role="tab" data-s="specials">Specials</button><button role="tab" data-s="vault">86'D Collection</button>
  </div>
  <div id="sTimer"><div id="timers"></div></div>
+ <div id="sSpecials" hidden>
+  <input type="text" id="spTitle" maxlength="60" autocomplete="off" placeholder="What are you working on?" aria-label="Session name">
+  <div class="spview"><video id="spLive" muted playsinline></video><span class="rec" id="spRec" hidden>REC <b id="spClock">0:00</b></span><span class="off" id="spOff">Camera is off</span></div>
+  <div class="pickrow"><button type="button" class="brew" id="spStart">Start session</button><button type="button" class="brew" id="spStop" hidden>End session</button></div>
+  <small id="spNote" role="status">Your camera records the session on this device. Nothing is uploaded.</small>
+  <div id="spDone" hidden>
+   <video id="spPlay" playsinline controls></video>
+   <div class="sprow"><label>Montage speed <select id="spSpeed"><option value="1">1x</option><option value="4" selected>4x</option><option value="8">8x</option><option value="16">16x</option></select></label><label>Music <select id="spMusic"></select></label></div>
+   <div class="pickrow"><button type="button" class="add" id="spSave">Save to 86'D Collection</button><button type="button" id="spShare">Share</button><button type="button" id="spTrash">86'D</button></div>
+  </div>
+ </div>
+ <div id="sVault" hidden><ul id="vaultList"></ul></div>
  <div id="sLinks" hidden>
   <form id="linkForm"><input type="text" id="linkText" inputmode="url" autocomplete="off" placeholder="Paste a link, press Enter" aria-label="Link"></form>
   <small id="linkNote" role="status">Paste a link, then press Enter to save it.</small>
@@ -437,7 +466,7 @@ function setTimer(i,sec){sec=Math.max(1,Math.min(999*60+59,Math.round(sec)||0));
  saveT();paintTimers()}
 function runTimer(i){const t=tms[i];if(t.left<=0)t.left=t.total;t.end=Date.now()+t.left*1000;t.rang=false;wake();saveT();paintTimers()}
 /* a habit's own duration loads into the Appetizer and starts it */
-function startAppetizer(sec,habit){setTimer(0,sec);tms[0].habit=habit||'';runTimer(0);$('p-timer').scrollIntoView({block:'nearest'})}
+function startAppetizer(sec,habit){if(sTab!=='timer'){sTab='timer';try{localStorage.setItem('smc-top',sTab)}catch(e){}renderSides()}setTimer(0,sec);tms[0].habit=habit||'';runTimer(0);$('p-timer').scrollIntoView({block:'nearest'})}
 $('timers').addEventListener('click',e=>{
  const el=e.target.closest('.tm');if(!el)return;const i=+el.dataset.i,t=tms[i];
  if(e.target.closest('.start')){
@@ -495,11 +524,156 @@ $('linkForm').onsubmit=e=>{e.preventDefault();addLink(true)};
 $('links').addEventListener('change',e=>{const i=items[e.target.dataset.color];if(i&&HEX.test(e.target.value))put({...i,color:e.target.value})});
 
 /* ---------- Sides tabs, and a clock that shows the exact time ---------- */
+/* ---------- Specials: camera sessions, music samples and the 86'D Collection ---------- */
+const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('smc-vault',1);q.onupgradeneeded=()=>q.result.createObjectStore('sessions',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const idbDo=(mode,fn)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('sessions',mode),r=fn(t.objectStore('sessions'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+const dbPut=x=>idbDo('readwrite',o=>o.put(x)),dbAll=()=>idbDo('readonly',o=>o.getAll()),dbDel=id=>idbDo('readwrite',o=>o.delete(id));
+
+let AC=null,musicOff=null;
+const actx=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function tone(c,out,f,t,d,type,v,a,r){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(.0001,t+d,r);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+r*8);return o}
+function bus(c,out,lpHz,vol){const g=c.createGain(),lp=c.createBiquadFilter();g.gain.value=vol;lp.type='lowpass';lp.frequency.value=lpHz;g.connect(lp);lp.connect(out);return{g,off(){g.disconnect();lp.disconnect()}}}
+const MUSIC={
+ none:{name:'No music'},
+ rain:{name:'Rain on the window',start(c,out){const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const n=c.createBufferSource();n.buffer=b;n.loop=true;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;const x=bus(c,out,2400,.3);n.connect(hp);hp.connect(x.g);n.start();return()=>{try{n.stop()}catch(e){}x.off()}}},
+ pad:{name:'Warm pad',start(c,out){const x=bus(c,out,900,.5),ch=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,66]];let i=0;
+  const play=()=>{const t=c.currentTime+.05;ch[i++%4].forEach(m=>[-6,6].forEach(dt=>{tone(c,x.g,hz(m),t,6.5,'sawtooth',.05,1.6,1.2).detune.value=dt}))};play();const id=setInterval(play,6000);return()=>{clearInterval(id);x.off()}}},
+ keys:{name:'Lo-fi keys',start(c,out){const x=bus(c,out,1600,.55),sc=[69,72,74,76,79,81,84],bass=[45,41,48,43];let n=0;
+  const step=()=>{const t=c.currentTime+.05;if(n%8===0)tone(c,x.g,hz(bass[(n/8)%4]),t,1.6,'triangle',.22,.02,.25);if(Math.random()<.7){const m=sc[Math.floor(Math.random()*sc.length)];tone(c,x.g,hz(m),t,.25,'triangle',.12,.01,.25);tone(c,x.g,hz(m)*2,t,.1,'sine',.03,.01,.1)}n++};step();const id=setInterval(step,420);return()=>{clearInterval(id);x.off()}}},
+ drive:{name:'Night drive',start(c,out){const x=bus(c,out,1400,.5),roots=[33,29,36,31],arp=[0,7,12,7,15,12,7,3];let n=0;
+  const step=()=>{const t=c.currentTime+.05,r=roots[Math.floor(n/16)%4];tone(c,x.g,hz(r),t,.22,'sawtooth',.16,.01,.08);tone(c,x.g,hz(r+24+arp[n%8]),t,.15,'square',.03,.005,.06);n++};step();const id=setInterval(step,300);return()=>{clearInterval(id);x.off()}}}
+};
+function stopMusic(){if(musicOff){musicOff();musicOff=null}}
+function startMusic(key,dest){stopMusic();const m=MUSIC[key];if(!m||!m.start)return null;const c=actx(),mg=c.createGain();mg.gain.value=.8;mg.connect(dest||c.destination);const stop=m.start(c,mg);const off=()=>{stop();mg.disconnect()};if(!dest)musicOff=off;return off}
+document.getElementById('spMusic').innerHTML=Object.keys(MUSIC).map(k=>'<option value="'+k+'">'+MUSIC[k].name+'</option>').join('');
+
+function bindPlayer(v,cfg){
+ v.addEventListener('loadedmetadata',()=>{if(v.duration===Infinity){v.currentTime=1e7;v.addEventListener('timeupdate',()=>{v.currentTime=0},{once:true})}});
+ v.addEventListener('play',()=>{v.playbackRate=cfg().speed;startMusic(cfg().music)});
+ v.addEventListener('pause',stopMusic);v.addEventListener('ended',stopMusic);
+}
+const mmss=sec=>{sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+const spNote=t=>{$('spNote').textContent=t};
+const spMime=()=>['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+let recorder=null,recStream=null,recChunks=[],recT0=0,recClock=0,draft=null,draftUrl='';
+
+function recUi(on){
+ $('spRec').hidden=!on;$('spOff').hidden=on;$('spStart').hidden=on;$('spStop').hidden=!on;$('spTitle').disabled=on;
+ $('dtabs').querySelector('[data-s=specials]').classList.toggle('rec',on);
+ if(!on){$('spLive').srcObject=null;$('spClock').textContent='0:00'}
+}
+function clearDraft(){
+ stopMusic();if(draftUrl)URL.revokeObjectURL(draftUrl);draftUrl='';draft=null;
+ const p=$('spPlay');p.pause();p.removeAttribute('src');p.load();$('spDone').hidden=true;
+}
+async function spStart(){
+ if(recorder)return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){spNote("This browser can't record from a camera. Try a recent Chrome, Edge, Firefox or Safari.");return}
+ clearDraft();
+ try{recStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false})}
+ catch(e){spNote(e&&e.name==='NotFoundError'?'No camera found on this device.':'The camera is blocked here. Allow camera access in your browser, or open the live site at sunday-motor-co.onrender.com.');return}
+ const mime=spMime();let r;
+ try{r=new MediaRecorder(recStream,mime?{mimeType:mime,videoBitsPerSecond:350000}:{videoBitsPerSecond:350000})}
+ catch(e){recStream.getTracks().forEach(t=>t.stop());recStream=null;spNote("Recording isn't supported in this browser.");return}
+ recChunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};r.onstop=spFinish;recorder=r;
+ const lv=$('spLive');lv.srcObject=recStream;lv.play().catch(()=>{});
+ r.start(2000);recT0=Date.now();recUi(true);spNote('Recording. You can switch tabs. Sessions end by themselves after 60 minutes.');
+ recClock=setInterval(()=>{const s=(Date.now()-recT0)/1000;$('spClock').textContent=mmss(s);if(s>=3600)spStop()},500);
+}
+function spStop(){if(recorder&&recorder.state!=='inactive')recorder.stop()}
+function spFinish(){
+ clearInterval(recClock);const secs=(Date.now()-recT0)/1000;
+ if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;recorder=null;recUi(false);
+ const blob=new Blob(recChunks,{type:(recChunks[0]&&recChunks[0].type)||'video/webm'});recChunks=[];
+ if(secs<2||!blob.size){spNote('That was too short to keep. Start another session.');return}
+ draft={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:$('spTitle').value.trim()||'Untitled session',secs,blob,when:Date.now()};
+ draftUrl=URL.createObjectURL(blob);$('spPlay').src=draftUrl;$('spDone').hidden=false;
+ spNote('Session recorded: '+mmss(secs)+'. Pick a montage speed and some music, then save it.');
+}
+$('spStart').onclick=spStart;$('spStop').onclick=spStop;
+const draftCfg=()=>({speed:+$('spSpeed').value,music:$('spMusic').value});
+bindPlayer($('spPlay'),draftCfg);
+$('spSpeed').onchange=()=>{$('spPlay').playbackRate=draftCfg().speed};
+$('spMusic').onchange=()=>{if(!$('spPlay').paused)startMusic(draftCfg().music)};
+
+function twoStep(btn,fn){
+ if(btn.dataset.armed){clearTimeout(+btn.dataset.armed);delete btn.dataset.armed;btn.textContent=btn.dataset.label;fn();return}
+ btn.dataset.label=btn.textContent;btn.textContent='Sure?';
+ btn.dataset.armed=setTimeout(()=>{delete btn.dataset.armed;btn.textContent=btn.dataset.label},3000);
+}
+$('spTrash').onclick=e=>twoStep(e.currentTarget,()=>{clearDraft();spNote("86'D. That session is gone.")});
+$('spSave').onclick=async()=>{
+ if(!draft)return;const rec={...draft,...{speed:draftCfg().speed,music:draftCfg().music}};
+ try{await dbPut(rec)}catch(e){spNote("Couldn't save the session. Your browser may be blocking storage here.");return}
+ clearDraft();spNote("Saved to the 86'D Collection.");
+};
+
+/* a finished montage: the video at montage speed with the chosen music mixed in, as one file */
+function exportMontage(s,onp){
+ return new Promise((resolve,reject)=>{
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;const url=URL.createObjectURL(s.blob);v.src=url;
+  const cap=v.captureStream||v.mozCaptureStream;
+  if(!cap||!window.MediaRecorder){URL.revokeObjectURL(url);reject(new Error("This browser can't make the montage file. Try Chrome or Edge."));return}
+  let off=null,tick=0;const done=(fn,x)=>{clearInterval(tick);if(off)off();URL.revokeObjectURL(url);fn(x)};
+  v.onloadedmetadata=()=>{
+   const vs=cap.call(v),tracks=[...vs.getVideoTracks()];
+   if(s.music&&s.music!=='none'){const c=actx(),d=c.createMediaStreamDestination();off=startMusic(s.music,d);tracks.push(...d.stream.getAudioTracks())}
+   const mime=spMime(),chunks=[];let mr;
+   try{mr=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:900000}:{videoBitsPerSecond:900000})}catch(e){done(reject,e);return}
+   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+   mr.onstop=()=>done(resolve,new Blob(chunks,{type:mr.mimeType||'video/webm'}));
+   v.onended=()=>{if(mr.state!=='inactive')mr.stop()};
+   v.playbackRate=s.speed||1;mr.start(1000);
+   tick=setInterval(()=>{if(onp)onp(Math.min(1,v.currentTime/Math.max(1,s.secs)))},400);
+   v.play().catch(e=>done(reject,e));
+  };
+  v.onerror=()=>done(reject,new Error("Couldn't read that session."));
+ });
+}
+async function shareSession(s,btn){
+ const old=btn.textContent;btn.disabled=true;btn.textContent='Preparing…';
+ try{
+  const blob=await exportMontage(s,p=>{btn.textContent='Preparing '+Math.round(p*100)+'%'});
+  const name=((s.title||'session').replace(/[^\w -]+/g,'').trim()||'session')+(/mp4/.test(blob.type)?'.mp4':'.webm');
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:s.title});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);spNote('Your montage was saved as a file. Send it to anyone you like.')}
+ }catch(e){if(!e||e.name!=='AbortError')spNote((e&&e.message)||"Couldn't share that session.")}
+ finally{btn.textContent=old;btn.disabled=false}
+}
+$('spShare').onclick=()=>{if(draft)shareSession({...draft,...draftCfg()},$('spShare'))};
+
+let vaultUrls=[];
+async function renderVault(){
+ const ul=$('vaultList');vaultUrls.forEach(u=>URL.revokeObjectURL(u));vaultUrls=[];ul.replaceChildren();
+ let rows=[];try{rows=await dbAll()}catch(e){}
+ rows.sort((a,b)=>b.when-a.when);
+ if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent="Nothing in the 86'D Collection yet. End a session in Specials and save it here.";ul.append(li);return}
+ rows.forEach(s=>{
+  const li=document.createElement('li'),b=document.createElement('b'),m=document.createElement('small'),row=document.createElement('div'),slot=document.createElement('div');
+  b.textContent=s.title;m.className='meta';
+  m.textContent=new Date(s.when).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · '+mmss(s.secs)+' · '+s.speed+'x · '+((MUSIC[s.music]||MUSIC.none).name);
+  row.className='pickrow';
+  const play=document.createElement('button'),share=document.createElement('button'),del=document.createElement('button');
+  play.type=share.type=del.type='button';play.className='brew';play.textContent='Play montage';share.textContent='Share';del.textContent="86'D";
+  play.onclick=()=>{
+   if(slot.firstChild){slot.replaceChildren();stopMusic();play.textContent='Play montage';return}
+   const v=document.createElement('video'),u=URL.createObjectURL(s.blob);vaultUrls.push(u);v.src=u;v.controls=true;v.playsInline=true;
+   bindPlayer(v,()=>({speed:s.speed,music:s.music}));slot.append(v);play.textContent='Close';v.play().catch(()=>{});
+  };
+  share.onclick=()=>shareSession(s,share);
+  del.onclick=()=>twoStep(del,async()=>{try{await dbDel(s.id)}catch(e){}renderVault()});
+  row.append(play,share,del);li.append(b,m,row,slot);ul.append(li);
+ });
+}
+
 let sTab='timer';try{sTab=localStorage.getItem('smc-top')||sTab}catch(e){}
 function renderSides(){
- if(sTab!=='sides')sTab='timer';
+ if(!['sides','specials','vault'].includes(sTab))sTab='timer';
  $('dtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sTab));
- $('sTimer').hidden=sTab!=='timer';$('sLinks').hidden=sTab!=='sides';
+ $('sTimer').hidden=sTab!=='timer';$('sLinks').hidden=sTab!=='sides';$('sSpecials').hidden=sTab!=='specials';$('sVault').hidden=sTab!=='vault';if(sTab==='vault')renderVault();
 }
 /* quote of the day: one quote per calendar day, the same all day */
 const QUOTES=[["Well begun is half done.", "Proverb"], ["We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "Will Durant"], ["It does not matter how slowly you go as long as you do not stop.", "Confucius"], ["Start where you are. Use what you have. Do what you can.", "Arthur Ashe"], ["The journey of a thousand miles begins with a single step.", "Lao Tzu"], ["Genius is one percent inspiration and ninety-nine percent perspiration.", "Thomas Edison"], ["Education is the most powerful weapon which you can use to change the world.", "Nelson Mandela"], ["The mind is not a vessel to be filled, but a fire to be kindled.", "Plutarch"], ["Nothing in life is to be feared, it is only to be understood.", "Marie Curie"], ["Success is the sum of small efforts, repeated day in and day out.", "Robert Collier"], ["You miss 100% of the shots you don't take.", "Wayne Gretzky"], ["The expert in anything was once a beginner.", "Helen Hayes"], ["Fall seven times, stand up eight.", "Japanese proverb"], ["An investment in knowledge pays the best interest.", "Benjamin Franklin"], ["Perseverance is not a long race; it is many short races one after the other.", "Walter Elliot"], ["What we learn with pleasure we never forget.", "Alfred Mercier"], ["Knowing is not enough; we must apply. Willing is not enough; we must do.", "Johann Wolfgang von Goethe"], ["A year from now you may wish you had started today.", "Karen Lamb"], ["The best way to predict the future is to invent it.", "Alan Kay"], ["Do what you can, with what you have, where you are.", "Theodore Roosevelt"], ["Do the difficult things while they are easy and do the great things while they are small.", "Lao Tzu"], ["The only thing we have to fear is fear itself.", "Franklin D. Roosevelt"], ["Small deeds done are better than great deeds planned.", "Peter Marshall"]];
