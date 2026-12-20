@@ -20,23 +20,42 @@ nav.dock a{display:grid;place-items:center;width:58px;height:46px;border-radius:
 nav.dock a[aria-current=page]{background:var(--ink);color:#2b1a0e}
 nav.dock a:hover{color:var(--ink)}nav.dock a[aria-current=page]:hover{color:#2b1a0e}
 .hint{margin:0;text-align:center;color:var(--soft);font-size:.9rem;overflow-wrap:anywhere}
+.viewer{position:fixed;inset:0;z-index:50;background:#000;color:#fff}
+.viewer video{width:100%;height:100%;object-fit:cover;display:block}
+.vtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top,0px)) 14px 28px;background:linear-gradient(#000a,transparent)}
+.avatar{width:42px;height:42px;border-radius:50%;background:#f6ead8;color:#2b1a0e;display:grid;place-items:center;font:400 1.3rem "Young Serif",Georgia,serif;flex:none}
+.who{display:flex;flex-direction:column;min-width:0;text-shadow:0 1px 3px #000a}.who b,.who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbtn{background:#0008;border:0;color:#fff;border-radius:999px;padding:8px 14px;font-weight:800}
+.vtop .vbtn{margin-left:auto;width:40px;height:40px;padding:0}
+.vbot{position:absolute;left:0;bottom:0;display:flex;flex-direction:column;padding:60px 18px max(20px,env(safe-area-inset-bottom,0px)) 18px;background:linear-gradient(transparent,#000a);right:0;text-shadow:0 1px 3px #000a}
+.vbot small{font-size:.75rem;letter-spacing:.14em;font-weight:700;opacity:.9}
+.vbot strong{font:400 2.4rem/1.1 "Young Serif",Georgia,serif}
+.vdel{position:absolute;right:16px;bottom:max(20px,env(safe-area-inset-bottom,0px))}
 
-h1{font:400 2rem/1.2 "Young Serif",Georgia,serif;margin:0}
 .wrap{align-items:stretch}
-#vaultList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
-#vaultList li{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;min-width:0}
-#vaultList li.empty{text-align:center;color:var(--soft);border-style:dashed}
-#vaultList b{overflow-wrap:anywhere}#vaultList .meta{color:var(--soft)}
-#vaultList .pickrow{display:flex;gap:8px}
-#vaultList button{padding:6px 16px}
-#vaultList .brew{background:var(--honey);border-color:var(--honey);color:#2b1a0e}
-#vaultList video{width:100%;aspect-ratio:4/3;border-radius:14px;background:#000;object-fit:cover}
+h1{font:400 1.8rem/1.2 "Young Serif",Georgia,serif;margin:0;text-align:center}
+.me{display:flex;align-items:center;gap:16px;justify-content:center}
+.big{width:84px;height:84px;border-radius:50%;background:#f6ead8;color:#2b1a0e;display:grid;place-items:center;font:400 2.2rem "Young Serif",Georgia,serif;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,auto);gap:8px 22px;text-align:center}
+.stats b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}.stats small{color:var(--soft)}
+.sub{margin:0;color:var(--soft);font-size:.9rem}
+#vaultList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#vaultList li{min-width:0}
+#vaultList li.empty{grid-column:1/-1;text-align:center;color:var(--soft);border:1px dashed var(--line);border-radius:18px;padding:24px 12px}
+.tile{position:relative;display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;border-radius:6px;background:var(--panel) center/cover no-repeat;overflow:hidden}
+.tile:hover{border:0;filter:brightness(1.1)}
+.tlen{position:absolute;left:8px;bottom:6px;font-size:.78rem;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+.tname{position:absolute;left:6px;right:6px;top:6px;font-size:.72rem;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.go{background:var(--honey);border-color:var(--honey);color:#2b1a0e;text-decoration:none;text-align:center;padding:10px 20px;border-radius:999px;font-weight:800}
 </style></head>
 <body>
 <main class="wrap">
- <h1>Your sessions</h1>
- <p class="hint" style="text-align:left">Each session is condensed to about 9 seconds. Sessions stay on this device and only you can see them. Delete is available once a session is saved here.</p>
+ <div class="me"><span class="big" aria-hidden="true">S</span>
+  <div class="stats"><div><b id="stN">0</b><small>Sessions</small></div><div><b id="stT">0m</b><small>All time</small></div><div><b id="stL">0m</b><small>Longest</small></div></div></div>
+ <h1>86'D Collection</h1>
+ <p class="sub">Each session is condensed to about 9 seconds. They stay on this device and only you can see them. Open one to play it or delete it.</p>
  <ul id="vaultList"></ul>
+ <a class="go" href="session.html">Record a session</a>
 </main>
 <nav class="dock" aria-label="Sunday Motor Co.">
  <a href="index.html" aria-label="Café, your planner"><svg viewBox="0 0 24 24"><path d="M4 11h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 12h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 3v3M12 3v3"/></svg></a>
@@ -49,7 +68,10 @@ const $=id=>document.getElementById(id);
 const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('smc-vault',1);q.onupgradeneeded=()=>q.result.createObjectStore('sessions',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const idbDo=(mode,fn)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('sessions',mode),r=fn(t.objectStore('sessions'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
 const dbPut=x=>idbDo('readwrite',o=>o.put(x)),dbAll=()=>idbDo('readonly',o=>o.getAll()),dbDel=id=>idbDo('readwrite',o=>o.delete(id));
-const mmss=sec=>{sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+const mmss=sec=>{sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'):m+':'+String(s).padStart(2,'0')};
+const lenText=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+'h '+m+'m':m?(s&&m<10?m+'m '+s+'s':m+'m'):s+'s'};
+const clockText=ms=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const rangeText=r=>{const e=r.endAt||r.when,s=r.startAt||e-(r.secs||0)*1000;return clockText(s)+' \u2013 '+clockText(e)};
 const spMime=()=>['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
 function twoStep(btn,fn){
  if(btn.dataset.armed){clearTimeout(+btn.dataset.armed);delete btn.dataset.armed;btn.textContent=btn.dataset.label;fn();return}
@@ -73,36 +95,51 @@ function playClip(song,len){
  a.addEventListener('timeupdate',()=>{if(a.currentTime>=from+len)a.pause()});
  a.src=song.preview;
 }
-/* a condensed clip plays at normal speed with its song clip underneath */
+/* a condensed clip plays at normal speed with its song moment underneath */
 function bindClip(v,get){
  v.addEventListener('loadedmetadata',()=>{if(v.duration===Infinity){v.currentTime=1e7;v.addEventListener('timeupdate',()=>{v.currentTime=0},{once:true})}});
  v.addEventListener('play',()=>{const s=get();v.playbackRate=s.rate||1;playClip(s.song,s.len||9)});
  v.addEventListener('pause',stopClip);v.addEventListener('ended',stopClip);
 }
-let vaultUrls=[];
-async function renderVault(ul){
- vaultUrls.forEach(u=>URL.revokeObjectURL(u));vaultUrls=[];stopClip();ul.replaceChildren();
+/* the full-screen story view of one saved session */
+function openViewer(s,onGone){
+ const o=document.createElement('div');o.className='viewer';o.setAttribute('role','dialog');o.setAttribute('aria-label',s.title);
+ const v=document.createElement('video'),u=URL.createObjectURL(s.blob);v.src=u;v.playsInline=true;v.autoplay=true;
+ bindClip(v,()=>({rate:s.dur?1:Math.min(16,s.speed||1),song:s.song,len:s.dur||9}));
+ v.addEventListener('ended',()=>{v.currentTime=0;v.play().catch(()=>{})});
+ v.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();
+ const top=document.createElement('div');top.className='vtop';
+ const av=document.createElement('span');av.className='avatar';av.textContent=(s.title||'?').trim().charAt(0).toUpperCase();
+ const who=document.createElement('span');who.className='who';const t=document.createElement('b'),sg=document.createElement('small');t.textContent=s.title;
+ sg.textContent=s.song?'\u266a '+s.song.title+(s.song.artist?' \u00b7 '+s.song.artist:''):'';who.append(t,sg);
+ const x=document.createElement('button');x.type='button';x.className='vbtn';x.textContent='\u2715';x.setAttribute('aria-label','Close');
+ top.append(av,who,x);
+ const bot=document.createElement('div');bot.className='vbot';
+ const l1=document.createElement('small'),l2=document.createElement('strong'),l3=document.createElement('small');
+ l1.textContent='FOCUS';l2.textContent=lenText(s.secs);l3.textContent=rangeText(s);bot.append(l1,l2,l3);
+ const del=document.createElement('button');del.type='button';del.className='vbtn vdel';del.textContent='Delete';
+ const close=()=>{stopClip();v.pause();URL.revokeObjectURL(u);o.remove();document.removeEventListener('keydown',key)};
+ const key=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',key);
+ x.onclick=close;del.onclick=()=>twoStep(del,async()=>{try{await dbDel(s.id)}catch(e){}close();if(onGone)onGone()});
+ o.append(v,top,bot,del);document.body.append(o);x.focus();
+}
+/* the profile grid and its totals */
+async function renderVault(ul,stats){
+ ul.replaceChildren();
  let rows=[];try{rows=await dbAll()}catch(e){}
- rows.sort((a,b)=>b.when-a.when);
- if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent="Nothing in the 86'D Collection yet. Record a session and it lands here.";ul.append(li);return}
+ rows.sort((a,b)=>(b.endAt||b.when)-(a.endAt||a.when));
+ if(stats){const tot=rows.reduce((n,r)=>n+(r.secs||0),0),big=rows.reduce((n,r)=>Math.max(n,r.secs||0),0);
+  stats.count.textContent=rows.length;stats.total.textContent=rows.length?lenText(tot):'0m';stats.longest.textContent=rows.length?lenText(big):'0m'}
+ if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent="Nothing in your 86'D Collection yet. Record a session and it shows up here.";ul.append(li);return}
  rows.forEach(s=>{
-  const li=document.createElement('li'),b=document.createElement('b'),m=document.createElement('small'),row=document.createElement('div'),slot=document.createElement('div');
-  b.textContent=s.title;m.className='meta';
-  const len=s.dur?s.dur:s.secs;
-  m.textContent=new Date(s.when).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' \u00b7 '+mmss(len)+(s.song?' \u00b7 \u266a '+s.song.title+(s.song.artist?', '+s.song.artist:''):'');
-  row.className='pickrow';
-  const play=document.createElement('button'),del=document.createElement('button');
-  play.type=del.type='button';play.className='brew';play.textContent='Play';del.textContent='Delete';
-  play.onclick=()=>{
-   if(slot.firstChild){slot.replaceChildren();stopClip();play.textContent='Play';return}
-   const v=document.createElement('video'),u=URL.createObjectURL(s.blob);vaultUrls.push(u);v.src=u;v.controls=true;v.playsInline=true;
-   bindClip(v,()=>({rate:s.dur?1:Math.min(16,s.speed||1),song:s.song,len:s.dur||9}));slot.append(v);play.textContent='Close';v.play().catch(()=>{});
-  };
-  del.onclick=()=>twoStep(del,async()=>{try{await dbDel(s.id)}catch(e){}renderVault(ul)});
-  row.append(play,del);li.append(b,m,row,slot);ul.append(li);
+  const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='tile';b.setAttribute('aria-label',s.title+', '+lenText(s.secs));
+  if(s.thumb&&/^data:image\/jpeg;base64,/.test(s.thumb))b.style.backgroundImage='url('+s.thumb+')';
+  const n=document.createElement('span');n.className='tname';n.textContent=s.title;
+  const d=document.createElement('span');d.className='tlen';d.textContent=lenText(s.secs);
+  b.append(n,d);b.onclick=()=>openViewer(s,()=>renderVault(ul,stats));li.append(b);ul.append(li);
  });
 }
 
-renderVault($('vaultList'));
+renderVault($('vaultList'),{count:$('stN'),total:$('stT'),longest:$('stL')});
 </script>
 </body></html>

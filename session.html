@@ -20,6 +20,17 @@ nav.dock a{display:grid;place-items:center;width:58px;height:46px;border-radius:
 nav.dock a[aria-current=page]{background:var(--ink);color:#2b1a0e}
 nav.dock a:hover{color:var(--ink)}nav.dock a[aria-current=page]:hover{color:#2b1a0e}
 .hint{margin:0;text-align:center;color:var(--soft);font-size:.9rem;overflow-wrap:anywhere}
+.viewer{position:fixed;inset:0;z-index:50;background:#000;color:#fff}
+.viewer video{width:100%;height:100%;object-fit:cover;display:block}
+.vtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top,0px)) 14px 28px;background:linear-gradient(#000a,transparent)}
+.avatar{width:42px;height:42px;border-radius:50%;background:#f6ead8;color:#2b1a0e;display:grid;place-items:center;font:400 1.3rem "Young Serif",Georgia,serif;flex:none}
+.who{display:flex;flex-direction:column;min-width:0;text-shadow:0 1px 3px #000a}.who b,.who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbtn{background:#0008;border:0;color:#fff;border-radius:999px;padding:8px 14px;font-weight:800}
+.vtop .vbtn{margin-left:auto;width:40px;height:40px;padding:0}
+.vbot{position:absolute;left:0;bottom:0;display:flex;flex-direction:column;padding:60px 18px max(20px,env(safe-area-inset-bottom,0px)) 18px;background:linear-gradient(transparent,#000a);right:0;text-shadow:0 1px 3px #000a}
+.vbot small{font-size:.75rem;letter-spacing:.14em;font-weight:700;opacity:.9}
+.vbot strong{font:400 2.4rem/1.1 "Young Serif",Georgia,serif}
+.vdel{position:absolute;right:16px;bottom:max(20px,env(safe-area-inset-bottom,0px))}
 
 .clock{font:400 clamp(4rem,22vw,6.5rem)/1 "Young Serif",Georgia,serif;text-align:center;font-variant-numeric:tabular-nums;margin-top:4vh}
 .focus{width:100%;max-width:340px;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:12px 20px}
@@ -55,6 +66,17 @@ h1{font:400 1.7rem/1.2 "Young Serif",Georgia,serif;margin:0;text-align:center;ov
 .seg{display:flex;gap:8px}.seg button{padding:6px 16px}.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#2b1a0e}
 .done{background:var(--honey);border-color:var(--honey);color:#2b1a0e;padding:12px 28px}
 a{color:var(--honey)}
+body.recording{overflow:hidden}
+body.recording nav.dock,body.recording #msg{display:none}
+body.recording .frame{position:fixed;inset:0;width:auto;max-width:none;aspect-ratio:auto;border-radius:0;border:0;z-index:1}
+body.recording .clock{position:fixed;top:max(18px,env(safe-area-inset-top,0px));left:0;right:0;z-index:3;margin:0;text-shadow:0 2px 12px #000c}
+body.recording .focus{position:fixed;top:calc(max(18px,env(safe-area-inset-top,0px)) + 7rem);left:50%;transform:translateX(-50%);z-index:3;background:#0006;border-color:transparent;color:#fff;width:calc(100% - 32px)}
+body.recording .controls{position:fixed;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:3;width:auto}
+body.recording .rec{top:auto;bottom:190px;left:50%;transform:translateX(-50%)}
+.win{position:relative;height:10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.win div{position:absolute;top:0;bottom:0;background:var(--honey);border-radius:99px}
+input[type=range]{width:100%;accent-color:var(--honey)}
+.pv{display:flex;gap:8px;align-items:center;justify-content:space-between}
 </style></head>
 <body>
 <main class="wrap">
@@ -82,7 +104,12 @@ a{color:var(--honey)}
   <div class="lab">Add a song</div>
   <form class="q" id="sform"><input id="sq" type="search" placeholder="Song or artist" aria-label="Search for a song" autocomplete="off"><button type="submit">Search</button></form>
   <ul class="songs" id="results"></ul>
-  <div id="startRow" hidden><div class="lab" style="margin-bottom:8px">Start the clip at</div><div class="seg" id="seg"><button type="button" data-s="0" aria-pressed="true">0:00</button><button type="button" data-s="10" aria-pressed="false">0:10</button><button type="button" data-s="20" aria-pressed="false">0:20</button></div></div>
+  <div id="startRow" class="card" style="gap:8px" hidden>
+   <div class="lab">Pick the moment (30 second preview)</div>
+   <div class="win" aria-hidden="true"><div id="winBar"></div></div>
+   <input type="range" id="slider" min="0" max="21" step="1" value="0" aria-label="Where in the song your clip starts">
+   <div class="pv"><span class="hint" id="winText"></span><button type="button" id="pvBtn">Preview</button></div>
+  </div>
   <p class="hint" id="sNote" role="status">Your clip is already saved. A song is optional.</p>
   <p class="hint" id="credit">Song clips are 30-second previews from Apple Music.</p>
   <div style="display:flex;justify-content:center"><button class="done" id="done" type="button">Done</button></div>
@@ -99,7 +126,10 @@ const $=id=>document.getElementById(id);
 const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('smc-vault',1);q.onupgradeneeded=()=>q.result.createObjectStore('sessions',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const idbDo=(mode,fn)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('sessions',mode),r=fn(t.objectStore('sessions'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
 const dbPut=x=>idbDo('readwrite',o=>o.put(x)),dbAll=()=>idbDo('readonly',o=>o.getAll()),dbDel=id=>idbDo('readwrite',o=>o.delete(id));
-const mmss=sec=>{sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+const mmss=sec=>{sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'):m+':'+String(s).padStart(2,'0')};
+const lenText=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+'h '+m+'m':m?(s&&m<10?m+'m '+s+'s':m+'m'):s+'s'};
+const clockText=ms=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const rangeText=r=>{const e=r.endAt||r.when,s=r.startAt||e-(r.secs||0)*1000;return clockText(s)+' \u2013 '+clockText(e)};
 const spMime=()=>['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
 function twoStep(btn,fn){
  if(btn.dataset.armed){clearTimeout(+btn.dataset.armed);delete btn.dataset.armed;btn.textContent=btn.dataset.label;fn();return}
@@ -123,55 +153,72 @@ function playClip(song,len){
  a.addEventListener('timeupdate',()=>{if(a.currentTime>=from+len)a.pause()});
  a.src=song.preview;
 }
-/* a condensed clip plays at normal speed with its song clip underneath */
+/* a condensed clip plays at normal speed with its song moment underneath */
 function bindClip(v,get){
  v.addEventListener('loadedmetadata',()=>{if(v.duration===Infinity){v.currentTime=1e7;v.addEventListener('timeupdate',()=>{v.currentTime=0},{once:true})}});
  v.addEventListener('play',()=>{const s=get();v.playbackRate=s.rate||1;playClip(s.song,s.len||9)});
  v.addEventListener('pause',stopClip);v.addEventListener('ended',stopClip);
 }
-let vaultUrls=[];
-async function renderVault(ul){
- vaultUrls.forEach(u=>URL.revokeObjectURL(u));vaultUrls=[];stopClip();ul.replaceChildren();
+/* the full-screen story view of one saved session */
+function openViewer(s,onGone){
+ const o=document.createElement('div');o.className='viewer';o.setAttribute('role','dialog');o.setAttribute('aria-label',s.title);
+ const v=document.createElement('video'),u=URL.createObjectURL(s.blob);v.src=u;v.playsInline=true;v.autoplay=true;
+ bindClip(v,()=>({rate:s.dur?1:Math.min(16,s.speed||1),song:s.song,len:s.dur||9}));
+ v.addEventListener('ended',()=>{v.currentTime=0;v.play().catch(()=>{})});
+ v.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();
+ const top=document.createElement('div');top.className='vtop';
+ const av=document.createElement('span');av.className='avatar';av.textContent=(s.title||'?').trim().charAt(0).toUpperCase();
+ const who=document.createElement('span');who.className='who';const t=document.createElement('b'),sg=document.createElement('small');t.textContent=s.title;
+ sg.textContent=s.song?'\u266a '+s.song.title+(s.song.artist?' \u00b7 '+s.song.artist:''):'';who.append(t,sg);
+ const x=document.createElement('button');x.type='button';x.className='vbtn';x.textContent='\u2715';x.setAttribute('aria-label','Close');
+ top.append(av,who,x);
+ const bot=document.createElement('div');bot.className='vbot';
+ const l1=document.createElement('small'),l2=document.createElement('strong'),l3=document.createElement('small');
+ l1.textContent='FOCUS';l2.textContent=lenText(s.secs);l3.textContent=rangeText(s);bot.append(l1,l2,l3);
+ const del=document.createElement('button');del.type='button';del.className='vbtn vdel';del.textContent='Delete';
+ const close=()=>{stopClip();v.pause();URL.revokeObjectURL(u);o.remove();document.removeEventListener('keydown',key)};
+ const key=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',key);
+ x.onclick=close;del.onclick=()=>twoStep(del,async()=>{try{await dbDel(s.id)}catch(e){}close();if(onGone)onGone()});
+ o.append(v,top,bot,del);document.body.append(o);x.focus();
+}
+/* the profile grid and its totals */
+async function renderVault(ul,stats){
+ ul.replaceChildren();
  let rows=[];try{rows=await dbAll()}catch(e){}
- rows.sort((a,b)=>b.when-a.when);
- if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent="Nothing in the 86'D Collection yet. Record a session and it lands here.";ul.append(li);return}
+ rows.sort((a,b)=>(b.endAt||b.when)-(a.endAt||a.when));
+ if(stats){const tot=rows.reduce((n,r)=>n+(r.secs||0),0),big=rows.reduce((n,r)=>Math.max(n,r.secs||0),0);
+  stats.count.textContent=rows.length;stats.total.textContent=rows.length?lenText(tot):'0m';stats.longest.textContent=rows.length?lenText(big):'0m'}
+ if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent="Nothing in your 86'D Collection yet. Record a session and it shows up here.";ul.append(li);return}
  rows.forEach(s=>{
-  const li=document.createElement('li'),b=document.createElement('b'),m=document.createElement('small'),row=document.createElement('div'),slot=document.createElement('div');
-  b.textContent=s.title;m.className='meta';
-  const len=s.dur?s.dur:s.secs;
-  m.textContent=new Date(s.when).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' \u00b7 '+mmss(len)+(s.song?' \u00b7 \u266a '+s.song.title+(s.song.artist?', '+s.song.artist:''):'');
-  row.className='pickrow';
-  const play=document.createElement('button'),del=document.createElement('button');
-  play.type=del.type='button';play.className='brew';play.textContent='Play';del.textContent='Delete';
-  play.onclick=()=>{
-   if(slot.firstChild){slot.replaceChildren();stopClip();play.textContent='Play';return}
-   const v=document.createElement('video'),u=URL.createObjectURL(s.blob);vaultUrls.push(u);v.src=u;v.controls=true;v.playsInline=true;
-   bindClip(v,()=>({rate:s.dur?1:Math.min(16,s.speed||1),song:s.song,len:s.dur||9}));slot.append(v);play.textContent='Close';v.play().catch(()=>{});
-  };
-  del.onclick=()=>twoStep(del,async()=>{try{await dbDel(s.id)}catch(e){}renderVault(ul)});
-  row.append(play,del);li.append(b,m,row,slot);ul.append(li);
+  const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='tile';b.setAttribute('aria-label',s.title+', '+lenText(s.secs));
+  if(s.thumb&&/^data:image\/jpeg;base64,/.test(s.thumb))b.style.backgroundImage='url('+s.thumb+')';
+  const n=document.createElement('span');n.className='tname';n.textContent=s.title;
+  const d=document.createElement('span');d.className='tlen';d.textContent=lenText(s.secs);
+  b.append(n,d);b.onclick=()=>openViewer(s,()=>renderVault(ul,stats));li.append(b);ul.append(li);
  });
 }
 
-const W=480,H=360,MAXF=300,CAP=3*3600;
+let W=960,H=540;const MAXF=240,CAP=3*3600;
 let stream=null,frames=[],iv=500,timer=0,clockId=0,t0=0,busy=false,rec=null,saved=null,url='',song=null;
 const msg=t=>{$('msg').textContent=t};
 $('focus').value=(new URLSearchParams(location.search).get('t')||'').trim().slice(0,60);
-const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
+const cv=document.createElement('canvas'),cx=cv.getContext('2d');
 function snap(){
  const v=$('cam');if(!v.videoWidth)return;
  cx.save();cx.translate(W,0);cx.scale(-1,1);cx.drawImage(v,0,0,W,H);cx.restore();
- frames.push(cv.toDataURL('image/jpeg',.6));
+ frames.push(cv.toDataURL('image/jpeg',.82));
  if(frames.length>=MAXF){frames=frames.filter((_,i)=>i%2===0);iv*=2}
 }
 const tick=()=>{snap();timer=setTimeout(tick,iv)};
 async function begin(){
  if(busy)return;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){msg("This browser can't record from a camera. Try a recent Chrome, Edge, Firefox or Safari.");return}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false})}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},facingMode:'user'},audio:false})}
  catch(e){msg(e&&e.name==='NotFoundError'?'No camera found on this device.':'The camera is blocked. Allow camera access for this site, then tap the circle again.');return}
  busy=true;frames=[];iv=500;
  $('cam').srcObject=stream;await $('cam').play().catch(()=>{});
+ {const vw=$('cam').videoWidth||1280,vh=$('cam').videoHeight||720,k=Math.min(1,960/Math.max(vw,vh));W=Math.round(vw*k/2)*2;H=Math.round(vh*k/2)*2;cv.width=W;cv.height=H}
+ document.body.classList.add('recording');
  $('frame').hidden=$('eye').getAttribute('aria-pressed')!=='true';$('rec').hidden=false;
  $('recbtn').setAttribute('aria-pressed','true');$('recbtn').setAttribute('aria-label','Stop recording');$('focus').disabled=true;
  msg('Recording. Tap the square when you are done.');
@@ -182,17 +229,17 @@ function end(){
  if(!busy)return;busy=false;clearTimeout(timer);clearInterval(clockId);
  const secs=(Date.now()-t0)/1000;snap();
  stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null;
- $('rec').hidden=true;$('recbtn').setAttribute('aria-pressed','false');$('recbtn').setAttribute('aria-label','Start recording');$('focus').disabled=false;
+ document.body.classList.remove('recording');$('rec').hidden=true;$('recbtn').setAttribute('aria-pressed','false');$('recbtn').setAttribute('aria-label','Start recording');$('focus').disabled=false;
  if(secs<2||frames.length<2){frames=[];$('clock').textContent='0:00';$('frame').hidden=true;msg('That was too short to keep. Tap the circle to try again.');return}
  condense(secs);
 }
 async function condense(secs){
- const title=$('focus').value.trim()||'Untitled session',dur=Math.min(9,Math.round(secs));
+ const title=$('focus').value.trim()||'Untitled session',dur=Math.min(9,Math.round(secs)),endAt=Date.now(),startAt=t0;
  $('live').hidden=true;$('cond').hidden=false;$('cTitle').textContent=title;
  const out=document.createElement('canvas');out.width=W;out.height=H;const oc=out.getContext('2d');
  oc.fillStyle='#000';oc.fillRect(0,0,W,H);
  const mime=spMime(),cs=out.captureStream(24),chunks=[];let r;
- try{r=new MediaRecorder(cs,mime?{mimeType:mime,videoBitsPerSecond:900000}:{videoBitsPerSecond:900000})}
+ try{r=new MediaRecorder(cs,mime?{mimeType:mime,videoBitsPerSecond:5000000}:{videoBitsPerSecond:5000000})}
  catch(e){$('cNote').textContent="Couldn't build the clip in this browser.";return}
  r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  const N=frames.length,list=frames,ready=new Promise(res=>{r.onstop=res});
@@ -203,9 +250,11 @@ async function condense(secs){
   const im=new Image();im.onload=()=>oc.drawImage(im,0,0,W,H);im.src=list[Math.min(N-1,Math.floor(p*N))];
   if(p>=1){clearInterval(id);setTimeout(()=>r.stop(),250)}
  },1000/24);
- await ready;frames=[];
+ await ready;
  const blob=new Blob(chunks,{type:(chunks[0]&&chunks[0].type)||mime||'video/webm'});
- saved={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title,secs:Math.round(secs),dur,when:Date.now(),blob,song:null};
+ const tc=document.createElement('canvas');tc.width=240;tc.height=Math.round(240*H/W);
+ {const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=list[Math.floor(N/2)]});if(im)tc.getContext('2d').drawImage(im,0,0,tc.width,tc.height)}
+ saved={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title,secs:Math.round(secs),dur,startAt,endAt,when:endAt,blob,thumb:tc.toDataURL('image/jpeg',.7),song:null};frames=[];
  try{await dbPut(saved)}catch(e){$('cNote').textContent="Couldn't save the clip. Your browser may be blocking storage here.";return}
  url=URL.createObjectURL(blob);$('play').src=url;$('rTitle').textContent=title;
  $('cond').hidden=true;$('review').hidden=false;
@@ -226,10 +275,16 @@ $('sform').onsubmit=async e=>{
  });
 };
 function pick(h){
- song={...h,start:+document.querySelector('#seg [aria-pressed=true]').dataset.s};
- $('startRow').hidden=false;$('sNote').textContent='Using "'+h.title+'". Press play to hear it with your clip.';persist();
+ const mx=Math.max(0,30-(saved?saved.dur:9)),sl=$('slider');sl.max=mx;sl.value=Math.min(+sl.value,mx);
+ song={...h,start:+sl.value};$('startRow').hidden=false;paintWin();
+ $('sNote').textContent='Using "'+h.title+'". Drag the slider to choose your moment.';persist();hear();
 }
-$('seg').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;$('seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(song){song.start=+b.dataset.s;persist()}};
+const dd=()=>saved?saved.dur:9;
+function paintWin(){const st=+$('slider').value;$('winBar').style.left=(st/30*100)+'%';$('winBar').style.width=(dd()/30*100)+'%';$('winText').textContent='Starts at '+mmss(st)+', plays '+dd()+'s'}
+let hearT=0;function hear(){clearTimeout(hearT);hearT=setTimeout(()=>playClip(song,dd()),200)}
+$('slider').oninput=()=>{if(!song)return;song.start=+$('slider').value;paintWin();hear()};
+$('slider').onchange=()=>{if(song)persist()};
+$('pvBtn').onclick=()=>{if(song)playClip(song,dd())};
 async function persist(){if(!saved)return;saved.song=song;try{await dbPut(saved)}catch(e){$('sNote').textContent="Couldn't save the song choice."}}
 $('done').onclick=()=>{stopClip();location.href='profile.html'};
 $('recbtn').onclick=()=>busy?end():begin();
