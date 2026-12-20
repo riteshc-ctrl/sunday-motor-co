@@ -241,7 +241,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <div id="spNew">
    <input type="text" id="spTitle" maxlength="60" autocomplete="off" placeholder="What are you working on?" aria-label="Session name">
    <button type="button" class="brew" id="spStart">Start session</button>
-   <small id="spNote" role="status">Opens a full-screen session page. Your camera records on this device and nothing is uploaded.</small>
+   <small id="spNote" role="status">Opens the recording page. Sessions are condensed to about 9 seconds and stay on this device.</small>
   </div>
   <div id="spVault" hidden><ul id="vaultList"></ul></div>
  </div>
@@ -520,30 +520,6 @@ $('links').addEventListener('change',e=>{const i=items[e.target.dataset.color];i
 const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('smc-vault',1);q.onupgradeneeded=()=>q.result.createObjectStore('sessions',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const idbDo=(mode,fn)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('sessions',mode),r=fn(t.objectStore('sessions'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
 const dbPut=x=>idbDo('readwrite',o=>o.put(x)),dbAll=()=>idbDo('readonly',o=>o.getAll()),dbDel=id=>idbDo('readwrite',o=>o.delete(id));
-
-let AC=null,musicOff=null;
-const actx=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
-const hz=m=>440*Math.pow(2,(m-69)/12);
-function tone(c,out,f,t,d,type,v,a,r){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(.0001,t+d,r);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+r*8);return o}
-function bus(c,out,lpHz,vol){const g=c.createGain(),lp=c.createBiquadFilter();g.gain.value=vol;lp.type='lowpass';lp.frequency.value=lpHz;g.connect(lp);lp.connect(out);return{g,off(){g.disconnect();lp.disconnect()}}}
-const MUSIC={
- none:{name:'No music'},
- rain:{name:'Rain on the window',start(c,out){const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  const n=c.createBufferSource();n.buffer=b;n.loop=true;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;const x=bus(c,out,2400,.3);n.connect(hp);hp.connect(x.g);n.start();return()=>{try{n.stop()}catch(e){}x.off()}}},
- pad:{name:'Warm pad',start(c,out){const x=bus(c,out,900,.5),ch=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,66]];let i=0;
-  const play=()=>{const t=c.currentTime+.05;ch[i++%4].forEach(m=>[-6,6].forEach(dt=>{tone(c,x.g,hz(m),t,6.5,'sawtooth',.05,1.6,1.2).detune.value=dt}))};play();const id=setInterval(play,6000);return()=>{clearInterval(id);x.off()}}},
- keys:{name:'Lo-fi keys',start(c,out){const x=bus(c,out,1600,.55),sc=[69,72,74,76,79,81,84],bass=[45,41,48,43];let n=0;
-  const step=()=>{const t=c.currentTime+.05;if(n%8===0)tone(c,x.g,hz(bass[(n/8)%4]),t,1.6,'triangle',.22,.02,.25);if(Math.random()<.7){const m=sc[Math.floor(Math.random()*sc.length)];tone(c,x.g,hz(m),t,.25,'triangle',.12,.01,.25);tone(c,x.g,hz(m)*2,t,.1,'sine',.03,.01,.1)}n++};step();const id=setInterval(step,420);return()=>{clearInterval(id);x.off()}}},
- drive:{name:'Night drive',start(c,out){const x=bus(c,out,1400,.5),roots=[33,29,36,31],arp=[0,7,12,7,15,12,7,3];let n=0;
-  const step=()=>{const t=c.currentTime+.05,r=roots[Math.floor(n/16)%4];tone(c,x.g,hz(r),t,.22,'sawtooth',.16,.01,.08);tone(c,x.g,hz(r+24+arp[n%8]),t,.15,'square',.03,.005,.06);n++};step();const id=setInterval(step,300);return()=>{clearInterval(id);x.off()}}}
-};
-function stopMusic(){if(musicOff){musicOff();musicOff=null}}
-function startMusic(key,dest){stopMusic();const m=MUSIC[key];if(!m||!m.start)return null;const c=actx(),mg=c.createGain();mg.gain.value=.8;mg.connect(dest||c.destination);const stop=m.start(c,mg);const off=()=>{stop();mg.disconnect()};if(!dest)musicOff=off;return off}
-function bindPlayer(v,cfg){
- v.addEventListener('loadedmetadata',()=>{if(v.duration===Infinity){v.currentTime=1e7;v.addEventListener('timeupdate',()=>{v.currentTime=0},{once:true})}});
- v.addEventListener('play',()=>{v.playbackRate=cfg().speed;startMusic(cfg().music)});
- v.addEventListener('pause',stopMusic);v.addEventListener('ended',stopMusic);
-}
 const mmss=sec=>{sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
 const spMime=()=>['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
 function twoStep(btn,fn){
@@ -551,66 +527,54 @@ function twoStep(btn,fn){
  btn.dataset.label=btn.textContent;btn.textContent='Sure?';
  btn.dataset.armed=setTimeout(()=>{delete btn.dataset.armed;btn.textContent=btn.dataset.label},3000);
 }
-/* a finished montage: the video at montage speed with the chosen music mixed in, as one file */
-function exportMontage(s,onp){
- return new Promise((resolve,reject)=>{
-  const v=document.createElement('video');v.muted=true;v.playsInline=true;const url=URL.createObjectURL(s.blob);v.src=url;
-  const cap=v.captureStream||v.mozCaptureStream;
-  if(!cap||!window.MediaRecorder){URL.revokeObjectURL(url);reject(new Error("This browser can't make the montage file. Try Chrome or Edge."));return}
-  let off=null,tick=0;const done=(fn,x)=>{clearInterval(tick);if(off)off();URL.revokeObjectURL(url);fn(x)};
-  v.onloadedmetadata=()=>{
-   const vs=cap.call(v),tracks=[...vs.getVideoTracks()];
-   if(s.music&&s.music!=='none'){const c=actx(),d=c.createMediaStreamDestination();off=startMusic(s.music,d);tracks.push(...d.stream.getAudioTracks())}
-   const mime=spMime(),chunks=[];let mr;
-   try{mr=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:900000}:{videoBitsPerSecond:900000})}catch(e){done(reject,e);return}
-   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-   mr.onstop=()=>done(resolve,new Blob(chunks,{type:mr.mimeType||'video/webm'}));
-   v.onended=()=>{if(mr.state!=='inactive')mr.stop()};
-   v.playbackRate=s.speed||1;mr.start(1000);
-   tick=setInterval(()=>{if(onp)onp(Math.min(1,v.currentTime/Math.max(1,s.secs)))},400);
-   v.play().catch(e=>done(reject,e));
-  };
-  v.onerror=()=>done(reject,new Error("Couldn't read that session."));
- });
+/* songs: Apple Music's public search, which gives 30-second previews of any song */
+const okUrl=(u,hosts)=>{try{const x=new URL(u);return x.protocol==='https:'&&hosts.some(h=>x.hostname===h||x.hostname.endsWith('.'+h))}catch(e){return false}};
+async function searchSongs(q){
+ const r=await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=8&term='+encodeURIComponent(q));
+ if(!r.ok)throw new Error('The song search is not answering right now.');
+ const j=await r.json();
+ return (j.results||[]).filter(x=>x.previewUrl&&okUrl(x.previewUrl,['apple.com','mzstatic.com'])).map(x=>({title:String(x.trackName||'Untitled'),artist:String(x.artistName||''),art:okUrl(x.artworkUrl100,['mzstatic.com'])?x.artworkUrl100:'',preview:x.previewUrl,url:okUrl(x.trackViewUrl,['apple.com'])?x.trackViewUrl:''}));
 }
-async function shareSession(s,btn){
- const old=btn.textContent;btn.disabled=true;btn.textContent='Preparing…';
- try{
-  const blob=await exportMontage(s,p=>{btn.textContent='Preparing '+Math.round(p*100)+'%'});
-  const name=((s.title||'session').replace(/[^\w -]+/g,'').trim()||'session')+(/mp4/.test(blob.type)?'.mp4':'.webm');
-  const file=new File([blob],name,{type:blob.type});
-  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:s.title});
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);spNote('Your montage was saved as a file. Send it to anyone you like.')}
- }catch(e){if(!e||e.name!=='AbortError')spNote((e&&e.message)||"Couldn't share that session.")}
- finally{btn.textContent=old;btn.disabled=false}
+let clipAudio=null;
+function stopClip(){if(clipAudio){clipAudio.pause();clipAudio=null}}
+function playClip(song,len){
+ stopClip();if(!song||!song.preview)return;
+ const a=new Audio(),from=song.start||0;clipAudio=a;a.preload='auto';
+ a.addEventListener('loadedmetadata',()=>{a.currentTime=from;a.play().catch(()=>{})},{once:true});
+ a.addEventListener('timeupdate',()=>{if(a.currentTime>=from+len)a.pause()});
+ a.src=song.preview;
 }
-/*@end-engine*/
-const spNote=t=>{$('spNote').textContent=t};
+/* a condensed clip plays at normal speed with its song clip underneath */
+function bindClip(v,get){
+ v.addEventListener('loadedmetadata',()=>{if(v.duration===Infinity){v.currentTime=1e7;v.addEventListener('timeupdate',()=>{v.currentTime=0},{once:true})}});
+ v.addEventListener('play',()=>{const s=get();v.playbackRate=s.rate||1;playClip(s.song,s.len||9)});
+ v.addEventListener('pause',stopClip);v.addEventListener('ended',stopClip);
+}
 let vaultUrls=[];
-async function renderVault(){
- const ul=$('vaultList');vaultUrls.forEach(u=>URL.revokeObjectURL(u));vaultUrls=[];ul.replaceChildren();
+async function renderVault(ul){
+ vaultUrls.forEach(u=>URL.revokeObjectURL(u));vaultUrls=[];stopClip();ul.replaceChildren();
  let rows=[];try{rows=await dbAll()}catch(e){}
  rows.sort((a,b)=>b.when-a.when);
- if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent="Nothing in the 86'D Collection yet. End a session in Specials and save it here.";ul.append(li);return}
+ if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent="Nothing in the 86'D Collection yet. Record a session and it lands here.";ul.append(li);return}
  rows.forEach(s=>{
   const li=document.createElement('li'),b=document.createElement('b'),m=document.createElement('small'),row=document.createElement('div'),slot=document.createElement('div');
   b.textContent=s.title;m.className='meta';
-  m.textContent=new Date(s.when).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · '+mmss(s.secs)+' · '+s.speed+'x · '+((MUSIC[s.music]||MUSIC.none).name);
+  const len=s.dur?s.dur:s.secs;
+  m.textContent=new Date(s.when).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' \u00b7 '+mmss(len)+(s.song?' \u00b7 \u266a '+s.song.title+(s.song.artist?', '+s.song.artist:''):'');
   row.className='pickrow';
-  const play=document.createElement('button'),share=document.createElement('button'),del=document.createElement('button');
-  play.type=share.type=del.type='button';play.className='brew';play.textContent='Play montage';share.textContent='Share';del.textContent="86'D";
+  const play=document.createElement('button'),del=document.createElement('button');
+  play.type=del.type='button';play.className='brew';play.textContent='Play';del.textContent='Delete';
   play.onclick=()=>{
-   if(slot.firstChild){slot.replaceChildren();stopMusic();play.textContent='Play montage';return}
+   if(slot.firstChild){slot.replaceChildren();stopClip();play.textContent='Play';return}
    const v=document.createElement('video'),u=URL.createObjectURL(s.blob);vaultUrls.push(u);v.src=u;v.controls=true;v.playsInline=true;
-   bindPlayer(v,()=>({speed:s.speed,music:s.music}));slot.append(v);play.textContent='Close';v.play().catch(()=>{});
+   bindClip(v,()=>({rate:s.dur?1:Math.min(16,s.speed||1),song:s.song,len:s.dur||9}));slot.append(v);play.textContent='Close';v.play().catch(()=>{});
   };
-  share.onclick=()=>shareSession(s,share);
-  del.onclick=()=>twoStep(del,async()=>{try{await dbDel(s.id)}catch(e){}renderVault()});
-  row.append(play,share,del);li.append(b,m,row,slot);ul.append(li);
+  del.onclick=()=>twoStep(del,async()=>{try{await dbDel(s.id)}catch(e){}renderVault(ul)});
+  row.append(play,del);li.append(b,m,row,slot);ul.append(li);
  });
 }
-
-
+/*@end-engine*/
+const spNote=t=>{$('spNote').textContent=t};
 let spSub='new';try{spSub=localStorage.getItem('smc-sub')||spSub}catch(e){}
 /* Start session opens its own full-screen page on the same site */
 $('spStart').onclick=()=>{
@@ -627,7 +591,7 @@ function renderSides(){
  $('dtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sTab));
  $('sTimer').hidden=sTab!=='timer';$('sLinks').hidden=sTab!=='sides';$('sSpecials').hidden=sTab!=='specials';
  $('subtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.sub===spSub));
- $('spNew').hidden=spSub!=='new';$('spVault').hidden=spSub!=='vault';if(sTab==='specials'&&spSub==='vault')renderVault();
+ $('spNew').hidden=spSub!=='new';$('spVault').hidden=spSub!=='vault';if(sTab==='specials'&&spSub==='vault')renderVault($('vaultList'));
 }
 /* quote of the day: one quote per calendar day, the same all day */
 const QUOTES=[["Well begun is half done.", "Proverb"], ["We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "Will Durant"], ["It does not matter how slowly you go as long as you do not stop.", "Confucius"], ["Start where you are. Use what you have. Do what you can.", "Arthur Ashe"], ["The journey of a thousand miles begins with a single step.", "Lao Tzu"], ["Genius is one percent inspiration and ninety-nine percent perspiration.", "Thomas Edison"], ["Education is the most powerful weapon which you can use to change the world.", "Nelson Mandela"], ["The mind is not a vessel to be filled, but a fire to be kindled.", "Plutarch"], ["Nothing in life is to be feared, it is only to be understood.", "Marie Curie"], ["Success is the sum of small efforts, repeated day in and day out.", "Robert Collier"], ["You miss 100% of the shots you don't take.", "Wayne Gretzky"], ["The expert in anything was once a beginner.", "Helen Hayes"], ["Fall seven times, stand up eight.", "Japanese proverb"], ["An investment in knowledge pays the best interest.", "Benjamin Franklin"], ["Perseverance is not a long race; it is many short races one after the other.", "Walter Elliot"], ["What we learn with pleasure we never forget.", "Alfred Mercier"], ["Knowing is not enough; we must apply. Willing is not enough; we must do.", "Johann Wolfgang von Goethe"], ["A year from now you may wish you had started today.", "Karen Lamb"], ["The best way to predict the future is to invent it.", "Alan Kay"], ["Do what you can, with what you have, where you are.", "Theodore Roosevelt"], ["Do the difficult things while they are easy and do the great things while they are small.", "Lao Tzu"], ["The only thing we have to fear is fear itself.", "Franklin D. Roosevelt"], ["Small deeds done are better than great deeds planned.", "Peter Marshall"]];
