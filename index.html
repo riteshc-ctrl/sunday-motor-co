@@ -1,5 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Sunday Motor Co.</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="A cozy café-themed planner with a to-do list for today rated easy, medium or hard, habit tabs that reset every 1 day, 3 days or week, and a month calendar called Check for tests and reminders. Each lives in its own tab, and habits reset daily, every 3 days or weekly.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;600;800&family=Caveat:wght@600&display=swap">
@@ -524,5 +524,3 @@ renderSides();paintClock();
 sweep();render();connect();
 setInterval(()=>{if(today()!==seenDay){seenDay=today();selected=seenDay;view=date(seenDay);$('remDate').value=selected;render()}},30000);
 </script>
-
-</body></html>
