@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Focus session | Sunday Motor Co.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{--bg:#17110d;--panel:#241a14;--line:#4a3a2e;--ink:#f6ead8;--soft:#bfae9a;--honey:#e6a84a;--berry:#b04a58;--rec:#e0453a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;padding-block:max(16px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top a{color:var(--soft);text-decoration:none;font-weight:800}
+.top a:hover,.top a:focus-visible{color:var(--ink);text-decoration:underline}
+.tag{font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--honey)}
+h1{font:400 1.9rem/1.2 "Young Serif",Georgia,serif;margin:0;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+section{display:flex;flex-direction:column;gap:18px}
+.frame{position:relative;aspect-ratio:4/3;width:100%;border-radius:22px;overflow:hidden;background:var(--panel);border:2px solid var(--line)}
+.frame video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.frame .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--soft);font-weight:800}
+.rec{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px}
+.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec);animation:blink 1s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.rec::before{animation:none}}
+.clock{font:400 clamp(3.4rem,16vw,5.2rem)/1 "Young Serif",Georgia,serif;text-align:center;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;font-weight:800;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:999px;padding:10px 20px;cursor:pointer}
+button:hover{border-color:var(--soft)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+button.big{background:var(--honey);border-color:var(--honey);color:#2b1a0e;padding:12px 28px;font-size:1.05rem}
+button.save{background:var(--berry);border-color:var(--berry)}
+button:disabled{opacity:.6;cursor:default}
+.hint{margin:0;text-align:center;color:var(--soft);font-size:.9rem;overflow-wrap:anywhere}
+.field{display:flex;flex-direction:column;gap:8px}
+.field>span{font-weight:800;color:var(--soft);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{padding:7px 16px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#2b1a0e}
+#play{width:100%;aspect-ratio:4/3;border-radius:22px;background:#000;object-fit:cover;border:2px solid var(--line)}
+</style></head>
+<body>
+<div class="wrap">
+ <header class="top"><a href="index.html" id="back">&larr; Sunday Motor Co.</a><span class="tag" id="phase">Session</span></header>
+
+ <section id="live" aria-label="Recording">
+  <h1 id="sTitle">Untitled session</h1>
+  <div class="frame"><video id="cam" muted playsinline></video><span class="rec" id="rec" hidden>REC</span><div class="msg" id="camMsg">Asking for your camera&hellip;</div></div>
+  <div class="clock" id="elapsed" role="timer" aria-label="Session time">0:00</div>
+  <div class="row"><button id="end" class="big" hidden>End session</button><button id="retry" hidden>Try the camera again</button></div>
+  <p class="hint" id="liveHint">Your camera records on this device. Nothing is uploaded. Sessions end by themselves after 60 minutes.</p>
+ </section>
+
+ <section id="review" aria-label="Review" hidden>
+  <h1 id="rTitle"></h1>
+  <video id="play" playsinline controls></video>
+  <div class="field"><span>Montage speed</span><div class="seg" id="speeds"><button data-v="1" aria-pressed="false">1x</button><button data-v="4" aria-pressed="true">4x</button><button data-v="8" aria-pressed="false">8x</button><button data-v="16" aria-pressed="false">16x</button></div></div>
+  <div class="field"><span>Music</span><div class="seg" id="songs"></div></div>
+  <div class="row"><button id="save" class="big save">Save to 86'D Collection</button><button id="share">Share</button><button id="trash">86'D</button></div>
+  <p class="hint" id="sNote" role="status"></p>
+  <div class="row" id="after" hidden><a href="index.html#collection"><button type="button">Open the 86'D Collection</button></a><a href="session.html"><button type="button">Start another session</button></a></div>
+ </section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const spNote=t=>{$('sNote').textContent=t};
+const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('smc-vault',1);q.onupgradeneeded=()=>q.result.createObjectStore('sessions',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const idbDo=(mode,fn)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('sessions',mode),r=fn(t.objectStore('sessions'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+const dbPut=x=>idbDo('readwrite',o=>o.put(x)),dbAll=()=>idbDo('readonly',o=>o.getAll()),dbDel=id=>idbDo('readwrite',o=>o.delete(id));
+
+let AC=null,musicOff=null;
+const actx=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function tone(c,out,f,t,d,type,v,a,r){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(.0001,t+d,r);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+r*8);return o}
+function bus(c,out,lpHz,vol){const g=c.createGain(),lp=c.createBiquadFilter();g.gain.value=vol;lp.type='lowpass';lp.frequency.value=lpHz;g.connect(lp);lp.connect(out);return{g,off(){g.disconnect();lp.disconnect()}}}
+const MUSIC={
+ none:{name:'No music'},
+ rain:{name:'Rain on the window',start(c,out){const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const n=c.createBufferSource();n.buffer=b;n.loop=true;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;const x=bus(c,out,2400,.3);n.connect(hp);hp.connect(x.g);n.start();return()=>{try{n.stop()}catch(e){}x.off()}}},
+ pad:{name:'Warm pad',start(c,out){const x=bus(c,out,900,.5),ch=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,66]];let i=0;
+  const play=()=>{const t=c.currentTime+.05;ch[i++%4].forEach(m=>[-6,6].forEach(dt=>{tone(c,x.g,hz(m),t,6.5,'sawtooth',.05,1.6,1.2).detune.value=dt}))};play();const id=setInterval(play,6000);return()=>{clearInterval(id);x.off()}}},
+ keys:{name:'Lo-fi keys',start(c,out){const x=bus(c,out,1600,.55),sc=[69,72,74,76,79,81,84],bass=[45,41,48,43];let n=0;
+  const step=()=>{const t=c.currentTime+.05;if(n%8===0)tone(c,x.g,hz(bass[(n/8)%4]),t,1.6,'triangle',.22,.02,.25);if(Math.random()<.7){const m=sc[Math.floor(Math.random()*sc.length)];tone(c,x.g,hz(m),t,.25,'triangle',.12,.01,.25);tone(c,x.g,hz(m)*2,t,.1,'sine',.03,.01,.1)}n++};step();const id=setInterval(step,420);return()=>{clearInterval(id);x.off()}}},
+ drive:{name:'Night drive',start(c,out){const x=bus(c,out,1400,.5),roots=[33,29,36,31],arp=[0,7,12,7,15,12,7,3];let n=0;
+  const step=()=>{const t=c.currentTime+.05,r=roots[Math.floor(n/16)%4];tone(c,x.g,hz(r),t,.22,'sawtooth',.16,.01,.08);tone(c,x.g,hz(r+24+arp[n%8]),t,.15,'square',.03,.005,.06);n++};step();const id=setInterval(step,300);return()=>{clearInterval(id);x.off()}}}
+};
+function stopMusic(){if(musicOff){musicOff();musicOff=null}}
+function startMusic(key,dest){stopMusic();const m=MUSIC[key];if(!m||!m.start)return null;const c=actx(),mg=c.createGain();mg.gain.value=.8;mg.connect(dest||c.destination);const stop=m.start(c,mg);const off=()=>{stop();mg.disconnect()};if(!dest)musicOff=off;return off}
+function bindPlayer(v,cfg){
+ v.addEventListener('loadedmetadata',()=>{if(v.duration===Infinity){v.currentTime=1e7;v.addEventListener('timeupdate',()=>{v.currentTime=0},{once:true})}});
+ v.addEventListener('play',()=>{v.playbackRate=cfg().speed;startMusic(cfg().music)});
+ v.addEventListener('pause',stopMusic);v.addEventListener('ended',stopMusic);
+}
+const mmss=sec=>{sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+const spMime=()=>['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+function twoStep(btn,fn){
+ if(btn.dataset.armed){clearTimeout(+btn.dataset.armed);delete btn.dataset.armed;btn.textContent=btn.dataset.label;fn();return}
+ btn.dataset.label=btn.textContent;btn.textContent='Sure?';
+ btn.dataset.armed=setTimeout(()=>{delete btn.dataset.armed;btn.textContent=btn.dataset.label},3000);
+}
+/* a finished montage: the video at montage speed with the chosen music mixed in, as one file */
+function exportMontage(s,onp){
+ return new Promise((resolve,reject)=>{
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;const url=URL.createObjectURL(s.blob);v.src=url;
+  const cap=v.captureStream||v.mozCaptureStream;
+  if(!cap||!window.MediaRecorder){URL.revokeObjectURL(url);reject(new Error("This browser can't make the montage file. Try Chrome or Edge."));return}
+  let off=null,tick=0;const done=(fn,x)=>{clearInterval(tick);if(off)off();URL.revokeObjectURL(url);fn(x)};
+  v.onloadedmetadata=()=>{
+   const vs=cap.call(v),tracks=[...vs.getVideoTracks()];
+   if(s.music&&s.music!=='none'){const c=actx(),d=c.createMediaStreamDestination();off=startMusic(s.music,d);tracks.push(...d.stream.getAudioTracks())}
+   const mime=spMime(),chunks=[];let mr;
+   try{mr=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:900000}:{videoBitsPerSecond:900000})}catch(e){done(reject,e);return}
+   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+   mr.onstop=()=>done(resolve,new Blob(chunks,{type:mr.mimeType||'video/webm'}));
+   v.onended=()=>{if(mr.state!=='inactive')mr.stop()};
+   v.playbackRate=s.speed||1;mr.start(1000);
+   tick=setInterval(()=>{if(onp)onp(Math.min(1,v.currentTime/Math.max(1,s.secs)))},400);
+   v.play().catch(e=>done(reject,e));
+  };
+  v.onerror=()=>done(reject,new Error("Couldn't read that session."));
+ });
+}
+async function shareSession(s,btn){
+ const old=btn.textContent;btn.disabled=true;btn.textContent='Preparing…';
+ try{
+  const blob=await exportMontage(s,p=>{btn.textContent='Preparing '+Math.round(p*100)+'%'});
+  const name=((s.title||'session').replace(/[^\w -]+/g,'').trim()||'session')+(/mp4/.test(blob.type)?'.mp4':'.webm');
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:s.title});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);spNote('Your montage was saved as a file. Send it to anyone you like.')}
+ }catch(e){if(!e||e.name!=='AbortError')spNote((e&&e.message)||"Couldn't share that session.")}
+ finally{btn.textContent=old;btn.disabled=false}
+}
+
+let recorder=null,stream=null,chunks=[],t0=0,clockId=0,draft=null,draftUrl='',speed=4,music='none';
+const title=(new URLSearchParams(location.search).get('t')||'').trim().slice(0,60)||'Untitled session';
+$('sTitle').textContent=title;document.title=title+' | Sunday Motor Co.';
+
+async function start(){
+ if(recorder)return;$('retry').hidden=true;$('camMsg').hidden=false;$('camMsg').textContent='Asking for your camera\u2026';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){$('camMsg').textContent="This browser can't record from a camera. Try a recent Chrome, Edge, Firefox or Safari.";return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false})}
+ catch(e){$('camMsg').textContent=e&&e.name==='NotFoundError'?'No camera found on this device.':'The camera is blocked. Allow camera access for this site in your browser, then try again.';$('retry').hidden=false;return}
+ const mime=spMime();let r;
+ try{r=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:350000}:{videoBitsPerSecond:350000})}
+ catch(e){stream.getTracks().forEach(t=>t.stop());stream=null;$('camMsg').textContent="Recording isn't supported in this browser.";return}
+ chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};r.onstop=finish;recorder=r;
+ $('cam').srcObject=stream;$('cam').play().catch(()=>{});$('camMsg').hidden=true;$('rec').hidden=false;$('end').hidden=false;
+ r.start(2000);t0=Date.now();
+ clockId=setInterval(()=>{const s=(Date.now()-t0)/1000;$('elapsed').textContent=mmss(s);if(s>=3600)stop()},500);
+}
+function stop(){if(recorder&&recorder.state!=='inactive')recorder.stop()}
+function finish(){
+ clearInterval(clockId);const secs=(Date.now()-t0)/1000;
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;recorder=null;
+ const blob=new Blob(chunks,{type:(chunks[0]&&chunks[0].type)||'video/webm'});chunks=[];
+ if(secs<2||!blob.size){$('rec').hidden=true;$('end').hidden=true;$('camMsg').hidden=false;$('camMsg').textContent='That was too short to keep.';$('retry').textContent='Start again';$('retry').hidden=false;$('elapsed').textContent='0:00';return}
+ draft={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title,secs,blob,when:Date.now()};
+ draftUrl=URL.createObjectURL(blob);$('play').src=draftUrl;
+ $('live').hidden=true;$('review').hidden=false;$('rTitle').textContent=title;$('phase').textContent='Montage \u00b7 '+mmss(secs);
+ spNote('Pick a montage speed and some music, then save it.');
+}
+const cfg=()=>({speed,music});
+bindPlayer($('play'),cfg);
+$('songs').innerHTML=Object.keys(MUSIC).map(k=>'<button data-m="'+k+'" aria-pressed="'+(k===music)+'">'+MUSIC[k].name+'</button>').join('');
+$('speeds').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;speed=+b.dataset.v;$('speeds').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('play').playbackRate=speed};
+$('songs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;music=b.dataset.m;$('songs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(!$('play').paused)startMusic(music)};
+$('end').onclick=stop;$('retry').onclick=()=>{$('elapsed').textContent='0:00';start()};
+$('save').onclick=async()=>{
+ if(!draft)return;
+ try{await dbPut({...draft,speed,music})}catch(e){spNote("Couldn't save the session. Your browser may be blocking storage here.");return}
+ $('save').disabled=true;$('share').hidden=true;$('trash').hidden=true;$('after').hidden=false;spNote("Saved to the 86'D Collection.");
+};
+$('share').onclick=()=>{if(draft)shareSession({...draft,speed,music},$('share'))};
+$('trash').onclick=e=>twoStep(e.currentTarget,()=>{stopMusic();location.href='index.html'});
+window.addEventListener('beforeunload',e=>{if(recorder||(draft&&!$('save').disabled)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
+start();
+</script>
+</body></html>
