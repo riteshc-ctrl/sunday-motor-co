@@ -37,6 +37,7 @@ header .hand{color:var(--soft)}
 #sessList .what{flex:1;min-width:0}#sessList .go2{color:var(--berry);font-weight:800;flex:none}
 #missed{border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px;background:color-mix(in srgb,var(--hard) 8%,var(--paper))}
 #missed .mh{margin:6px 0 2px;font-family:var(--body);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--hard)}
+#upcoming{border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px;background:color-mix(in srgb,var(--assign) 10%,var(--paper))}#upcoming .mh{margin:6px 0 2px;font-family:var(--body);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--assign)}#upcoming .mnone{margin:2px 0 6px;color:var(--soft)}#upcoming ul{margin:0}#upcoming .udate{margin:8px 0 0;font-weight:800;font-size:.9rem}
 #missed .mnone{margin:2px 0 6px;color:var(--soft)}#missed ul{margin:0}
 #p-wx{gap:10px}.wxmain{display:flex;align-items:center;gap:14px}.wxmain svg{width:56px;height:56px;flex:none}
 .wxtemp{font-family:var(--disp);font-size:2.6rem;line-height:1}.wxsmall{margin:0;color:var(--soft);font-size:.85rem}
@@ -69,7 +70,7 @@ header .hand{color:var(--soft)}
 .setrow label{display:flex;gap:4px;align-items:center;font-weight:800;font-size:.85rem}
 .setrow input{width:60px;padding:5px 4px 5px 8px}
 .side-timer{padding:14px;border-width:6px}
-#p-sides{padding:20px 16px 24px;gap:14px;flex:1;display:flex;flex-direction:column}
+#p-sides{padding:20px 16px 24px;gap:14px;flex:none;display:flex;flex-direction:column}
 #qotd{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;border-top:2px dashed var(--line);margin-top:10px;padding:18px 6px 6px;text-align:center}
 #hSd{text-align:center;text-wrap:balance}
 #qotd .lbl{font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
@@ -80,7 +81,7 @@ header .hand{color:var(--soft)}
 .dtabs button[aria-selected=true]{background:#e6a84a;border-color:#e6a84a;color:#2b1a0e}
 .board #linkNote,.board #links li.empty{color:rgba(255,249,238,.78)}
 #sLinks{display:flex;flex-direction:column;gap:10px}
-#sClock{flex:1;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:14px 0 8px;container-type:inline-size}
+#sClock{flex:none;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:14px 0 8px;container-type:inline-size}
 .clockface{display:flex;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap;font-family:var(--disp);font-variant-numeric:tabular-nums;font-size:clamp(2.4rem,20cqw,5rem);line-height:1.1;letter-spacing:0}
 #ckAmpm{font-size:clamp(1rem,6cqw,1.8rem)}
 #ckDate{margin:0;text-align:center;font-family:var(--disp);font-weight:400;font-size:clamp(1.05rem,5.8cqw,1.5rem);line-height:1.3}
@@ -144,7 +145,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .sec{font-size:1.05rem;margin-top:14px;padding-bottom:4px;border-bottom:2px solid var(--wood);color:var(--wood)}
 #habits .empty,#tasks .empty{padding:12px 6px}
 .pickrow{display:flex;gap:8px;flex-wrap:wrap}
-.reprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#habSlot{margin-left:auto}.reprow>input#habitMin{width:140px}#habSlot .pickrow{margin:0;flex-wrap:nowrap}
+.reprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#habSlot,#itemSlot{margin-left:auto}#itemSlot .pickrow{margin:0;flex-wrap:nowrap}.reprow input[type=date]{padding:5px 8px}.reprow>input#habitMin{width:140px}#habSlot .pickrow{margin:0;flex-wrap:nowrap}
 .reprow label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:.9rem}
 .reprow select{padding:5px 8px}
 .reprow input[type=number]{width:124px;padding:5px 8px}
@@ -191,12 +192,19 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <h2 id="hT">Today's Order</h2>
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
-   <div class="pickrow" id="pickRow"><button type="button" class="add" data-mode="task">Add task</button><button type="button" class="brew" data-mode="habit">Add habit</button><button type="button" class="sess" data-mode="session">Add session</button></div>
+   <div class="pickrow" id="pickRow"><button type="button" class="add" data-mode="task">Add task</button><button type="button" class="brew" data-mode="habit">Add habit</button><button type="button" class="sess" data-mode="session">Add session</button><button type="button" class="itm" data-mode="item">Add item</button></div>
    <fieldset id="diffSet"><legend>Difficulty</legend>
     <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
     <label class="pick" style="--c:var(--med)"><input type="radio" name="diff" value="2" id="d2" checked><span>Medium</span></label>
     <label class="pick" style="--c:var(--hard)"><input type="radio" name="diff" value="3" id="d3"><span>Hard</span></label>
    </fieldset>
+   <div class="reprow" id="itemSet" hidden>
+    <fieldset><legend>Type</legend>
+     <label class="pick" style="--c:var(--test)"><input type="radio" name="ikind" value="Test" checked><span>Test</span></label>
+     <label class="pick" style="--c:var(--remind)"><input type="radio" name="ikind" value="Reminder"><span>Reminder</span></label>
+    </fieldset>
+    <label>Due <input type="date" id="itemDate" aria-label="Due date"></label><span id="itemSlot"></span>
+   </div>
    <div class="reprow" id="habitSet" hidden>
     <label>Repeats <select id="repeat" aria-label="How often this repeats"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="c">Custom…</option></select></label>
     <label id="repCustom" hidden>Every <input type="number" id="repDays" min="2" max="365" value="2" aria-label="Days between repeats"> days</label>
@@ -206,6 +214,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   </form>
   <h3 class="sec" id="hC">Check</h3>
   <div id="missed" aria-live="polite"></div>
+  <div id="upcoming" aria-live="polite"></div>
  <div class="cal">
   <div class="side">
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
@@ -231,31 +240,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 
 </div>
 <div class="side-col">
-<section class="board side-timer" id="p-timer" aria-labelledby="hM">
- <div class="dtabs" role="tablist" id="dtabs" aria-label="Snacks and Sides">
-  <button role="tab" data-s="timer" id="hM">Snacks</button><button role="tab" data-s="sides">Sides</button>
- </div>
+<section class="board side-timer" id="p-timer" aria-label="Timer">
  <div id="sTimer"><div id="timers"></div></div>
- <div id="sLinks" hidden>
-  <form id="linkForm"><input type="text" id="linkText" inputmode="url" autocomplete="off" placeholder="Paste a link, press Enter" aria-label="Link"></form>
-  <small id="linkNote" role="status">Paste a link, then press Enter to save it.</small>
-  <ul id="links"></ul>
- </div>
-</section>
-<section class="ticket" id="p-wx" aria-labelledby="hWx">
- <h2 id="hWx">Weather</h2>
- <div id="wxNow" hidden>
-  <div class="wxmain"><span id="wxIcon" aria-hidden="true"></span><div><div class="wxtemp" id="wxTemp"></div><div id="wxCond"></div></div></div>
-  <p id="wxPlace" class="wxsmall"></p>
-  <ul id="wxDays"></ul>
-  <div class="pickrow"><button type="button" id="wxUnit">Switch to &deg;C</button><button type="button" id="wxChange">Change place</button></div>
- </div>
- <form id="wxForm" hidden>
-  <input type="text" id="wxQ" maxlength="60" autocomplete="off" placeholder="Search a city" aria-label="City">
-  <div class="pickrow"><button class="add" id="wxGo">Search</button><button type="button" id="wxLoc">Use my location</button><button type="button" id="wxCancel" hidden>Cancel</button></div>
-  <ul id="wxHits"></ul>
- </form>
- <p id="wxMsg" class="wxsmall" role="status"></p>
 </section>
 <section class="ticket" id="p-sides" aria-labelledby="hSd">
  <h2 id="hSd">The International Food Clock</h2>
@@ -309,7 +295,7 @@ async function connectApi(){
  $('logout').onclick=async()=>{try{await call('POST','/api/logout',{})}catch(e){}location.href='login.html'};
  db={doc:p=>{const id=p.split('/').pop();return{set:v=>call('PUT','/api/items/'+encodeURIComponent(id),v),delete:()=>call('DELETE','/api/items/'+encodeURIComponent(id))}}};
  const load=async()=>{const arr=await call('GET','/api/items'),next={};arr.forEach(v=>{if(v&&v.id)next[v.id]=v});
-  for(const [id,v] of Object.entries(pending))v?next[id]=v:delete next[id];items=next;wxReady=true;sweep();render()};
+  for(const [id,v] of Object.entries(pending))v?next[id]=v:delete next[id];items=next;sweep();render()};
  await load();addEventListener('focus',()=>load().catch(()=>{}));
  loadSess();addEventListener('focus',()=>loadSess());
 }
@@ -370,6 +356,16 @@ function renderHabits(){
 }
 
 const remRow=r=>`<li class="${r.done?'done':''}"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" ${r.done?'checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b><small>${esc(r.kind==='Assignment'?'Homework/\u200bAssignment':r.kind)}</small></span>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${del(r)}</li>`;
+function renderUpcoming(rems){
+ const t=today(),tm=shift(t,1),fut=rems.filter(r=>r.date>t&&!r.done).sort((a,b)=>a.date.localeCompare(b.date)),box=$('upcoming');
+ const tom=fut.filter(r=>r.date===tm),later=fut.filter(r=>r.date>tm);
+ let h='<h4 class="mh">Due tomorrow \u00b7 '+esc(fmt(tm))+'</h4>';
+ h+=tom.length?`<ul>${tom.map(remRow).join('')}</ul>`:'<p class="mnone">Nothing due tomorrow.</p>';
+ h+='<h4 class="mh">Coming up</h4>';
+ if(!later.length)h+='<p class="mnone">Nothing else scheduled.</p>';
+ else{let cur='';for(const r of later){if(r.date!==cur){if(cur)h+='</ul>';cur=r.date;h+=`<p class="udate">${esc(fmt(cur,{weekday:'long',month:'short',day:'numeric'}))}</p><ul>`}h+=remRow(r)}h+='</ul>'}
+ box.innerHTML=h;
+}
 function renderMissed(rems){
  const t=today(),y=shift(t,-1),open=rems.filter(r=>r.date<t&&!r.done),box=$('missed');
  const yest=open.filter(r=>r.date===y),older=open.filter(r=>r.date<y);
@@ -387,7 +383,7 @@ function renderCalendar(){
   h+=`<button class="day${k===today()?' today':''}" data-day="${k}" data-f="${k}" aria-pressed="${k===selected}" aria-label="${fmt(k,{month:'long',day:'numeric'})}, ${n} reminders">${d}<span class="dots">${on.slice(0,3).map(r=>`<u class="${K[r.kind]}"></u>`).join('')}</span></button>`;
  }
  $('grid').innerHTML=h;
- renderMissed(rems);
+ renderMissed(rems);renderUpcoming(rems);
  $('dayName').textContent=fmt(selected,{weekday:'long',month:'long',day:'numeric'});
  $('dayList').innerHTML=rems.filter(r=>r.date===selected).map(r=>remRow(r)).join('')||'<li class="empty">Nothing due on this day. Pick Add task to add something.</li>';
  const n=days(selected,today());
@@ -399,7 +395,7 @@ function render(){
  const f=document.activeElement?.dataset?.f;
  const hr=new Date().getHours();
  $('hello').textContent=`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}. It's ${fmt(today(),{weekday:'long',month:'long',day:'numeric'})}.`;
- renderHabits();renderCalendar();renderLinks();if(typeof wxReady!=='undefined'&&wxReady)wxSync();
+ renderHabits();renderCalendar();
  if(f)document.querySelector(`[data-f="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
 }
 
@@ -407,11 +403,11 @@ function render(){
 let mode='';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 function renderMode(){
- $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;(mode==='habit'?$('habSlot'):$('habitSet').parentNode).appendChild($('actRow'));
+ $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;(mode==='habit'?$('habSlot'):mode==='item'?$('itemSlot'):$('habitSet').parentNode).appendChild($('actRow'));$('itemSet').hidden=mode!=='item';if(mode==='item'&&!$('itemDate').value)$('itemDate').value=selected;
  $('diffSet').hidden=mode!=='task';$('habitSet').hidden=mode!=='habit';
- $('taskText').placeholder=mode==='habit'?'Drink a glass of water':mode==='session'?"What's your focus?":'Hello Sir, What do you need to do today?';
- $('taskText').setAttribute('aria-label',mode==='habit'?'New habit':mode==='session'?'Focus for this session':'New task');
- $('addBtn').textContent=mode==='habit'?'Add habit':mode==='session'?'Start session':'Add task';syncRepeat();
+ $('taskText').placeholder=mode==='habit'?'Drink a glass of water':mode==='session'?"What's your focus?":mode==='item'?'Chem midterm, return library book…':'Hello Sir, What do you need to do today?';
+ $('taskText').setAttribute('aria-label',mode==='habit'?'New habit':mode==='session'?'Focus for this session':mode==='item'?'New test or reminder':'New task');
+ $('addBtn').textContent=mode==='habit'?'Add habit':mode==='session'?'Start session':mode==='item'?'Add item':'Add task';syncRepeat();
 }
 $('taskForm').addEventListener('click',e=>{
  const m=e.target.closest('[data-mode]');
@@ -427,6 +423,7 @@ $('taskForm').onsubmit=e=>{e.preventDefault();if(!mode){mode='task';renderMode()
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
   $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
+ else if(kind==='item'){const d=$('itemDate').value||selected,k=document.querySelector('[name=ikind]:checked').value;$('itemDate').value='';selected=d;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false})}
  else{view=date(selected);put({id:uid(),type:'rem',text,kind:'Assignment',date:selected,done:false,diff:+document.querySelector('[name=diff]:checked').value})}};
 function pickDay(k){selected=k;renderCalendar();renderMode()}
 $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dataset.day);$('grid').querySelector(`[data-day="${selected}"]`).focus({preventScroll:true})}};
@@ -495,7 +492,7 @@ function setTimer(i,sec){sec=Math.max(1,Math.min(999*60+59,Math.round(sec)||0));
  saveT();paintTimers()}
 function runTimer(i){const t=tms[i];if(t.left<=0)t.left=t.total;t.end=Date.now()+t.left*1000;t.rang=false;wake();saveT();paintTimers()}
 /* a habit's own duration loads into the Appetizer and starts it */
-function startAppetizer(sec,habit){if(sTab!=='timer'){sTab='timer';try{localStorage.setItem('smc-top',sTab)}catch(e){}renderSides()}setTimer(0,sec);tms[0].habit=habit||'';runTimer(0);$('p-timer').scrollIntoView({block:'nearest'})}
+function startAppetizer(sec,habit){setTimer(0,sec);tms[0].habit=habit||'';runTimer(0);$('p-timer').scrollIntoView({block:'nearest'})}
 $('timers').addEventListener('click',e=>{
  const el=e.target.closest('.tm');if(!el)return;const i=+el.dataset.i,t=tms[i];
  if(e.target.closest('.start')){
@@ -511,54 +508,7 @@ $('timers').addEventListener('submit',e=>{e.preventDefault();const el=e.target.c
  setTimer(i,(+v[0].value||0)*60+(+v[1].value||0));runTimer(i)});
 setInterval(paintTimers,250);paintTimers();
 
-/* ---------- Sides: type or paste a link and it is saved under the site's name ---------- */
-const SITE_NAMES={'docs.google.com':'Google Docs','drive.google.com':'Google Drive','classroom.google.com':'Google Classroom','meet.google.com':'Google Meet','mail.google.com':'Gmail','scholar.google.com':'Google Scholar','gemini.google.com':'Gemini','youtube.com':'YouTube','youtu.be':'YouTube','khanacademy.org':'Khan Academy','quizlet.com':'Quizlet','wikipedia.org':'Wikipedia','desmos.com':'Desmos','kahoot.it':'Kahoot','kahoot.com':'Kahoot','github.com':'GitHub','instructure.com':'Canvas','schoology.com':'Schoology','zoom.us':'Zoom','notion.so':'Notion','canva.com':'Canva','chatgpt.com':'ChatGPT','britannica.com':'Britannica','duolingo.com':'Duolingo','ixl.com':'IXL','collegeboard.org':'College Board','commonapp.org':'Common App','google.com':'Google'};
-const SITE_KEYS=Object.keys(SITE_NAMES).sort((a,b)=>b.length-a.length);
-function parseLink(raw){
- raw=raw.trim();if(!raw||/\s/.test(raw))return null;
- const withProto=/^https?:\/\//i.test(raw)?raw:/^[a-z][a-z0-9+.-]*:/i.test(raw)?'':'https://'+raw;
- if(!withProto)return null;
- try{const u=new URL(withProto);if(!/^https?:$/.test(u.protocol)||!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(u.hostname))return null;return u}catch(e){return null}
-}
-function linkName(u){
- const h=u.hostname.toLowerCase().replace(/^(www|m)\./,''),p=u.pathname;
- if(h==='docs.google.com')return /\/spreadsheets/.test(p)?'Google Sheets':/\/presentation/.test(p)?'Google Slides':/\/forms/.test(p)?'Google Forms':'Google Docs';
- const k=SITE_KEYS.find(k=>h===k||h.endsWith('.'+k));if(k)return SITE_NAMES[k];
- const L=h.split('.');let i=L.length-2;if(i>0&&L[i].length<=3&&L[L.length-1].length===2)i--;
- const w=(L[Math.max(0,i)]||h).replace(/-/g,' ');
- return w.length<=3?w.toUpperCase():w.replace(/\b\w/g,c=>c.toUpperCase());
-}
-const hostOf=url=>{try{return new URL(url).hostname.replace(/^www\./,'')}catch(e){return ''}};
-const HEX=/^#[0-9a-f]{6}$/i,DEFAULT_LINK='#8e3b46';
-function linkStyle(c){
- if(!HEX.test(c||''))return '';
- const n=parseInt(c.slice(1),16),lum=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);
- return ` style="background:${c};border-color:${c};color:${lum>150?'#2b1a0e':'#fff9ee'}"`;
-}
-function renderLinks(){
- const L=all('link').filter(l=>/^https?:\/\//i.test(l.url)).sort((a,b)=>a.id.localeCompare(b.id));
- $('links').innerHTML=L.map(l=>`<li><a class="lk" href="${esc(l.url)}" title="${esc(hostOf(l.url))}" target="_blank" rel="noopener noreferrer"${linkStyle(l.color)}>${esc(l.name)}</a><input type="color" class="cpick" data-color="${esc(l.id)}" value="${HEX.test(l.color||'')?l.color:DEFAULT_LINK}" aria-label="Color for ${esc(l.name)}" title="Change color">${del(l)}</li>`).join('')||'<li class="empty">No links yet. Paste one above.</li>';
-}
-function addLink(loud){
- const box=$('linkText'),u=parseLink(box.value);
- if(!u){if(loud&&box.value.trim())$('linkNote').textContent="That doesn't look like a link. Try something like quizlet.com/my-set.";return}
- const url=u.href,name=linkName(u);
- box.value='';
- if(all('link').some(l=>l.url===url)){$('linkNote').textContent=name+' is already saved.';return}
- put({id:uid(),type:'link',url,name,text:name});
- $('linkNote').textContent='Saved '+name+'. Click it to open, or pick a color.';
-}
-/* a link is only saved when Enter is pressed */
-$('linkForm').onsubmit=e=>{e.preventDefault();addLink(true)};
-$('links').addEventListener('change',e=>{const i=items[e.target.dataset.color];if(i&&HEX.test(e.target.value))put({...i,color:e.target.value})});
-
 /* ---------- Sides tabs, and a clock that shows the exact time ---------- */
-let sTab='timer';try{sTab=localStorage.getItem('smc-top')||sTab}catch(e){}
-function renderSides(){
- if(sTab!=='sides')sTab='timer';
- $('dtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sTab));
- $('sTimer').hidden=sTab!=='timer';$('sLinks').hidden=sTab!=='sides';
-}
 /* quote of the day: one quote per calendar day, the same all day */
 const QUOTES=[["Well begun is half done.", "Proverb"], ["We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "Will Durant"], ["It does not matter how slowly you go as long as you do not stop.", "Confucius"], ["Start where you are. Use what you have. Do what you can.", "Arthur Ashe"], ["The journey of a thousand miles begins with a single step.", "Lao Tzu"], ["Genius is one percent inspiration and ninety-nine percent perspiration.", "Thomas Edison"], ["Education is the most powerful weapon which you can use to change the world.", "Nelson Mandela"], ["The mind is not a vessel to be filled, but a fire to be kindled.", "Plutarch"], ["Nothing in life is to be feared, it is only to be understood.", "Marie Curie"], ["Success is the sum of small efforts, repeated day in and day out.", "Robert Collier"], ["You miss 100% of the shots you don't take.", "Wayne Gretzky"], ["The expert in anything was once a beginner.", "Helen Hayes"], ["Fall seven times, stand up eight.", "Japanese proverb"], ["An investment in knowledge pays the best interest.", "Benjamin Franklin"], ["Perseverance is not a long race; it is many short races one after the other.", "Walter Elliot"], ["What we learn with pleasure we never forget.", "Alfred Mercier"], ["Knowing is not enough; we must apply. Willing is not enough; we must do.", "Johann Wolfgang von Goethe"], ["A year from now you may wish you had started today.", "Karen Lamb"], ["The best way to predict the future is to invent it.", "Alan Kay"], ["Do what you can, with what you have, where you are.", "Theodore Roosevelt"], ["Do the difficult things while they are easy and do the great things while they are small.", "Lao Tzu"], ["The only thing we have to fear is fear itself.", "Franklin D. Roosevelt"], ["Small deeds done are better than great deeds planned.", "Peter Marshall"]];
 let qDay='';
@@ -576,61 +526,10 @@ function paintClock(){
  $('ckAmpm').textContent=h<12?'AM':'PM';
  $('ckDate').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 }
-$('dtabs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sTab=b.dataset.s;try{localStorage.setItem('smc-top',sTab)}catch(x){}renderSides();paintClock()};
 /* tick right on each new second */
 (function loop(){paintClock();setTimeout(loop,1000-Date.now()%1000+4)})();
-renderSides();paintClock();
+paintClock();
 
-/* ---------- weather: Open-Meteo, no key. The place is saved with the account ---------- */
-const WX=(k=>{const S=(b)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`,
- sun='<circle cx="24" cy="24" r="8" stroke="#e2a84b"/><path stroke="#e2a84b" d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l3.5 3.5M33.5 33.5L37 37M37 11l-3.5 3.5M14.5 33.5L11 37"/>',
- cloud='<path d="M14 34a8 8 0 0 1 1-16 10 10 0 0 1 19 3 6.5 6.5 0 0 1-1 13z"/>';
- return {sun:S(sun),moon:S('<path stroke="#a8825c" d="M32 31A14 14 0 0 1 17 10a14 14 0 1 0 15 21z"/>'),part:S('<circle cx="17" cy="16" r="6" stroke="#e2a84b"/><path stroke="#e2a84b" d="M17 4v3M5 16h3M8.5 7.5l2 2"/><path d="M18 38a7 7 0 0 1 1-14 9 9 0 0 1 17 3 5.5 5.5 0 0 1-1 11z"/>'),cloud:S(cloud),
-  rain:S(cloud.replace('34a8','28a8').replace('13z','13z')+'<path stroke="#4d7ab0" d="M17 38l-2 5M25 38l-2 5M33 38l-2 5"/>'),snow:S(cloud+'<path stroke="#7aa6c9" d="M17 40h.1M25 42h.1M33 40h.1"/>'),bolt:S(cloud+'<path stroke="#e2a84b" d="M25 34l-4 6h6l-3 5"/>'),fog:S('<path d="M10 18h28M6 26h30M12 34h28"/>')}})();
-const wxKind=(c,day)=>c===0?(day?'sun':'moon'):c<=2?'part':c===3?'cloud':c<=48?'fog':c<=57||(c>=61&&c<=67)||(c>=80&&c<=82)?'rain':c<=77||c===85||c===86?'snow':'bolt';
-const wxText=c=>c===0?'Clear':c<=2?'Partly cloudy':c===3?'Overcast':c<=48?'Fog':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Rain showers':c<=86?'Snow showers':'Thunderstorms';
-const wxPref=()=>items.wxloc,wxSet=o=>put({...(wxPref()||{}),id:'wxloc',type:'pref',...o});
-let wxSeen=null,wxTimer=0,wxReady=!API;
-const wxShow=(form)=>{$('wxNow').hidden=form;$('wxForm').hidden=!form;$('wxCancel').hidden=!wxPref();if(form){$('wxMsg').textContent='';$('wxQ').focus({preventScroll:true})}};
-const wxDay=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short'});
-async function wxLoad(){
- const p=wxPref();if(!p||typeof p.lat!=='number')return;
- try{
-  const f=p.unit==='c'?'celsius':'fahrenheit';
-  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&current=temperature_2m,apparent_temperature,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit='+f+'&timezone=auto&forecast_days=4');
-  if(!r.ok)throw 0;const j=await r.json(),c=j.current,d=j.daily,deg=Math.round;
-  $('wxIcon').innerHTML=WX[wxKind(c.weather_code,c.is_day)];
-  $('wxTemp').textContent=deg(c.temperature_2m)+'\u00b0';
-  $('wxCond').textContent=wxText(c.weather_code)+' \u00b7 feels '+deg(c.apparent_temperature)+'\u00b0';
-  $('wxPlace').textContent=p.name+' \u00b7 today '+deg(d.temperature_2m_max[0])+'\u00b0 / '+deg(d.temperature_2m_min[0])+'\u00b0'+(d.precipitation_probability_max[0]!=null?' \u00b7 '+d.precipitation_probability_max[0]+'% rain':'');
-  const ul=$('wxDays');ul.replaceChildren();
-  for(let i=1;i<4;i++){const li=document.createElement('li'),n=document.createElement('span'),ic=document.createElement('span'),t=document.createElement('span');n.textContent=wxDay(d.time[i]);ic.innerHTML=WX[wxKind(d.weather_code[i],1)];t.textContent=deg(d.temperature_2m_max[i])+'\u00b0 / '+deg(d.temperature_2m_min[i])+'\u00b0';li.append(n,ic,t);ul.append(li)}
-  $('wxUnit').textContent='Switch to \u00b0'+(p.unit==='c'?'F':'C');$('wxMsg').textContent='';wxShow(false);
- }catch(e){$('wxMsg').textContent="Couldn't load the weather right now. It loads on the live site, not in the preview.";wxShow(false)}
-}
-function wxSync(){
- const p=wxPref(),k=p?JSON.stringify([p.lat,p.lon,p.unit]):'';
- if(k===wxSeen)return;wxSeen=k;clearInterval(wxTimer);
- if(!p){wxShow(true);return}
- wxLoad();wxTimer=setInterval(wxLoad,15*60e3);
-}
-$('wxForm').onsubmit=async e=>{
- e.preventDefault();const q=$('wxQ').value.trim();if(!q)return;const ul=$('wxHits');ul.replaceChildren();$('wxMsg').textContent='Searching\u2026';
- try{
-  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name='+encodeURIComponent(q)),j=await r.json(),L=j.results||[];
-  $('wxMsg').textContent=L.length?'Pick a place.':'No place found. Try another spelling.';
-  L.forEach(x=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';
-   const nm=[x.name,x.admin1,x.country_code].filter(Boolean).join(', ');b.textContent=nm;
-   b.onclick=()=>{ul.replaceChildren();$('wxQ').value='';wxSet({lat:+x.latitude,lon:+x.longitude,name:nm,unit:(wxPref()||{}).unit||(x.country_code==='US'?'f':'c')})};li.append(b);ul.append(li)});
- }catch(err){$('wxMsg').textContent="Couldn't search just now. It works on the live site, not in the preview."}
-};
-$('wxLoc').onclick=()=>{
- if(!navigator.geolocation){$('wxMsg').textContent="This browser can't share a location. Search a city instead.";return}
- $('wxMsg').textContent='Asking for your location\u2026';
- navigator.geolocation.getCurrentPosition(pos=>wxSet({lat:+pos.coords.latitude.toFixed(3),lon:+pos.coords.longitude.toFixed(3),name:'Your location',unit:(wxPref()||{}).unit||'f'}),()=>{$('wxMsg').textContent='Location is blocked. Search a city instead.'},{timeout:10000,maximumAge:600000});
-};
-$('wxChange').onclick=()=>wxShow(true);$('wxCancel').onclick=()=>wxShow(false);
-$('wxUnit').onclick=()=>{const p=wxPref();if(p)wxSet({unit:p.unit==='c'?'f':'c'})};
 sweep();render();connect();
 setInterval(()=>{if(today()!==seenDay){seenDay=today();selected=seenDay;view=date(seenDay);render();renderMode()}},30000);
 </script>
