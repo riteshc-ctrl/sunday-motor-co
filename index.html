@@ -389,8 +389,8 @@ function allTasks(open){
  const kind=r=>r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder';
  let h='<h4 class="mh">All Tasks</h4>';
  if(!open.length)return h+'<p class="mnone">No tasks yet. Add one above.</p>';
- for(const [k,n,v] of cats){const l=open.filter(r=>kind(r)===k);if(l.length)h+=`<p class="sub" style="--c:var(--${v})">${n}</p><ul>${l.map(r=>remRow(r,true)).join('')}</ul>`}
- return h;
+ const ordered=cats.flatMap(([k])=>open.filter(r=>kind(r)===k));
+ return h+`<ul>${ordered.map(r=>remRow(r)).join('')}</ul>`;
 }
 function renderAgenda(rems){
  const t=today(),tm=shift(t,1),y=shift(t,-1),open=rems.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date));
