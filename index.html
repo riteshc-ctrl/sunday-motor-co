@@ -189,7 +189,12 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
    <div class="pickrow" id="pickRow"><button type="button" class="add" data-mode="task">Add task</button><button type="button" class="brew" data-mode="habit">Add habit</button><button type="button" class="sess" data-mode="session">Add session</button></div>
-   <div class="reprow" id="kindSet" hidden><label>Type <select id="remKind" aria-label="What kind of item"><option value="Assignment">Homework/Assignment</option><option>Test</option><option>Reminder</option></select></label><small id="dueNote"></small></div>
+   <fieldset id="diffSet"><legend>Difficulty</legend>
+    <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
+    <label class="pick" style="--c:var(--med)"><input type="radio" name="diff" value="2" id="d2" checked><span>Medium</span></label>
+    <label class="pick" style="--c:var(--hard)"><input type="radio" name="diff" value="3" id="d3"><span>Hard</span></label>
+   </fieldset>
+   <small id="dueNote" hidden></small>
    <div class="reprow" id="habitSet" hidden>
     <label>Repeats <select id="repeat" aria-label="How often this repeats"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="c">Custom…</option></select></label>
     <label id="repCustom" hidden>Every <input type="number" id="repDays" min="2" max="365" value="2" aria-label="Days between repeats"> days</label>
@@ -197,6 +202,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    </div>
    <div class="pickrow" id="actRow" hidden><button class="add" id="addBtn">Add</button><button type="button" id="backBtn">Back</button></div>
   </form>
+  <h3 class="sec" id="hTasks">Tasks</h3>
+  <ul id="tasks" aria-labelledby="hTasks"></ul>
   <h3 class="sec" id="hHabits">Habits</h3>
   <ul id="habits" aria-labelledby="hHabits"></ul>
   <div id="sessBox" hidden><h3 class="sec" id="hSess">Sessions</h3>
@@ -204,7 +211,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
  </section>
 
 <section class="ticket" id="p-check" aria-labelledby="hC">
- <h2 id="hC">Tasks</h2>
+ <h2 id="hC">Check</h2>
  <div class="cal">
   <div class="side">
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
@@ -342,6 +349,15 @@ let len=1,selected=today(),view=date(today()),seenDay=today();
 const DIFF=['','Easy','Medium','Hard'];
 const del=i=>`<button class="x" data-del="${esc(i.id)}" data-f="x${esc(i.id)}" aria-label="Delete ${esc(i.text)}">✕</button>`;
 
+function renderTasks(){
+ const t=today();
+ const list=all('task').sort((a,b)=>b.diff-a.diff||a.id.localeCompare(b.id));
+ $('tasks').innerHTML=
+  list.map(i=>`<li class="${i.done?'done':''}"><input type="checkbox" id="c${esc(i.id)}" data-check="${esc(i.id)}" data-f="c${esc(i.id)}" ${i.done?'checked':''}><label class="what" for="c${esc(i.id)}"><b>${esc(i.text)}</b>${i.day<t?`<small>Carried over from ${fmt(i.day)}</small>`:i.day>t?`<small>Due ${fmt(i.day)}</small>`:''}</label><span class="tag d${+i.diff}">${DIFF[+i.diff]}</span>${del(i)}</li>`).join('')
+  ||'<li class="empty">No tasks yet. Add the next thing you want to finish.</li>';
+
+}
+
 /* each habit resets every len days, counted from the day it was added */
 const days=(a,b)=>Math.round((date(a)-date(b))/864e5);
 function cycle(h){
@@ -383,7 +399,7 @@ function render(){
  const f=document.activeElement?.dataset?.f;
  const hr=new Date().getHours();
  $('hello').textContent=`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}. It's ${fmt(today(),{weekday:'long',month:'long',day:'numeric'})}.`;
- renderHabits();renderCalendar();renderLinks();if(typeof wxReady!=='undefined'&&wxReady)wxSync();
+ renderTasks();renderHabits();renderCalendar();renderLinks();if(typeof wxReady!=='undefined'&&wxReady)wxSync();
  if(f)document.querySelector(`[data-f="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
 }
 
@@ -392,7 +408,7 @@ let mode='';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 function renderMode(){
  $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;
- $('kindSet').hidden=mode!=='task';$('dueNote').textContent=selected===today()?'Due today':'Due '+fmt(selected,{weekday:'long',month:'long',day:'numeric'});$('habitSet').hidden=mode!=='habit';
+ $('diffSet').hidden=mode!=='task';$('dueNote').hidden=mode!=='task';$('dueNote').textContent='Also added to the calendar for '+(selected===today()?'today':fmt(selected,{weekday:'long',month:'long',day:'numeric'}))+' as Homework/Assignment.';$('habitSet').hidden=mode!=='habit';
  $('taskText').placeholder=mode==='habit'?'Drink a glass of water':mode==='session'?"What's your focus?":'Hello Sir, What do you need to do today?';
  $('taskText').setAttribute('aria-label',mode==='habit'?'New habit':mode==='session'?'Focus for this session':'New task');
  $('addBtn').textContent=mode==='habit'?'Add habit':mode==='session'?'Start session':'Add task';syncRepeat();
@@ -411,7 +427,9 @@ $('taskForm').onsubmit=e=>{e.preventDefault();if(!mode){mode='task';renderMode()
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
   $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
- else{view=date(selected);put({id:uid(),type:'rem',text,kind:$('remKind').value,date:selected,done:false})}};
+ else{const tid=uid(),rid=uid();view=date(selected);
+  put({id:tid,type:'task',text,diff:+document.querySelector('[name=diff]:checked').value,day:selected,link:rid});
+  put({id:rid,type:'rem',text,kind:'Assignment',date:selected,done:false,link:tid})}};
 function pickDay(k){selected=k;renderCalendar();renderMode()}
 $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dataset.day);$('grid').querySelector(`[data-day="${selected}"]`).focus({preventScroll:true})}};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCalendar()};
@@ -421,11 +439,11 @@ document.querySelector('main').addEventListener('change',e=>{
  /* finished tasks show crossed out for a moment, then clear themselves */
  e.target.closest('li').classList.add('done');e.target.disabled=true;
  logDone({kind:i.type==='rem'?'reminder':'task',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});
- setTimeout(()=>{if(items[i.id])drop(i.id)},700);
+ setTimeout(()=>{if(items[i.id])drop(i.id);if(i.link&&items[i.link])drop(i.link)},700);
 });
 document.querySelector('main').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const {del:d,stamp,play}=b.dataset;
- if(d&&items[d])return drop(d);
+ if(d&&items[d]){const l=items[d].link;drop(d);if(l&&items[l])drop(l);return}
  if(play&&items[play]&&items[play].dur){startAppetizer(items[play].dur*60,play);return}
  if(stamp&&items[stamp]){const h=items[stamp];if(!cycle(h).done&&!unlocked(h))return;
   if(API){if(cycle(h).done)call('POST','/api/history/undo',{ref:h.id}).catch(()=>{});else logDone({kind:'habit',text:h.text,ref:h.id,detail:{every:h.len}})}
@@ -433,9 +451,7 @@ document.querySelector('main').addEventListener('click',e=>{
   put({...h,start:h.start||key(new Date(parseInt(h.id.slice(0,-5),36))),doneOn:cycle(h).done?'':today(),hide:false,stamps:[]});}
 });
 /* clear anything that was already ticked off */
-/* tasks from before the calendar merge become Homework/Assignment on the day they were added for */
-const migrate=()=>all('task').forEach(t=>{put({id:t.id,type:'rem',text:t.text,kind:'Assignment',date:t.day||today(),done:!!t.done})});
-const sweep=()=>{migrate();all('rem').filter(i=>i.done).forEach(i=>drop(i.id))};
+const sweep=()=>[...all('task'),...all('rem')].filter(i=>i.done).forEach(i=>drop(i.id));
 
 
 /* ---------- the Appetizer: one timer that counts down from an end time ---------- */
