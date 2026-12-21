@@ -35,12 +35,15 @@ header .hand{color:var(--soft)}
 #sessList button:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
 #sessList .th{width:44px;height:58px;flex:none;border-radius:8px;background:var(--wood) center/cover no-repeat}
 #sessList .what{flex:1;min-width:0}#sessList .go2{color:var(--berry);font-weight:800;flex:none}
+#missed{border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px;background:color-mix(in srgb,var(--hard) 8%,var(--paper))}
+#missed .mh{margin:6px 0 2px;font-family:var(--body);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--hard)}
+#missed .mnone{margin:2px 0 6px;color:var(--soft)}#missed ul{margin:0}
 #p-wx{gap:10px}.wxmain{display:flex;align-items:center;gap:14px}.wxmain svg{width:56px;height:56px;flex:none}
 .wxtemp{font-family:var(--disp);font-size:2.6rem;line-height:1}.wxsmall{margin:0;color:var(--soft);font-size:.85rem}
 #wxDays{flex-direction:row;gap:6px}#wxDays li{flex:1;min-width:0;flex-direction:column;gap:2px;padding:8px 2px;border:2px solid var(--line);border-radius:12px;text-align:center;font-size:.82rem;font-weight:700}
 #wxDays li:last-child{border:2px solid var(--line)}#wxDays svg{width:26px;height:26px}
 #wxHits{gap:6px}#wxHits li{padding:0;border:0}#wxHits button{width:100%;text-align:left;border-radius:12px}
-#wxForm{flex-direction:column}
+#wxForm{flex-direction:column}#wxForm input[type=text]{flex:none}
 #acct{margin:6px 0 0;font-weight:700;color:var(--soft)}#acct a{color:var(--berry)}#acct button{border:0;padding:0;background:none;color:var(--berry);text-decoration:underline}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,36%,340px);gap:14px;align-items:stretch}
 .main-col{display:flex;flex-direction:column;gap:18px;min-width:0}
@@ -126,7 +129,7 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:2px dashed var(--line)}
 li:last-child{border-bottom:0}
-li .what{flex:1;min-width:0;overflow-wrap:anywhere}
+li .what{flex:1;min-width:0;overflow-wrap:break-word}
 li.done .what b{text-decoration:line-through;opacity:.6}
 li b{font-weight:600}
 li small{display:block;color:var(--soft);font-weight:600}
@@ -202,16 +205,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    </div>
    <div class="pickrow" id="actRow" hidden><button class="add" id="addBtn">Add</button><button type="button" id="backBtn">Back</button></div>
   </form>
-  <h3 class="sec" id="hTasks">Tasks</h3>
-  <ul id="tasks" aria-labelledby="hTasks"></ul>
-  <h3 class="sec" id="hHabits">Habits</h3>
-  <ul id="habits" aria-labelledby="hHabits"></ul>
-  <div id="sessBox" hidden><h3 class="sec" id="hSess">Sessions</h3>
-  <ul id="sessList" aria-labelledby="hSess"></ul></div>
- </section>
-
-<section class="ticket" id="p-check" aria-labelledby="hC">
- <h2 id="hC">Check</h2>
+  <h3 class="sec" id="hC">Check</h3>
+  <div id="missed" aria-live="polite"></div>
  <div class="cal">
   <div class="side">
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
@@ -224,7 +219,13 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    <ul id="dayList" aria-live="polite"></ul>
   </div>
  </div>
-</section>
+  <h3 class="sec" id="hHabits">Habits</h3>
+  <ul id="habits" aria-labelledby="hHabits"></ul>
+  <div id="sessBox" hidden><h3 class="sec" id="hSess">Sessions</h3>
+  <ul id="sessList" aria-labelledby="hSess"></ul></div>
+ </section>
+
+
 
  
 
@@ -349,15 +350,6 @@ let len=1,selected=today(),view=date(today()),seenDay=today();
 const DIFF=['','Easy','Medium','Hard'];
 const del=i=>`<button class="x" data-del="${esc(i.id)}" data-f="x${esc(i.id)}" aria-label="Delete ${esc(i.text)}">✕</button>`;
 
-function renderTasks(){
- const t=today();
- const list=all('task').sort((a,b)=>b.diff-a.diff||a.id.localeCompare(b.id));
- $('tasks').innerHTML=
-  list.map(i=>`<li class="${i.done?'done':''}"><input type="checkbox" id="c${esc(i.id)}" data-check="${esc(i.id)}" data-f="c${esc(i.id)}" ${i.done?'checked':''}><label class="what" for="c${esc(i.id)}"><b>${esc(i.text)}</b>${i.day<t?`<small>Carried over from ${fmt(i.day)}</small>`:i.day>t?`<small>Due ${fmt(i.day)}</small>`:''}</label><span class="tag d${+i.diff}">${DIFF[+i.diff]}</span>${del(i)}</li>`).join('')
-  ||'<li class="empty">No tasks yet. Add the next thing you want to finish.</li>';
-
-}
-
 /* each habit resets every len days, counted from the day it was added */
 const days=(a,b)=>Math.round((date(a)-date(b))/864e5);
 function cycle(h){
@@ -378,7 +370,15 @@ function renderHabits(){
  }).join('')||(all('habit').length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No habits yet. Pick Add habit to start one.</li>');
 }
 
-const remRow=r=>`<li class="${r.done?'done':''}"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" ${r.done?'checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b><small>${esc(r.kind==='Assignment'?'Homework/Assignment':r.kind)}</small></span>${del(r)}</li>`;
+const remRow=r=>`<li class="${r.done?'done':''}"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" ${r.done?'checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b><small>${esc(r.kind==='Assignment'?'Homework/\u200bAssignment':r.kind)}</small></span>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${del(r)}</li>`;
+function renderMissed(rems){
+ const t=today(),y=shift(t,-1),open=rems.filter(r=>r.date<t&&!r.done),box=$('missed');
+ const yest=open.filter(r=>r.date===y),older=open.filter(r=>r.date<y);
+ let h='<h4 class="mh">Missed yesterday</h4>';
+ h+=yest.length?`<ul>${yest.map(r=>remRow(r)).join('')}</ul>`:'<p class="mnone">Nothing missed yesterday.</p>';
+ if(older.length)h+=`<h4 class="mh">Still open from earlier</h4><ul>${older.map(r=>remRow({...r,kind:(r.kind==='Assignment'?'Homework/\u200bAssignment':r.kind)+' \u00b7 '+fmt(r.date)})).join('')}</ul>`;
+ box.innerHTML=h;
+}
 function renderCalendar(){
  const y=view.getFullYear(),m=view.getMonth(),rems=all('rem').sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
  $('monthName').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -388,6 +388,7 @@ function renderCalendar(){
   h+=`<button class="day${k===today()?' today':''}" data-day="${k}" data-f="${k}" aria-pressed="${k===selected}" aria-label="${fmt(k,{month:'long',day:'numeric'})}, ${n} reminders">${d}<span class="dots">${on.slice(0,3).map(r=>`<u class="${K[r.kind]}"></u>`).join('')}</span></button>`;
  }
  $('grid').innerHTML=h;
+ renderMissed(rems);
  $('dayName').textContent=fmt(selected,{weekday:'long',month:'long',day:'numeric'});
  $('dayList').innerHTML=rems.filter(r=>r.date===selected).map(r=>remRow(r)).join('')||'<li class="empty">Nothing due on this day. Pick Add task to add something.</li>';
  const n=days(selected,today());
@@ -399,7 +400,7 @@ function render(){
  const f=document.activeElement?.dataset?.f;
  const hr=new Date().getHours();
  $('hello').textContent=`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}. It's ${fmt(today(),{weekday:'long',month:'long',day:'numeric'})}.`;
- renderTasks();renderHabits();renderCalendar();renderLinks();if(typeof wxReady!=='undefined'&&wxReady)wxSync();
+ renderHabits();renderCalendar();renderLinks();if(typeof wxReady!=='undefined'&&wxReady)wxSync();
  if(f)document.querySelector(`[data-f="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
 }
 
@@ -408,7 +409,7 @@ let mode='';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 function renderMode(){
  $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;
- $('diffSet').hidden=mode!=='task';$('dueNote').hidden=mode!=='task';$('dueNote').textContent='Also added to the calendar for '+(selected===today()?'today':fmt(selected,{weekday:'long',month:'long',day:'numeric'}))+' as Homework/Assignment.';$('habitSet').hidden=mode!=='habit';
+ $('diffSet').hidden=mode!=='task';$('dueNote').hidden=mode!=='task';$('dueNote').textContent='Goes on the calendar for '+(selected===today()?'today':fmt(selected,{weekday:'long',month:'long',day:'numeric'}))+' as Homework/Assignment.';$('habitSet').hidden=mode!=='habit';
  $('taskText').placeholder=mode==='habit'?'Drink a glass of water':mode==='session'?"What's your focus?":'Hello Sir, What do you need to do today?';
  $('taskText').setAttribute('aria-label',mode==='habit'?'New habit':mode==='session'?'Focus for this session':'New task');
  $('addBtn').textContent=mode==='habit'?'Add habit':mode==='session'?'Start session':'Add task';syncRepeat();
@@ -427,9 +428,7 @@ $('taskForm').onsubmit=e=>{e.preventDefault();if(!mode){mode='task';renderMode()
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
   $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
- else{const tid=uid(),rid=uid();view=date(selected);
-  put({id:tid,type:'task',text,diff:+document.querySelector('[name=diff]:checked').value,day:selected,link:rid});
-  put({id:rid,type:'rem',text,kind:'Assignment',date:selected,done:false,link:tid})}};
+ else{view=date(selected);put({id:uid(),type:'rem',text,kind:'Assignment',date:selected,done:false,diff:+document.querySelector('[name=diff]:checked').value})}};
 function pickDay(k){selected=k;renderCalendar();renderMode()}
 $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dataset.day);$('grid').querySelector(`[data-day="${selected}"]`).focus({preventScroll:true})}};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCalendar()};
@@ -438,7 +437,7 @@ document.querySelector('main').addEventListener('change',e=>{
  const i=items[e.target.dataset.check];if(!i)return;
  /* finished tasks show crossed out for a moment, then clear themselves */
  e.target.closest('li').classList.add('done');e.target.disabled=true;
- logDone({kind:i.type==='rem'?'reminder':'task',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});
+ logDone({kind:i.type==='rem'&&!i.diff?'reminder':'task',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});
  setTimeout(()=>{if(items[i.id])drop(i.id);if(i.link&&items[i.link])drop(i.link)},700);
 });
 document.querySelector('main').addEventListener('click',e=>{
@@ -451,7 +450,11 @@ document.querySelector('main').addEventListener('click',e=>{
   put({...h,start:h.start||key(new Date(parseInt(h.id.slice(0,-5),36))),doneOn:cycle(h).done?'':today(),hide:false,stamps:[]});}
 });
 /* clear anything that was already ticked off */
-const sweep=()=>[...all('task'),...all('rem')].filter(i=>i.done).forEach(i=>drop(i.id));
+/* older list tasks move onto the calendar; a task that already has its calendar twin just lends it the difficulty */
+const migrate=()=>all('task').forEach(t=>{const tw=t.link&&items[t.link];
+ if(tw&&tw.type==='rem'){put({...tw,diff:t.diff});drop(t.id)}
+ else put({id:t.id,type:'rem',text:t.text,kind:'Assignment',date:t.day||today(),done:!!t.done,diff:t.diff})});
+const sweep=()=>{migrate();all('rem').filter(i=>i.done).forEach(i=>drop(i.id))};
 
 
 /* ---------- the Appetizer: one timer that counts down from an end time ---------- */
