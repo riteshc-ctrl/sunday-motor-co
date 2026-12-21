@@ -35,7 +35,6 @@ header .hand{color:var(--soft)}
 #sessList button:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
 #sessList .th{width:44px;height:58px;flex:none;border-radius:8px;background:var(--wood) center/cover no-repeat}
 #sessList .what{flex:1;min-width:0}#sessList .go2{color:var(--berry);font-weight:800;flex:none}
-#p-tasks .cal{margin:4px 0 2px}
 #p-wx{gap:10px}.wxmain{display:flex;align-items:center;gap:14px}.wxmain svg{width:56px;height:56px;flex:none}
 .wxtemp{font-family:var(--disp);font-size:2.6rem;line-height:1}.wxsmall{margin:0;color:var(--soft);font-size:.85rem}
 #wxDays{flex-direction:row;gap:6px}#wxDays li{flex:1;min-width:0;flex-direction:column;gap:2px;padding:8px 2px;border:2px solid var(--line);border-radius:12px;text-align:center;font-size:.82rem;font-weight:700}
@@ -190,12 +189,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
    <div class="pickrow" id="pickRow"><button type="button" class="add" data-mode="task">Add task</button><button type="button" class="brew" data-mode="habit">Add habit</button><button type="button" class="sess" data-mode="session">Add session</button></div>
-   <fieldset id="diffSet"><legend>Difficulty</legend>
-    <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
-    <label class="pick" style="--c:var(--med)"><input type="radio" name="diff" value="2" id="d2" checked><span>Medium</span></label>
-    <label class="pick" style="--c:var(--hard)"><input type="radio" name="diff" value="3" id="d3"><span>Hard</span></label>
-   </fieldset>
-   <div class="reprow" id="kindSet" hidden><label>Type <select id="remKind" aria-label="What kind of item"><option>Assignment</option><option>Test</option><option>Reminder</option></select></label><small id="dueNote"></small></div>
+   <div class="reprow" id="kindSet" hidden><label>Type <select id="remKind" aria-label="What kind of item"><option value="Assignment">Homework/Assignment</option><option>Test</option><option>Reminder</option></select></label><small id="dueNote"></small></div>
    <div class="reprow" id="habitSet" hidden>
     <label>Repeats <select id="repeat" aria-label="How often this repeats"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="c">Custom…</option></select></label>
     <label id="repCustom" hidden>Every <input type="number" id="repDays" min="2" max="365" value="2" aria-label="Days between repeats"> days</label>
@@ -203,12 +197,19 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    </div>
    <div class="pickrow" id="actRow" hidden><button class="add" id="addBtn">Add</button><button type="button" id="backBtn">Back</button></div>
   </form>
-  <h3 class="sec" id="hC">Check</h3>
+  <h3 class="sec" id="hHabits">Habits</h3>
+  <ul id="habits" aria-labelledby="hHabits"></ul>
+  <div id="sessBox" hidden><h3 class="sec" id="hSess">Sessions</h3>
+  <ul id="sessList" aria-labelledby="hSess"></ul></div>
+ </section>
+
+<section class="ticket" id="p-check" aria-labelledby="hC">
+ <h2 id="hC">Tasks</h2>
  <div class="cal">
   <div class="side">
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
    <div class="grid" id="grid"></div>
-   <div class="key"><span style="--c:var(--test)">Test</span><span style="--c:var(--assign)">Assignment</span><span style="--c:var(--remind)">Reminder</span></div>
+   <div class="key"><span style="--c:var(--test)">Test</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--remind)">Reminder</span></div>
   </div>
   <div class="side">
    <h3 id="dayName"></h3>
@@ -216,13 +217,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    <ul id="dayList" aria-live="polite"></ul>
   </div>
  </div>
-  <h3 class="sec" id="hTasks">Tasks</h3>
-  <ul id="tasks" aria-labelledby="hTasks"></ul>
-  <h3 class="sec" id="hHabits">Habits</h3>
-  <ul id="habits" aria-labelledby="hHabits"></ul>
-  <div id="sessBox" hidden><h3 class="sec" id="hSess">Sessions</h3>
-  <ul id="sessList" aria-labelledby="hSess"></ul></div>
- </section>
+</section>
 
  
 
@@ -347,15 +342,6 @@ let len=1,selected=today(),view=date(today()),seenDay=today();
 const DIFF=['','Easy','Medium','Hard'];
 const del=i=>`<button class="x" data-del="${esc(i.id)}" data-f="x${esc(i.id)}" aria-label="Delete ${esc(i.text)}">✕</button>`;
 
-function renderTasks(){
- const t=today();
- const list=all('task').sort((a,b)=>b.diff-a.diff||a.id.localeCompare(b.id));
- $('tasks').innerHTML=
-  list.map(i=>`<li class="${i.done?'done':''}"><input type="checkbox" id="c${esc(i.id)}" data-check="${esc(i.id)}" data-f="c${esc(i.id)}" ${i.done?'checked':''}><label class="what" for="c${esc(i.id)}"><b>${esc(i.text)}</b>${i.day<t?`<small>Carried over from ${fmt(i.day)}</small>`:''}</label><span class="tag d${+i.diff}">${DIFF[+i.diff]}</span>${del(i)}</li>`).join('')
-  ||'<li class="empty">No tasks yet. Add the next thing you want to finish.</li>';
-
-}
-
 /* each habit resets every len days, counted from the day it was added */
 const days=(a,b)=>Math.round((date(a)-date(b))/864e5);
 function cycle(h){
@@ -376,7 +362,7 @@ function renderHabits(){
  }).join('')||(all('habit').length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No habits yet. Pick Add habit to start one.</li>');
 }
 
-const remRow=r=>`<li class="${r.done?'done':''}"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" ${r.done?'checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b><small>${esc(r.kind)}</small></span>${del(r)}</li>`;
+const remRow=r=>`<li class="${r.done?'done':''}"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" ${r.done?'checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b><small>${esc(r.kind==='Assignment'?'Homework/Assignment':r.kind)}</small></span>${del(r)}</li>`;
 function renderCalendar(){
  const y=view.getFullYear(),m=view.getMonth(),rems=all('rem').sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
  $('monthName').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -397,7 +383,7 @@ function render(){
  const f=document.activeElement?.dataset?.f;
  const hr=new Date().getHours();
  $('hello').textContent=`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}. It's ${fmt(today(),{weekday:'long',month:'long',day:'numeric'})}.`;
- renderTasks();renderHabits();renderCalendar();renderLinks();if(typeof wxReady!=='undefined'&&wxReady)wxSync();
+ renderHabits();renderCalendar();renderLinks();if(typeof wxReady!=='undefined'&&wxReady)wxSync();
  if(f)document.querySelector(`[data-f="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
 }
 
@@ -406,8 +392,7 @@ let mode='';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 function renderMode(){
  $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;
- const dated=selected!==today();
- $('diffSet').hidden=!(mode==='task'&&!dated);$('kindSet').hidden=!(mode==='task'&&dated);$('dueNote').textContent=dated?'Due '+fmt(selected,{weekday:'long',month:'long',day:'numeric'}):'';$('habitSet').hidden=mode!=='habit';
+ $('kindSet').hidden=mode!=='task';$('dueNote').textContent=selected===today()?'Due today':'Due '+fmt(selected,{weekday:'long',month:'long',day:'numeric'});$('habitSet').hidden=mode!=='habit';
  $('taskText').placeholder=mode==='habit'?'Drink a glass of water':mode==='session'?"What's your focus?":'Hello Sir, What do you need to do today?';
  $('taskText').setAttribute('aria-label',mode==='habit'?'New habit':mode==='session'?'Focus for this session':'New task');
  $('addBtn').textContent=mode==='habit'?'Add habit':mode==='session'?'Start session':'Add task';syncRepeat();
@@ -426,8 +411,7 @@ $('taskForm').onsubmit=e=>{e.preventDefault();if(!mode){mode='task';renderMode()
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
   $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
- else if(selected!==today()){view=date(selected);put({id:uid(),type:'rem',text,kind:$('remKind').value,date:selected,done:false})}
- else put({id:uid(),type:'task',text,diff:+document.querySelector('[name=diff]:checked').value,day:today(),})};
+ else{view=date(selected);put({id:uid(),type:'rem',text,kind:$('remKind').value,date:selected,done:false})}};
 function pickDay(k){selected=k;renderCalendar();renderMode()}
 $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dataset.day);$('grid').querySelector(`[data-day="${selected}"]`).focus({preventScroll:true})}};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCalendar()};
@@ -449,7 +433,9 @@ document.querySelector('main').addEventListener('click',e=>{
   put({...h,start:h.start||key(new Date(parseInt(h.id.slice(0,-5),36))),doneOn:cycle(h).done?'':today(),hide:false,stamps:[]});}
 });
 /* clear anything that was already ticked off */
-const sweep=()=>[...all('task'),...all('rem')].filter(i=>i.done).forEach(i=>drop(i.id));
+/* tasks from before the calendar merge become Homework/Assignment on the day they were added for */
+const migrate=()=>all('task').forEach(t=>{put({id:t.id,type:'rem',text:t.text,kind:'Assignment',date:t.day||today(),done:!!t.done})});
+const sweep=()=>{migrate();all('rem').filter(i=>i.done).forEach(i=>drop(i.id))};
 
 
 /* ---------- the Appetizer: one timer that counts down from an end time ---------- */
