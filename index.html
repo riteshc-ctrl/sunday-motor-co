@@ -45,10 +45,13 @@ header .hand{color:var(--soft)}
 #wxHits{gap:6px}#wxHits li{padding:0;border:0}#wxHits button{width:100%;text-align:left;border-radius:12px}
 #wxForm{flex-direction:column}#wxForm input[type=text]{flex:none}
 #acct{margin:6px 0 0;font-weight:700;color:var(--soft)}#acct a{color:var(--berry)}#acct button{border:0;padding:0;background:none;color:var(--berry);text-decoration:underline}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,36%,340px);gap:14px;align-items:stretch}
+.layout{display:flex;flex-direction:column;gap:18px}
+.menu-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:760px){.menu-grid{grid-template-columns:minmax(0,1fr)}}
 .main-col{display:flex;flex-direction:column;gap:18px;min-width:0}
-.side-col{display:flex;flex-direction:column;gap:14px;min-width:0;}
-@media (max-width:480px){.layout{grid-template-columns:minmax(0,1fr)}}
+.side-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;min-width:0}
+@media (max-width:760px){.side-col{grid-template-columns:minmax(0,1fr)}}
+
 .nav{display:flex;gap:6px}
 .nav button{flex:1;min-width:0;background:var(--paper);padding:9px 6px}
 .tm{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;padding:12px 0;border-top:2px solid #f1ede026}
@@ -228,7 +231,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    </div>
   </form>
   <h3 class="sec" id="hC">Menu</h3>
-  <div id="agenda" aria-live="polite"></div>
+  <div class="menu-grid"><div id="agenda" aria-live="polite"></div>
  <div class="cal">
   <div class="side">
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
@@ -239,10 +242,13 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    <ul id="dayList" aria-live="polite"></ul>
   </div>
  </div>
-  <h3 class="sec" id="hHabits">Habits</h3>
-  <ul id="habits" aria-labelledby="hHabits"></ul>
+  </div>
   <div id="sessBox" hidden><h3 class="sec" id="hSess">Sessions</h3>
   <ul id="sessList" aria-labelledby="hSess"></ul></div>
+ </section>
+ <section class="ticket" id="p-habits" aria-labelledby="hHabits">
+  <h2 id="hHabits">Habits</h2>
+  <ul id="habits" aria-labelledby="hHabits"></ul>
  </section>
 
 
