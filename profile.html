@@ -212,7 +212,7 @@ async function loadAll(){
  });
 }
 window.afterDelete=loadAll;
-loadAll();
+loadAll().then(()=>{const m=/^#play=([A-Za-z0-9_-]{1,40})$/.exec(location.hash),s=m&&sess.find(x=>x.id===m[1]);if(s)openViewer(s,loadAll)});
 function tab(h){$('colView').hidden=h;$('hisView').hidden=!h;$('tCol').setAttribute('aria-selected',!h);$('tHis').setAttribute('aria-selected',h)}
 $('tCol').onclick=()=>tab(false);$('tHis').onclick=()=>tab(true);
 </script>

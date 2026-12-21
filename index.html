@@ -30,6 +30,11 @@ h1{font-size:2.1rem}h2{font-size:1.4rem}h3{font-size:1.1rem}
 header{text-align:center}
 .hand{font-family:var(--hand);font-size:1.3rem;margin:0;line-height:1.2}
 header .hand{color:var(--soft)}
+#pickRow .sess{border-color:var(--wood);color:var(--wood)}
+#sessList li{padding:7px 0}#sessList button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;border-radius:10px}
+#sessList button:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+#sessList .th{width:44px;height:58px;flex:none;border-radius:8px;background:var(--wood) center/cover no-repeat}
+#sessList .what{flex:1;min-width:0}#sessList .go2{color:var(--berry);font-weight:800;flex:none}
 #p-wx{gap:10px}.wxmain{display:flex;align-items:center;gap:14px}.wxmain svg{width:56px;height:56px;flex:none}
 .wxtemp{font-family:var(--disp);font-size:2.6rem;line-height:1}.wxsmall{margin:0;color:var(--soft);font-size:.85rem}
 #wxDays{flex-direction:row;gap:6px}#wxDays li{flex:1;min-width:0;flex-direction:column;gap:2px;padding:8px 2px;border:2px solid var(--line);border-radius:12px;text-align:center;font-size:.82rem;font-weight:700}
@@ -67,14 +72,11 @@ header .hand{color:var(--soft)}
 #qotd .lbl{font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 #qotd blockquote{margin:0;font-family:var(--disp);font-size:1.25rem;line-height:1.4;text-wrap:balance}
 #qotd cite{font-style:normal;font-weight:800;color:var(--berry)}
-.dtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}
-#spNew{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-#spNew #spTitle{align-self:stretch}
+.dtabs{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:10px}
 .dtabs button{flex:1;min-width:0;background:transparent;border:2px solid rgba(255,249,238,.35);color:#fff9ee;padding:6px 4px;font-family:var(--body);font-weight:800;font-size:.8rem;white-space:nowrap;border-radius:999px;cursor:pointer}
 .dtabs button[aria-selected=true]{background:#e6a84a;border-color:#e6a84a;color:#2b1a0e}
 .board #linkNote,.board #links li.empty{color:rgba(255,249,238,.78)}
-#sLinks,#sSpecials{display:flex;flex-direction:column;gap:10px}
-#spNote{color:rgba(255,249,238,.78);font-size:.85rem}
+#sLinks{display:flex;flex-direction:column;gap:10px}
 #sClock{flex:1;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:14px 0 8px;container-type:inline-size}
 .clockface{display:flex;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap;font-family:var(--disp);font-variant-numeric:tabular-nums;font-size:clamp(2.4rem,20cqw,5rem);line-height:1.1;letter-spacing:0}
 #ckAmpm{font-size:clamp(1rem,6cqw,1.8rem)}
@@ -186,7 +188,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <h2 id="hT">Today's Order</h2>
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
-   <div class="pickrow" id="pickRow"><button type="button" class="add" data-mode="task">Add task</button><button type="button" class="brew" data-mode="habit">Add habit</button></div>
+   <div class="pickrow" id="pickRow"><button type="button" class="add" data-mode="task">Add task</button><button type="button" class="brew" data-mode="habit">Add habit</button><button type="button" class="sess" data-mode="session">Add session</button></div>
    <fieldset id="diffSet"><legend>Difficulty</legend>
     <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
     <label class="pick" style="--c:var(--med)"><input type="radio" name="diff" value="2" id="d2" checked><span>Medium</span></label>
@@ -203,6 +205,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <ul id="tasks" aria-labelledby="hTasks"></ul>
   <h3 class="sec" id="hHabits">Habits</h3>
   <ul id="habits" aria-labelledby="hHabits"></ul>
+  <div id="sessBox" hidden><h3 class="sec" id="hSess">Sessions</h3>
+  <ul id="sessList" aria-labelledby="hSess"></ul></div>
  </section>
 
  
@@ -231,18 +235,10 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 </div>
 <div class="side-col">
 <section class="board side-timer" id="p-timer" aria-labelledby="hM">
- <div class="dtabs" role="tablist" id="dtabs" aria-label="Snacks, Sides and Specials">
-  <button role="tab" data-s="timer" id="hM">Snacks</button><button role="tab" data-s="sides">Sides</button><button role="tab" data-s="specials">Specials</button>
+ <div class="dtabs" role="tablist" id="dtabs" aria-label="Snacks and Sides">
+  <button role="tab" data-s="timer" id="hM">Snacks</button><button role="tab" data-s="sides">Sides</button>
  </div>
  <div id="sTimer"><div id="timers"></div></div>
- <div id="sSpecials" hidden>
-   <div id="spNew">
-   <input type="text" id="spTitle" maxlength="60" autocomplete="off" placeholder="What are you working on?" aria-label="Session name">
-   <button type="button" class="brew" id="spStart">Start session</button>
-   <small id="spNote" role="status">Opens the recording page. Sessions are condensed to about 9 seconds and stay on this device.</small>
-   <a class="btnlink" href="profile.html" id="spProfile" style="color:#fff9ee;border-color:rgba(255,249,238,.4)">Open your 86'D Collection</a>
-  </div>
- </div>
  <div id="sLinks" hidden>
   <form id="linkForm"><input type="text" id="linkText" inputmode="url" autocomplete="off" placeholder="Paste a link, press Enter" aria-label="Link"></form>
   <small id="linkNote" role="status">Paste a link, then press Enter to save it.</small>
@@ -299,6 +295,18 @@ const call=async(m,u,b)=>{const r=await fetch(u,{method:m,credentials:'same-orig
  if(r.status===401){location.href='login.html';throw new Error('signed out')}
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
 const logDone=i=>{if(API)call('POST','/api/history',i).catch(()=>{})};
+async function loadSess(){
+ try{
+  const rows=await call('GET','/api/sessions?limit=3'),ul=$('sessList');$('sessBox').hidden=false;ul.replaceChildren();
+  if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='No sessions yet. Pick Add session to record one.';ul.append(li);return}
+  const dl=ms=>{const d=new Date(ms),t=new Date(),y=new Date();y.setDate(t.getDate()-1);const f=x=>x.toDateString();return (f(d)===f(t)?'Today':f(d)===f(y)?'Yesterday':d.toLocaleDateString('en-US',{month:'short',day:'numeric'}))+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+  const ln=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),r=sec%60;return h?h+'h '+m+'m':m?(r&&m<10?m+'m '+r+'s':m+'m'):r+'s'};
+  rows.forEach(r=>{const li=document.createElement('li'),b=document.createElement('button'),th=document.createElement('span'),w=document.createElement('span'),n=document.createElement('b'),sm=document.createElement('small'),g=document.createElement('span');
+   b.type='button';th.className='th';if(r.thumb&&/^data:image\/jpeg;base64,/.test(r.thumb))th.style.backgroundImage='url('+r.thumb+')';
+   w.className='what';n.textContent=r.title;sm.textContent=ln(r.secs)+' \u00b7 '+dl(r.endAt);w.append(n,sm);g.className='go2';g.textContent='\u25b6 Play';
+   b.setAttribute('aria-label','Play '+r.title);b.append(th,w,g);b.onclick=()=>{location.href='profile.html#play='+encodeURIComponent(r.id)};li.append(b);ul.append(li)});
+ }catch(e){}
+}
 async function connectApi(){
  const m=await call('GET','/api/me');$('acctName').textContent='@'+m.username;$('acct').hidden=false;
  $('logout').onclick=async()=>{try{await call('POST','/api/logout',{})}catch(e){}location.href='login.html'};
@@ -306,6 +314,7 @@ async function connectApi(){
  const load=async()=>{const arr=await call('GET','/api/items'),next={};arr.forEach(v=>{if(v&&v.id)next[v.id]=v});
   for(const [id,v] of Object.entries(pending))v?next[id]=v:delete next[id];items=next;wxReady=true;sweep();render()};
  await load();addEventListener('focus',()=>load().catch(()=>{}));
+ loadSess();addEventListener('focus',()=>loadSess());
 }
 const say=m=>$('note').textContent=m;
 function send(id){
@@ -403,9 +412,9 @@ function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 function renderMode(){
  $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;
  $('diffSet').hidden=mode!=='task';$('habitSet').hidden=mode!=='habit';
- $('taskText').placeholder=mode==='habit'?'Drink a glass of water':'Hello Sir, What do you need to do today?';
- $('taskText').setAttribute('aria-label',mode==='habit'?'New habit':'New task');
- $('addBtn').textContent=mode==='habit'?'Add habit':'Add task';syncRepeat();
+ $('taskText').placeholder=mode==='habit'?'Drink a glass of water':mode==='session'?"What's your focus?":'Hello Sir, What do you need to do today?';
+ $('taskText').setAttribute('aria-label',mode==='habit'?'New habit':mode==='session'?'Focus for this session':'New task');
+ $('addBtn').textContent=mode==='habit'?'Add habit':mode==='session'?'Start session':'Add task';syncRepeat();
 }
 $('taskForm').addEventListener('click',e=>{
  const m=e.target.closest('[data-mode]');
@@ -414,7 +423,9 @@ $('taskForm').addEventListener('click',e=>{
 });
 $('repeat').onchange=syncRepeat;
 renderMode();
-$('taskForm').onsubmit=e=>{e.preventDefault();if(!mode){mode='task';renderMode();return}const text=$('taskText').value.trim();if(!text)return;
+$('taskForm').onsubmit=e=>{e.preventDefault();if(!mode){mode='task';renderMode();return}
+ if(mode==='session'){if(!API){say('Camera sessions run on the live site: sunday-motor-app.onrender.com');return}const t=$('taskText').value.trim();location.href='session.html'+(t?'?t='+encodeURIComponent(t):'');return}
+ const text=$('taskText').value.trim();if(!text)return;
  $('taskText').value='';const kind=mode;mode='';renderMode();
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
@@ -544,21 +555,11 @@ $('linkForm').onsubmit=e=>{e.preventDefault();addLink(true)};
 $('links').addEventListener('change',e=>{const i=items[e.target.dataset.color];if(i&&HEX.test(e.target.value))put({...i,color:e.target.value})});
 
 /* ---------- Sides tabs, and a clock that shows the exact time ---------- */
-/* ---------- Specials: montage sessions, music samples and the 86'D Collection ---------- */
-const spNote=t=>{$('spNote').textContent=t};
-/* Start session opens its own full-screen page on the same site */
-$('spStart').onclick=()=>{
- if(window.claude){spNote('Camera sessions run on the live site at sunday-motor-co.onrender.com. Open it there to start.');return}
- const t=$('spTitle').value.trim();location.href='session.html'+(t?'?t='+encodeURIComponent(t):'');
-};
-$('spTitle').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('spStart').click()}});
 let sTab='timer';try{sTab=localStorage.getItem('smc-top')||sTab}catch(e){}
-if(sTab==='vault')sTab='specials';
-if(location.hash==='#collection')sTab='specials';
 function renderSides(){
- if(!['sides','specials'].includes(sTab))sTab='timer';
+ if(sTab!=='sides')sTab='timer';
  $('dtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sTab));
- $('sTimer').hidden=sTab!=='timer';$('sLinks').hidden=sTab!=='sides';$('sSpecials').hidden=sTab!=='specials';
+ $('sTimer').hidden=sTab!=='timer';$('sLinks').hidden=sTab!=='sides';
 }
 /* quote of the day: one quote per calendar day, the same all day */
 const QUOTES=[["Well begun is half done.", "Proverb"], ["We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "Will Durant"], ["It does not matter how slowly you go as long as you do not stop.", "Confucius"], ["Start where you are. Use what you have. Do what you can.", "Arthur Ashe"], ["The journey of a thousand miles begins with a single step.", "Lao Tzu"], ["Genius is one percent inspiration and ninety-nine percent perspiration.", "Thomas Edison"], ["Education is the most powerful weapon which you can use to change the world.", "Nelson Mandela"], ["The mind is not a vessel to be filled, but a fire to be kindled.", "Plutarch"], ["Nothing in life is to be feared, it is only to be understood.", "Marie Curie"], ["Success is the sum of small efforts, repeated day in and day out.", "Robert Collier"], ["You miss 100% of the shots you don't take.", "Wayne Gretzky"], ["The expert in anything was once a beginner.", "Helen Hayes"], ["Fall seven times, stand up eight.", "Japanese proverb"], ["An investment in knowledge pays the best interest.", "Benjamin Franklin"], ["Perseverance is not a long race; it is many short races one after the other.", "Walter Elliot"], ["What we learn with pleasure we never forget.", "Alfred Mercier"], ["Knowing is not enough; we must apply. Willing is not enough; we must do.", "Johann Wolfgang von Goethe"], ["A year from now you may wish you had started today.", "Karen Lamb"], ["The best way to predict the future is to invent it.", "Alan Kay"], ["Do what you can, with what you have, where you are.", "Theodore Roosevelt"], ["Do the difficult things while they are easy and do the great things while they are small.", "Lao Tzu"], ["The only thing we have to fear is fear itself.", "Franklin D. Roosevelt"], ["Small deeds done are better than great deeds planned.", "Peter Marshall"]];

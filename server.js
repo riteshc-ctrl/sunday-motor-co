@@ -135,7 +135,8 @@ async function api(req,res,url){
   return send(res,200,{summary});
  }
  if(p==='/api/sessions'&&m==='GET'){
-  const r=await pool.query('SELECT id,title,secs,dur,start_at,end_at,song,thumb,summary,(video IS NOT NULL) AS has FROM sessions WHERE user_id=$1 ORDER BY end_at DESC',[uid]);
+  const lim=url.searchParams.get('limit')?num(url.searchParams.get('limit'),1,200):null;
+  const r=await pool.query('SELECT id,title,secs,dur,start_at,end_at,song,thumb,summary,(video IS NOT NULL) AS has FROM sessions WHERE user_id=$1 ORDER BY end_at DESC'+(lim?' LIMIT '+lim:''),[uid]);
   return send(res,200,r.rows.map(x=>({id:x.id,title:x.title,secs:x.secs,dur:x.dur,startAt:+x.start_at,endAt:+x.end_at,song:x.song,thumb:x.thumb,summary:x.summary,hasVideo:x.has})));
  }
  mt=p.match(/^\/api\/sessions\/([^/]+)(\/video)?$/);
