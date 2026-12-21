@@ -119,7 +119,7 @@ form input[type=text]{flex:1 1 160px}
 #taskText{flex-basis:100%}
 #habitMin{width:96px;flex:none}
 .add{background:var(--berry);border-color:var(--berry);color:var(--paper)}
-fieldset{border:0;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap}
+#diffLine{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}#diffLine fieldset{flex-wrap:nowrap;gap:4px}#diffLine .pick span,#actSlot button{padding:7px 11px;font-size:13px}#actSlot .pickrow{gap:4px}#diffLine[hidden]{display:none}#actSlot .pickrow{margin:0;flex-wrap:nowrap}fieldset{border:0;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap}
 legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pick{position:relative}
 .pick input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
@@ -192,12 +192,11 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
    <div class="pickrow" id="pickRow"><button type="button" class="add" data-mode="task">Add task</button><button type="button" class="brew" data-mode="habit">Add habit</button><button type="button" class="sess" data-mode="session">Add session</button></div>
-   <fieldset id="diffSet"><legend>Difficulty</legend>
+   <div id="diffLine"><fieldset id="diffSet"><legend>Difficulty</legend>
     <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
     <label class="pick" style="--c:var(--med)"><input type="radio" name="diff" value="2" id="d2" checked><span>Medium</span></label>
     <label class="pick" style="--c:var(--hard)"><input type="radio" name="diff" value="3" id="d3"><span>Hard</span></label>
-   </fieldset>
-   <small id="dueNote" hidden></small>
+   </fieldset><span id="actSlot"></span></div>
    <div class="reprow" id="habitSet" hidden>
     <label>Repeats <select id="repeat" aria-label="How often this repeats"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="c">Custom…</option></select></label>
     <label id="repCustom" hidden>Every <input type="number" id="repDays" min="2" max="365" value="2" aria-label="Days between repeats"> days</label>
@@ -408,8 +407,8 @@ function render(){
 let mode='';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 function renderMode(){
- $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;
- $('diffSet').hidden=mode!=='task';$('dueNote').hidden=mode!=='task';$('dueNote').textContent='Goes on the calendar for '+(selected===today()?'today':fmt(selected,{weekday:'long',month:'long',day:'numeric'}))+' as Homework/Assignment.';$('habitSet').hidden=mode!=='habit';
+ $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;(mode==='task'?$('actSlot'):$('habitSet').parentNode).appendChild($('actRow'));
+ $('diffLine').hidden=mode!=='task';$('habitSet').hidden=mode!=='habit';
  $('taskText').placeholder=mode==='habit'?'Drink a glass of water':mode==='session'?"What's your focus?":'Hello Sir, What do you need to do today?';
  $('taskText').setAttribute('aria-label',mode==='habit'?'New habit':mode==='session'?'Focus for this session':'New task');
  $('addBtn').textContent=mode==='habit'?'Add habit':mode==='session'?'Start session':'Add task';syncRepeat();
