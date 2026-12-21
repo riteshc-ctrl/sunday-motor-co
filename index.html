@@ -175,7 +175,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #panel .slot button{padding:7px 16px;font-size:.9rem;white-space:nowrap}
 #habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}#habitSet:has(#repCustom:not([hidden])){flex-wrap:wrap}
 .phint{margin:0;color:var(--soft);font-size:.85rem;flex:1}
-#pickRow button[aria-expanded=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--berry) 35%,transparent)}
+#taskForm{flex-direction:column;align-items:stretch}#taskForm #taskText{flex:none;width:100%}#pickRow{gap:6px}#pickRow button{background:transparent;border-color:var(--line);color:var(--wood);flex:0 0 auto;padding:9px 26px}#pickRow button[aria-selected=true]{background:var(--berry);border-color:var(--berry);color:var(--paper)}#sessBox:not([hidden])~#sessNone{display:none}
 @media (prefers-reduced-motion:reduce){#panel{animation:none}}
 #agenda{margin-bottom:12px}#agenda .mh{margin:12px 0 2px;font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2;color:var(--berry)}#agenda .mh:first-child{margin-top:6px}#agenda .mnone{margin:2px 0 4px;color:var(--soft)}#agenda ul{margin:0}#agenda li:last-child{border-bottom:0}.dt{flex:none;font-size:.85rem;font-weight:800;color:var(--soft);white-space:nowrap}
 .cal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
@@ -206,8 +206,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <h2 id="hT">Today's Order</h2>
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
-   <div class="pickrow" id="pickRow"><button type="button" class="add" data-mode="item" aria-expanded="false" aria-controls="panel">Add item</button><button type="button" class="brew" data-mode="habit" aria-expanded="false" aria-controls="panel">Add habit</button><button type="button" class="sess" data-mode="session" aria-expanded="false" aria-controls="panel">Add session</button></div>
-   <div id="panel" hidden>
+   <div class="pickrow" id="pickRow" role="tablist" aria-label="What to add"><button type="button" role="tab" data-mode="item" aria-selected="true">Item</button><button type="button" role="tab" data-mode="habit" aria-selected="false">Habit</button><button type="button" role="tab" data-mode="session" aria-selected="false">Session</button></div>
+   <div id="panel">
     <div id="itemSet" hidden>
      <div class="prow"><fieldset><legend>Type</legend>
       <label class="pick" style="--c:var(--test)"><input type="radio" name="ikind" value="Test" checked><span>Test</span></label>
@@ -230,6 +230,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
     <div class="pickrow" id="actRow"><button class="add" id="addBtn">Add</button></div>
    </div>
   </form>
+  <div id="pgItem">
   <h3 class="sec" id="hC">Menu</h3>
   <div class="menu-grid"><div id="agenda" aria-live="polite"></div>
  <div class="cal">
@@ -243,12 +244,16 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   </div>
  </div>
   </div>
+  </div>
+  <div id="pgSession" hidden>
   <div id="sessBox" hidden><h3 class="sec" id="hSess">Sessions</h3>
   <ul id="sessList" aria-labelledby="hSess"></ul></div>
- </section>
- <section class="ticket" id="p-habits" aria-labelledby="hHabits">
-  <h2 id="hHabits">Habits</h2>
+  <p class="phint" id="sessNone">Your recent sessions show up here after you record one.</p>
+  </div>
+  <div id="pgHabit" hidden>
+  <h3 class="sec" id="hHabits">Habits</h3>
   <ul id="habits" aria-labelledby="hHabits"></ul>
+  </div>
  </section>
 
 
@@ -299,7 +304,7 @@ const logDone=i=>{if(API)call('POST','/api/history',i).catch(()=>{})};
 async function loadSess(){
  try{
   const rows=await call('GET','/api/sessions?limit=3'),ul=$('sessList');$('sessBox').hidden=false;ul.replaceChildren();
-  if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='No sessions yet. Pick Add session to record one.';ul.append(li);return}
+  if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='No sessions yet. Start one above.';ul.append(li);return}
   const dl=ms=>{const d=new Date(ms),t=new Date(),y=new Date();y.setDate(t.getDate()-1);const f=x=>x.toDateString();return (f(d)===f(t)?'Today':f(d)===f(y)?'Yesterday':d.toLocaleDateString('en-US',{month:'short',day:'numeric'}))+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
   const ln=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),r=sec%60;return h?h+'h '+m+'m':m?(r&&m<10?m+'m '+r+'s':m+'m'):r+'s'};
   rows.forEach(r=>{const li=document.createElement('li'),b=document.createElement('button'),th=document.createElement('span'),w=document.createElement('span'),n=document.createElement('b'),sm=document.createElement('small'),g=document.createElement('span');
@@ -370,7 +375,7 @@ function renderHabits(){
  $('habits').innerHTML=visibleHabits().sort((a,b)=>a.id.localeCompare(b.id)).map(h=>{
   const c=cycle(h),open=c.done||unlocked(h),when=c.left===1?'tomorrow':`in ${c.left} days`;
   return `<li class="${c.done?'done':''}">${cup(c.done)}<span class="what"><b>${esc(h.text)}</b>${c.done?'<small>Good Job!</small>':''}</span>${h.dur?`<button class="play" data-play="${esc(h.id)}" aria-label="Start ${+h.dur} minute timer for ${esc(h.text)}">&#9654; ${+h.dur} min</button>`:''}<button class="brew ${c.done?'on':''}${open?'':' locked'}" data-stamp="${esc(h.id)}" data-f="h${esc(h.id)}"${open?'':' disabled title="Run the timer first"'}>${c.done?'Undo':'Done'}</button>${del(h)}</li>`;
- }).join('')||(all('habit').length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No habits yet. Pick Add habit to start one.</li>');
+ }).join('')||(all('habit').length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No habits yet. Add one above.</li>');
 }
 
 const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" ${r.done?'checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b><small>${esc(r.kind==='Assignment'?'Homework/\u200bAssignment':r.kind)}</small></span>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}</span>`:''}${del(r)}</li>`;
@@ -390,7 +395,7 @@ function renderCalendar(){
  }
  $('grid').innerHTML=h;
  renderAgenda(rems);
- $('dayList').innerHTML=rems.filter(r=>r.date===selected).map(r=>remRow(r)).join('')||'<li class="empty">Nothing on this day. Pick Add item to add something.</li>';
+ $('dayList').innerHTML=rems.filter(r=>r.date===selected).map(r=>remRow(r)).join('')||'<li class="empty">Nothing on this day. Add an item above.</li>';
 }
 
 
@@ -403,33 +408,33 @@ function render(){
 }
 
 /* ---------- events ---------- */
-let mode='';
+let mode='item';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
-const MODES={item:{ph:'Chem midterm, return library book\u2026',aria:'New item',btn:'Add item',slot:'itemSlot',set:'itemSet'},
+const MODES={item:{ph:'Paste or type what you need to get done\u2026',aria:'New item',btn:'Add item',slot:'itemSlot',set:'itemSet'},
  habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'},
  session:{ph:"What's your focus?",aria:'Focus for this session',btn:'Start session',slot:'sessSlot',set:'sessSet'}};
 function syncItem(){const k=document.querySelector('[name=ikind]:checked').value;$('diffSet').hidden=!(mode==='item'&&k==='Assignment');
  $('itemHint').textContent='Goes on '+(selected===today()?'today':fmt(selected,{weekday:'long',month:'long',day:'numeric'}))+'. Click another day on the calendar to change it.'}
 function renderMode(){
- const M=MODES[mode];$('panel').hidden=!M;
- document.querySelectorAll('#pickRow [data-mode]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.mode===mode)));
+ const M=MODES[mode];
+ document.querySelectorAll('#pickRow [data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===mode)));
  for(const k in MODES)$(MODES[k].set).hidden=k!==mode;
- if(M){$(M.slot).appendChild($('actRow'));$('addBtn').textContent=M.btn;syncItem()}
- $('taskText').placeholder=M?M.ph:'Hello Sir, What do you need to do today?';
- $('taskText').setAttribute('aria-label',M?M.aria:'New item');$('taskText').required=mode!=='session';
+ $('pgItem').hidden=mode!=='item';$('pgHabit').hidden=mode!=='habit';$('pgSession').hidden=mode!=='session';
+ $(M.slot).appendChild($('actRow'));$('addBtn').textContent=M.btn;syncItem();
+ $('taskText').placeholder=M.ph;$('taskText').setAttribute('aria-label',M.aria);$('taskText').required=mode!=='session';
  syncRepeat();
 }
 $('taskForm').addEventListener('click',e=>{
  const m=e.target.closest('[data-mode]');
- if(m){mode=mode===m.dataset.mode?'':m.dataset.mode;renderMode();if(mode)$('taskText').focus()}
+ if(m){mode=m.dataset.mode;renderMode();$('taskText').focus()}
 });
 document.querySelectorAll('[name=ikind]').forEach(r=>r.onchange=syncItem);
 $('repeat').onchange=syncRepeat;
 renderMode();
-$('taskForm').onsubmit=e=>{e.preventDefault();if(!mode){mode='item';renderMode();return}
+$('taskForm').onsubmit=e=>{e.preventDefault();
  if(mode==='session'){if(!API){say('Camera sessions run on the live site: sunday-motor-app.onrender.com');return}const t=$('taskText').value.trim();location.href='session.html'+(t?'?t='+encodeURIComponent(t):'');return}
  const text=$('taskText').value.trim();if(!text)return;
- $('taskText').value='';const kind=mode;mode='';renderMode();
+ $('taskText').value='';const kind=mode;
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
   $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
