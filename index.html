@@ -144,7 +144,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .sec{font-size:1.05rem;margin-top:14px;padding-bottom:4px;border-bottom:2px solid var(--wood);color:var(--wood)}
 #habits .empty,#tasks .empty{padding:12px 6px}
 .pickrow{display:flex;gap:8px;flex-wrap:wrap}
-.reprow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:100%}.reprow>label:first-child{flex:0 0 auto}.reprow>input#habitMin{flex:1 1 160px;width:auto;min-width:0}
+.reprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#habSlot{margin-left:auto}.reprow>input#habitMin{width:140px}#habSlot .pickrow{margin:0;flex-wrap:nowrap}
 .reprow label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:.9rem}
 .reprow select{padding:5px 8px}
 .reprow input[type=number]{width:124px;padding:5px 8px}
@@ -200,7 +200,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    <div class="reprow" id="habitSet" hidden>
     <label>Repeats <select id="repeat" aria-label="How often this repeats"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="c">Custom…</option></select></label>
     <label id="repCustom" hidden>Every <input type="number" id="repDays" min="2" max="365" value="2" aria-label="Days between repeats"> days</label>
-    <input type="number" id="habitMin" min="1" max="999" placeholder="Timer minutes" aria-label="Minutes for this habit's timer (optional)">
+    <input type="number" id="habitMin" min="1" max="999" placeholder="Timer minutes" aria-label="Minutes for this habit's timer (optional)"><span id="habSlot"></span>
    </div>
    <div class="pickrow" id="actRow" hidden><button class="add" id="addBtn">Add</button><button type="button" id="backBtn">Back</button></div>
   </form>
@@ -407,7 +407,7 @@ function render(){
 let mode='';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 function renderMode(){
- $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;
+ $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;(mode==='habit'?$('habSlot'):$('habitSet').parentNode).appendChild($('actRow'));
  $('diffSet').hidden=mode!=='task';$('habitSet').hidden=mode!=='habit';
  $('taskText').placeholder=mode==='habit'?'Drink a glass of water':mode==='session'?"What's your focus?":'Hello Sir, What do you need to do today?';
  $('taskText').setAttribute('aria-label',mode==='habit'?'New habit':mode==='session'?'Focus for this session':'New task');
