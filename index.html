@@ -174,7 +174,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .phint{margin:0;color:var(--soft);font-size:.85rem;flex:1}
 #pickRow button[aria-expanded=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--berry) 35%,transparent)}
 @media (prefers-reduced-motion:reduce){#panel{animation:none}}
-#agenda{border:2px solid var(--line);border-radius:14px;padding:6px 14px 10px;margin-bottom:12px;background:color-mix(in srgb,var(--assign) 8%,var(--paper))}#agenda .mh{margin:12px 0 2px;font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2;color:var(--berry)}#agenda .mh:first-child{margin-top:6px}#agenda .mnone{margin:2px 0 4px;color:var(--soft)}#agenda ul{margin:0}#agenda li:last-child{border-bottom:0}.dt{flex:none;font-size:.85rem;font-weight:800;color:var(--soft);white-space:nowrap}
+#agenda{margin-bottom:12px}#agenda .mh{margin:12px 0 2px;font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2;color:var(--berry)}#agenda .mh:first-child{margin-top:6px}#agenda .mnone{margin:2px 0 4px;color:var(--soft)}#agenda ul{margin:0}#agenda li:last-child{border-bottom:0}.dt{flex:none;font-size:.85rem;font-weight:800;color:var(--soft);white-space:nowrap}
 .cal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:700px){.cal{grid-template-columns:minmax(0,1fr)}}
 .month{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -227,7 +227,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
     <div class="pickrow" id="actRow"><button class="add" id="addBtn">Add</button></div>
    </div>
   </form>
-  <h3 class="sec" id="hC">Check</h3>
+  <h3 class="sec" id="hC">Menu</h3>
   <div id="agenda" aria-live="polite"></div>
  <div class="cal">
   <div class="side">
@@ -236,8 +236,6 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    <div class="key"><span style="--c:var(--test)">Test</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--remind)">Reminder</span></div>
   </div>
   <div class="side">
-   <h3 id="dayName"></h3>
-   <p id="countdown" aria-live="polite"></p>
    <ul id="dayList" aria-live="polite"></ul>
   </div>
  </div>
@@ -386,10 +384,7 @@ function renderCalendar(){
  }
  $('grid').innerHTML=h;
  renderAgenda(rems);
- $('dayName').textContent=fmt(selected,{weekday:'long',month:'long',day:'numeric'});
- $('dayList').innerHTML=rems.filter(r=>r.date===selected).map(r=>remRow(r)).join('')||'<li class="empty">Nothing due on this day. Pick Add task to add something.</li>';
- const n=days(selected,today());
- $('countdown').textContent=n===0?'Today':n===1?'1 day away':n>1?`${n} days away`:n===-1?'1 day ago':`${-n} days ago`;
+ $('dayList').innerHTML=rems.filter(r=>r.date===selected).map(r=>remRow(r)).join('')||'<li class="empty">Nothing on this day. Pick Add item to add something.</li>';
 }
 
 
