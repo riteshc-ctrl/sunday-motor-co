@@ -144,10 +144,11 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .tabs{display:flex;gap:6px;border-bottom:2px solid #f1ede044;padding-bottom:10px;flex-wrap:wrap}
 .tabs button{border-color:#f1ede055;flex:1}
 .tabs button[aria-selected=true]{background:var(--chalk);border-color:var(--chalk);color:#2f3d35}
+.allh{margin:6px 0 0;font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2;color:var(--berry)}#allTasks{margin-bottom:6px}#hC{margin-bottom:16px}
 .sec{font-size:1.05rem;margin-top:14px;padding-bottom:4px;border-bottom:2px solid var(--wood);color:var(--wood)}
 #habits .empty,#tasks .empty{padding:12px 6px}
 .pickrow{display:flex;gap:8px;flex-wrap:wrap}
-.reprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#itemSet select{max-width:none;flex:none}#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}.reprow>input#habitMin{width:140px}#habSlot .pickrow{margin:0;flex-wrap:nowrap}
+.reprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}.reprow>input#habitMin{width:140px}#habSlot .pickrow{margin:0;flex-wrap:nowrap}
 .reprow label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:.9rem}
 .reprow select{padding:5px 8px}
 .reprow input[type=number]{width:124px;padding:5px 8px}
@@ -166,14 +167,19 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #habits li .x{padding:2px 4px}
 .brew{background:var(--honey);border-color:var(--honey);color:#2b1a0e}
 .brew.on{background:transparent;color:var(--honey)}
-#panel{margin:2px 0 6px;padding:12px;border:2px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--honey) 9%,var(--paper));display:flex;flex-direction:column;gap:10px;animation:drop .16s ease-out}
+#panel{margin:2px 0 8px;display:flex;flex-direction:column;gap:10px;animation:drop .16s ease-out}
 @keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 #panel [hidden]{display:none!important}
+.dd{position:relative;flex:none}
+#ikindBtn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:2px solid var(--c);background:var(--c);color:var(--t);font-weight:800;font-size:.9rem;white-space:nowrap}
+.ddmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--paper);border:2px solid var(--line);border-radius:14px;box-shadow:0 8px 20px #2a150833;min-width:100%}
+.ddmenu button{background:var(--c);border-color:var(--c);color:var(--t);font-size:.9rem;padding:7px 14px;white-space:nowrap;text-align:left}
+#panel #diffSet{flex-wrap:nowrap}
 .prow{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;min-width:0}.prow fieldset{flex-wrap:nowrap;gap:5px;min-width:0}
 .slot{margin-left:auto;flex:none}.slot .pickrow{flex-wrap:nowrap;margin:0}
 #panel .pick span{padding:6px 11px;font-size:.85rem;white-space:nowrap}
 #panel .slot button{padding:7px 16px;font-size:.9rem;white-space:nowrap}
-#itemSet select{max-width:none;flex:none}#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}#habitSet:has(#repCustom:not([hidden])){flex-wrap:wrap}
+#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}#habitSet:has(#repCustom:not([hidden])){flex-wrap:wrap}
 .phint{margin:0;color:var(--soft);font-size:.85rem;flex:1}
 #taskForm{flex-direction:column;align-items:stretch}#taskForm #taskText{flex:none;width:100%}#pickRow{gap:6px}#pickRow button{background:transparent;border-color:var(--line);color:var(--wood);flex:0 0 auto;padding:9px 26px}#pickRow button[aria-selected=true]{background:var(--berry);border-color:var(--berry);color:var(--paper)}#sessBox:not([hidden])~#sessNone{display:none}
 @media (prefers-reduced-motion:reduce){#panel{animation:none}}
@@ -209,8 +215,18 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    <div class="pickrow" id="pickRow" role="tablist" aria-label="What to add"><button type="button" role="tab" data-mode="item" aria-selected="true">Item</button><button type="button" role="tab" data-mode="habit" aria-selected="false">Habit</button><button type="button" role="tab" data-mode="session" aria-selected="false">Session</button></div>
    <div id="panel">
     <div class="prow" id="itemSet" hidden>
-     <label>Type <select id="ikind" aria-label="What kind of item"><option value="Test">Test</option><option value="Reminder">Reminder</option><option value="Assignment">Homework/Assignment</option></select></label>
-     <label id="diffSet" hidden>Difficulty <select id="diffSel" aria-label="Difficulty"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select></label>
+     <div class="dd" id="ikindDd"><input type="hidden" id="ikind" value="Test">
+      <button type="button" id="ikindBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="What kind of item"></button>
+      <div class="ddmenu" role="listbox" id="ikindMenu" hidden>
+       <button type="button" role="option" data-v="Test" style="--c:var(--test);--t:#fff9ee">Test</button>
+       <button type="button" role="option" data-v="Assignment" style="--c:var(--assign);--t:#fff9ee">Homework/Assignment</button>
+       <button type="button" role="option" data-v="Reminder" style="--c:var(--remind);--t:#2b1a0e">Reminder</button>
+      </div></div>
+     <fieldset id="diffSet" hidden><legend>Difficulty</legend>
+      <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
+      <label class="pick" style="--c:var(--med)"><input type="radio" name="diff" value="2" id="d2" checked><span>Medium</span></label>
+      <label class="pick" style="--c:var(--hard)"><input type="radio" name="diff" value="3" id="d3"><span>Hard</span></label>
+     </fieldset>
      <span class="slot" id="itemSlot"></span>
     </div>
     <div class="prow" id="habitSet" hidden>
@@ -223,6 +239,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    </div>
   </form>
   <div id="pgItem">
+  <h3 class="allh" id="hAll">All Tasks</h3>
+  <ul id="allTasks" aria-labelledby="hAll"></ul>
   <h3 class="sec" id="hC">Menu</h3>
   <div class="menu-grid"><div id="agenda" aria-live="polite"></div>
  <div class="cal">
@@ -371,6 +389,10 @@ function renderHabits(){
 }
 
 const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" ${r.done?'checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b><small>${esc(r.kind==='Assignment'?'Homework/\u200bAssignment':r.kind)}</small></span>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}</span>`:''}${del(r)}</li>`;
+function renderAll(rems){
+ const open=rems.filter(r=>!r.done);
+ $('allTasks').innerHTML=open.map(r=>remRow(r,true)).join('')||'<li class="empty">No tasks yet. Add one above.</li>';
+}
 function renderAgenda(rems){
  const t=today(),tm=shift(t,1),y=shift(t,-1),open=rems.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date));
  const missed=open.filter(r=>r.date<t),tom=open.filter(r=>r.date===tm),later=open.filter(r=>r.date>tm);
@@ -386,7 +408,7 @@ function renderCalendar(){
   h+=`<button class="day${k===today()?' today':''}" data-day="${k}" data-f="${k}" aria-pressed="${k===selected}" aria-label="${fmt(k,{month:'long',day:'numeric'})}, ${n} reminders">${d}<span class="dots">${on.slice(0,3).map(r=>`<u class="${K[r.kind]}"></u>`).join('')}</span></button>`;
  }
  $('grid').innerHTML=h;
- renderAgenda(rems);
+ renderAgenda(rems);renderAll(rems);
  $('dayList').innerHTML=rems.filter(r=>r.date===selected).map(r=>remRow(r)).join('')||'<li class="empty">Nothing on this day. Add an item above.</li>';
 }
 
@@ -419,7 +441,13 @@ $('taskForm').addEventListener('click',e=>{
  const m=e.target.closest('[data-mode]');
  if(m){mode=m.dataset.mode;renderMode();$('taskText').focus()}
 });
-$('ikind').onchange=syncItem;
+const KNAMES={Test:'Test',Assignment:'Homework/Assignment',Reminder:'Reminder'};
+function paintKind(){const o=$('ikindMenu').querySelector(`[data-v="${$('ikind').value}"]`),b=$('ikindBtn');b.textContent=KNAMES[$('ikind').value]+' \u25be';b.style.cssText=o.getAttribute('style')}
+function closeKind(){$('ikindMenu').hidden=true;$('ikindBtn').setAttribute('aria-expanded','false')}
+$('ikindBtn').onclick=e=>{e.stopPropagation();const h=$('ikindMenu').hidden;$('ikindMenu').hidden=!h;$('ikindBtn').setAttribute('aria-expanded',String(h))};
+$('ikindMenu').onclick=e=>{const o=e.target.closest('[data-v]');if(!o)return;$('ikind').value=o.dataset.v;paintKind();closeKind();syncItem();$('ikindBtn').focus()};
+document.addEventListener('click',closeKind);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeKind()});
+paintKind();
 $('repeat').onchange=syncRepeat;
 renderMode();
 $('taskForm').onsubmit=e=>{e.preventDefault();
@@ -429,7 +457,7 @@ $('taskForm').onsubmit=e=>{e.preventDefault();
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
   $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
- else if(kind==='item'){const d=selected,k=$('ikind').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+$('diffSel').value}:{})})}
+ else if(kind==='item'){const d=selected,k=$('ikind').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+document.querySelector('[name=diff]:checked').value}:{})})}
 ;};
 function pickDay(k){selected=k;renderCalendar();renderMode()}
 $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dataset.day);$('grid').querySelector(`[data-day="${selected}"]`).focus({preventScroll:true})}};
