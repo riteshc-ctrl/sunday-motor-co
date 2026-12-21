@@ -147,7 +147,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .sec{font-size:1.05rem;margin-top:14px;padding-bottom:4px;border-bottom:2px solid var(--wood);color:var(--wood)}
 #habits .empty,#tasks .empty{padding:12px 6px}
 .pickrow{display:flex;gap:8px;flex-wrap:wrap}
-.reprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}.reprow>input#habitMin{width:140px}#habSlot .pickrow{margin:0;flex-wrap:nowrap}
+.reprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#itemSet select{max-width:none;flex:none}#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}.reprow>input#habitMin{width:140px}#habSlot .pickrow{margin:0;flex-wrap:nowrap}
 .reprow label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:.9rem}
 .reprow select{padding:5px 8px}
 .reprow input[type=number]{width:124px;padding:5px 8px}
@@ -173,7 +173,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .slot{margin-left:auto;flex:none}.slot .pickrow{flex-wrap:nowrap;margin:0}
 #panel .pick span{padding:6px 11px;font-size:.85rem;white-space:nowrap}
 #panel .slot button{padding:7px 16px;font-size:.9rem;white-space:nowrap}
-#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}#habitSet:has(#repCustom:not([hidden])){flex-wrap:wrap}
+#itemSet select{max-width:none;flex:none}#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}#habitSet:has(#repCustom:not([hidden])){flex-wrap:wrap}
 .phint{margin:0;color:var(--soft);font-size:.85rem;flex:1}
 #taskForm{flex-direction:column;align-items:stretch}#taskForm #taskText{flex:none;width:100%}#pickRow{gap:6px}#pickRow button{background:transparent;border-color:var(--line);color:var(--wood);flex:0 0 auto;padding:9px 26px}#pickRow button[aria-selected=true]{background:var(--berry);border-color:var(--berry);color:var(--paper)}#sessBox:not([hidden])~#sessNone{display:none}
 @media (prefers-reduced-motion:reduce){#panel{animation:none}}
@@ -208,18 +208,10 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
    <div class="pickrow" id="pickRow" role="tablist" aria-label="What to add"><button type="button" role="tab" data-mode="item" aria-selected="true">Item</button><button type="button" role="tab" data-mode="habit" aria-selected="false">Habit</button><button type="button" role="tab" data-mode="session" aria-selected="false">Session</button></div>
    <div id="panel">
-    <div id="itemSet" hidden>
-     <div class="prow"><fieldset><legend>Type</legend>
-      <label class="pick" style="--c:var(--test)"><input type="radio" name="ikind" value="Test" checked><span>Test</span></label>
-      <label class="pick" style="--c:var(--remind)"><input type="radio" name="ikind" value="Reminder"><span>Reminder</span></label>
-      <label class="pick" style="--c:var(--assign)"><input type="radio" name="ikind" value="Assignment"><span>Homework/Assignment</span></label>
-     </fieldset><span class="slot" id="itemSlot"></span></div>
-     <fieldset id="diffSet" hidden><legend>Difficulty</legend>
-      <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
-      <label class="pick" style="--c:var(--med)"><input type="radio" name="diff" value="2" id="d2" checked><span>Medium</span></label>
-      <label class="pick" style="--c:var(--hard)"><input type="radio" name="diff" value="3" id="d3"><span>Hard</span></label>
-     </fieldset>
-     <p class="phint" id="itemHint"></p>
+    <div class="prow" id="itemSet" hidden>
+     <label>Type <select id="ikind" aria-label="What kind of item"><option value="Test">Test</option><option value="Reminder">Reminder</option><option value="Assignment">Homework/Assignment</option></select></label>
+     <label id="diffSet" hidden>Difficulty <select id="diffSel" aria-label="Difficulty"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select></label>
+     <span class="slot" id="itemSlot"></span>
     </div>
     <div class="prow" id="habitSet" hidden>
      <label>Repeats <select id="repeat" aria-label="How often this repeats"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="c">Custom…</option></select></label>
@@ -413,8 +405,7 @@ function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 const MODES={item:{ph:'Paste or type what you need to get done\u2026',aria:'New item',btn:'Add item',slot:'itemSlot',set:'itemSet'},
  habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'},
  session:{ph:"What's your focus?",aria:'Focus for this session',btn:'Start session',slot:'sessSlot',set:'sessSet'}};
-function syncItem(){const k=document.querySelector('[name=ikind]:checked').value;$('diffSet').hidden=!(mode==='item'&&k==='Assignment');
- $('itemHint').textContent='Goes on '+(selected===today()?'today':fmt(selected,{weekday:'long',month:'long',day:'numeric'}))+'. Click another day on the calendar to change it.'}
+function syncItem(){$('diffSet').hidden=!(mode==='item'&&$('ikind').value==='Assignment')}
 function renderMode(){
  const M=MODES[mode];
  document.querySelectorAll('#pickRow [data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===mode)));
@@ -428,7 +419,7 @@ $('taskForm').addEventListener('click',e=>{
  const m=e.target.closest('[data-mode]');
  if(m){mode=m.dataset.mode;renderMode();$('taskText').focus()}
 });
-document.querySelectorAll('[name=ikind]').forEach(r=>r.onchange=syncItem);
+$('ikind').onchange=syncItem;
 $('repeat').onchange=syncRepeat;
 renderMode();
 $('taskForm').onsubmit=e=>{e.preventDefault();
@@ -438,7 +429,7 @@ $('taskForm').onsubmit=e=>{e.preventDefault();
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
   $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
- else if(kind==='item'){const d=selected,k=document.querySelector('[name=ikind]:checked').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+document.querySelector('[name=diff]:checked').value}:{})})}
+ else if(kind==='item'){const d=selected,k=$('ikind').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+$('diffSel').value}:{})})}
 ;};
 function pickDay(k){selected=k;renderCalendar();renderMode()}
 $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dataset.day);$('grid').querySelector(`[data-day="${selected}"]`).focus({preventScroll:true})}};
