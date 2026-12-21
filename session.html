@@ -198,26 +198,26 @@ async function renderVault(ul,stats){
  });
 }
 
-let W=960,H=540;const MAXF=240,CAP=3*3600;
-let stream=null,frames=[],iv=500,timer=0,clockId=0,t0=0,busy=false,rec=null,saved=null,url='',song=null;
+let W=1280,H=720;const MAXF=540,CAP=3*3600,IV0=34;
+let stream=null,frames=[],iv=IV0,timer=0,clockId=0,t0=0,busy=false,rec=null,saved=null,url='',song=null;
 const msg=t=>{$('msg').textContent=t};
 $('focus').value=(new URLSearchParams(location.search).get('t')||'').trim().slice(0,60);
 const cv=document.createElement('canvas'),cx=cv.getContext('2d');
 function snap(){
  const v=$('cam');if(!v.videoWidth)return;
  cx.save();cx.translate(W,0);cx.scale(-1,1);cx.drawImage(v,0,0,W,H);cx.restore();
- frames.push(cv.toDataURL('image/jpeg',.82));
+ const f={b:null};frames.push(f);cv.toBlob(b=>{f.b=b},'image/jpeg',.9);
  if(frames.length>=MAXF){frames=frames.filter((_,i)=>i%2===0);iv*=2}
 }
 const tick=()=>{snap();timer=setTimeout(tick,iv)};
 async function begin(){
  if(busy)return;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){msg("This browser can't record from a camera. Try a recent Chrome, Edge, Firefox or Safari.");return}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},facingMode:'user'},audio:false})}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30},facingMode:'user'},audio:false})}
  catch(e){msg(e&&e.name==='NotFoundError'?'No camera found on this device.':'The camera is blocked. Allow camera access for this site, then tap the circle again.');return}
- busy=true;frames=[];iv=500;
+ busy=true;frames=[];iv=IV0;
  $('cam').srcObject=stream;await $('cam').play().catch(()=>{});
- {const vw=$('cam').videoWidth||1280,vh=$('cam').videoHeight||720,k=Math.min(1,960/Math.max(vw,vh));W=Math.round(vw*k/2)*2;H=Math.round(vh*k/2)*2;cv.width=W;cv.height=H}
+ {const vw=$('cam').videoWidth||1280,vh=$('cam').videoHeight||720,k=Math.min(1,1440/Math.max(vw,vh));W=Math.round(vw*k/2)*2;H=Math.round(vh*k/2)*2;cv.width=W;cv.height=H}
  document.body.classList.add('recording');
  $('frame').hidden=$('eye').getAttribute('aria-pressed')!=='true';$('rec').hidden=false;
  $('recbtn').setAttribute('aria-pressed','true');$('recbtn').setAttribute('aria-label','Stop recording');$('focus').disabled=true;
@@ -238,22 +238,30 @@ async function condense(secs){
  $('live').hidden=true;$('cond').hidden=false;$('cTitle').textContent=title;
  const out=document.createElement('canvas');out.width=W;out.height=H;const oc=out.getContext('2d');
  oc.fillStyle='#000';oc.fillRect(0,0,W,H);
- const mime=spMime(),cs=out.captureStream(24),chunks=[];let r;
- try{r=new MediaRecorder(cs,mime?{mimeType:mime,videoBitsPerSecond:5000000}:{videoBitsPerSecond:5000000})}
+ const mime=spMime(),cs=out.captureStream(30),chunks=[];let r;
+ const BR=9000000;
+ try{r=new MediaRecorder(cs,mime?{mimeType:mime,videoBitsPerSecond:BR}:{videoBitsPerSecond:BR})}
  catch(e){$('cNote').textContent="Couldn't build the clip in this browser.";return}
  r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- const N=frames.length,list=frames,ready=new Promise(res=>{r.onstop=res});
- r.start(500);const s0=performance.now();
- const id=setInterval(()=>{
-  const p=Math.min(1,(performance.now()-s0)/(dur*1000));
-  $('cbar').style.width=Math.round(p*100)+'%';$('cNote').textContent='Condensing to '+dur+' seconds\u2026 '+Math.round(p*100)+'%. Keep this tab open.';
-  const im=new Image();im.onload=()=>oc.drawImage(im,0,0,W,H);im.src=list[Math.min(N-1,Math.floor(p*N))];
-  if(p>=1){clearInterval(id);setTimeout(()=>r.stop(),250)}
- },1000/24);
+ await Promise.all(frames.map(f=>f.b?0:new Promise(res=>{const w=setInterval(()=>{if(f.b){clearInterval(w);res()}},20)})));
+ const list=frames.filter(f=>f.b),N=list.length,ready=new Promise(res=>{r.onstop=res});
+ const dec=async i=>{try{return await createImageBitmap(list[i].b)}catch(e){return null}};
+ let first=await dec(0);if(first)oc.drawImage(first,0,0,W,H);
+ r.start(500);const s0=performance.now();let lastI=-1,busyD=false,finished=false;
+ await new Promise(done=>{
+  const step=async()=>{
+   const p=Math.min(1,(performance.now()-s0)/(dur*1000));
+   $('cbar').style.width=Math.round(p*100)+'%';$('cNote').textContent='Condensing to '+dur+' seconds\u2026 '+Math.round(p*100)+'%. Keep this tab open.';
+   const i=Math.min(N-1,Math.floor(p*N));
+   if(i!==lastI&&!busyD){busyD=true;lastI=i;const bm=await dec(i);if(bm){oc.drawImage(bm,0,0,W,H);bm.close&&bm.close()}busyD=false}
+   if(p>=1){if(!finished){finished=true;setTimeout(()=>{r.stop();done()},250)}return}
+   requestAnimationFrame(step);
+  };step();
+ });
  await ready;
  const blob=new Blob(chunks,{type:(chunks[0]&&chunks[0].type)||mime||'video/webm'});
  const tc=document.createElement('canvas');tc.width=240;tc.height=Math.round(240*H/W);
- {const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=list[Math.floor(N/2)]});if(im)tc.getContext('2d').drawImage(im,0,0,tc.width,tc.height)}
+ {const im=await dec(Math.floor(N/2));if(im)tc.getContext('2d').drawImage(im,0,0,tc.width,tc.height)}
  saved={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title,secs:Math.round(secs),dur,startAt,endAt,when:endAt,blob,thumb:tc.toDataURL('image/jpeg',.7),song:null};frames=[];
  try{await dbPut(saved)}catch(e){$('cNote').textContent="Couldn't save the clip. Your browser may be blocking storage here.";return}
  url=URL.createObjectURL(blob);$('play').src=url;$('rTitle').textContent=title;
