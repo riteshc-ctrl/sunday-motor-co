@@ -31,6 +31,15 @@ nav.dock a:hover{color:var(--ink)}nav.dock a[aria-current=page]:hover{color:#2b1
 .vbot small{font-size:.75rem;letter-spacing:.14em;font-weight:700;opacity:.9}
 .vbot strong{font:400 2.4rem/1.1 "Young Serif",Georgia,serif}
 .vdel{position:absolute;right:16px;bottom:max(20px,env(safe-area-inset-bottom,0px))}
+.vsum{position:absolute;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px))}
+.vpanel{position:absolute;inset:0;background:rgba(23,17,13,.94);overflow:auto;padding:max(70px,calc(env(safe-area-inset-top,0px) + 60px)) 20px 120px}
+.summary,.vpanel{color:var(--ink)}
+.summary h2,.vpanel h2{font:400 1.5rem/1.2 "Young Serif",Georgia,serif;margin:0 0 8px}
+.summary h3,.vpanel h3{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:16px 0 6px}
+.summary p,.vpanel p{margin:0 0 6px}.lead{font-size:1.05rem}.mute{color:var(--soft)}
+.summary ul,.vpanel ul{margin:0;padding-left:20px}
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;text-align:left}
+.vtop,.vsum,.vdel,.vbot{z-index:2}.vpanel{z-index:1}.vbot{pointer-events:none}
 
 .clock{font:400 clamp(4rem,22vw,6.5rem)/1 "Young Serif",Georgia,serif;text-align:center;font-variant-numeric:tabular-nums;margin-top:4vh}
 .focus{width:100%;max-width:340px;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:12px 20px}
@@ -101,6 +110,7 @@ input[type=range]{width:100%;accent-color:var(--honey)}
  <section id="review" class="card" aria-label="Your clip" hidden>
   <h1 id="rTitle"></h1>
   <video id="play" playsinline controls></video>
+  <div class="summary" id="summary"></div>
   <div class="lab">Add a song</div>
   <form class="q" id="sform"><input id="sq" type="search" placeholder="Song or artist" aria-label="Search for a song" autocomplete="off"><button type="submit">Search</button></form>
   <ul class="songs" id="results"></ul>
@@ -110,7 +120,7 @@ input[type=range]{width:100%;accent-color:var(--honey)}
    <input type="range" id="slider" min="0" max="21" step="1" value="0" aria-label="Where in the song your clip starts">
    <div class="pv"><span class="hint" id="winText"></span><button type="button" id="pvBtn">Preview</button></div>
   </div>
-  <p class="hint" id="sNote" role="status">Your clip is already saved. A song is optional.</p>
+  <p class="hint" id="sNote" role="status">Your clip is saved to your profile. A song is optional.</p>
   <p class="hint" id="credit">Song clips are 30-second previews from Apple Music.</p>
   <div style="display:flex;justify-content:center"><button class="done" id="done" type="button">Done</button></div>
  </section>
@@ -123,13 +133,18 @@ input[type=range]{width:100%;accent-color:var(--honey)}
 
 <script>
 const $=id=>document.getElementById(id);
-const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('smc-vault',1);q.onupgradeneeded=()=>q.result.createObjectStore('sessions',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
-const idbDo=(mode,fn)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('sessions',mode),r=fn(t.objectStore('sessions'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
-const dbPut=x=>idbDo('readwrite',o=>o.put(x)),dbAll=()=>idbDo('readonly',o=>o.getAll()),dbDel=id=>idbDo('readwrite',o=>o.delete(id));
+const call=async(m,u,b)=>{
+ const r=await fetch(u,{method:m,credentials:'same-origin',headers:{'X-Requested-With':'smc','Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});
+ if(r.status===401){location.href='login.html';throw new Error('signed out')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Error '+r.status));return j;
+};
+const dbAll=()=>call('GET','/api/sessions'),dbDel=id=>call('DELETE','/api/sessions/'+encodeURIComponent(id));
+const dbSong=(id,song)=>call('PATCH','/api/sessions/'+encodeURIComponent(id),{song});
+async function logout(){try{await call('POST','/api/logout',{})}catch(e){}location.href='login.html'}
 const mmss=sec=>{sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'):m+':'+String(s).padStart(2,'0')};
 const lenText=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+'h '+m+'m':m?(s&&m<10?m+'m '+s+'s':m+'m'):s+'s'};
 const clockText=ms=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-const rangeText=r=>{const e=r.endAt||r.when,s=r.startAt||e-(r.secs||0)*1000;return clockText(s)+' \u2013 '+clockText(e)};
+const rangeText=r=>{const e=r.endAt,s=r.startAt||e-(r.secs||0)*1000;return clockText(s)+' \u2013 '+clockText(e)};
 const spMime=()=>['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
 function twoStep(btn,fn){
  if(btn.dataset.armed){clearTimeout(+btn.dataset.armed);delete btn.dataset.armed;btn.textContent=btn.dataset.label;fn();return}
@@ -162,8 +177,8 @@ function bindClip(v,get){
 /* the full-screen story view of one saved session */
 function openViewer(s,onGone){
  const o=document.createElement('div');o.className='viewer';o.setAttribute('role','dialog');o.setAttribute('aria-label',s.title);
- const v=document.createElement('video'),u=URL.createObjectURL(s.blob);v.src=u;v.playsInline=true;v.autoplay=true;
- bindClip(v,()=>({rate:s.dur?1:Math.min(16,s.speed||1),song:s.song,len:s.dur||9}));
+ const v=document.createElement('video');v.src='/api/sessions/'+encodeURIComponent(s.id)+'/video';v.playsInline=true;v.autoplay=true;
+ bindClip(v,()=>({rate:1,song:s.song,len:s.dur||9}));
  v.addEventListener('ended',()=>{v.currentTime=0;v.play().catch(()=>{})});
  v.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();
  const top=document.createElement('div');top.className='vtop';
@@ -176,16 +191,35 @@ function openViewer(s,onGone){
  const l1=document.createElement('small'),l2=document.createElement('strong'),l3=document.createElement('small');
  l1.textContent='FOCUS';l2.textContent=lenText(s.secs);l3.textContent=rangeText(s);bot.append(l1,l2,l3);
  const del=document.createElement('button');del.type='button';del.className='vbtn vdel';del.textContent='Delete';
- const close=()=>{stopClip();v.pause();URL.revokeObjectURL(u);o.remove();document.removeEventListener('keydown',key)};
+ const close=()=>{stopClip();v.pause();o.remove();document.removeEventListener('keydown',key)};
  const key=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',key);
  x.onclick=close;del.onclick=()=>twoStep(del,async()=>{try{await dbDel(s.id)}catch(e){}close();if(onGone)onGone()});
- o.append(v,top,bot,del);document.body.append(o);x.focus();
+ const sm=document.createElement('button');sm.type='button';sm.className='vbtn vsum';sm.textContent='Summary';
+ const panel=document.createElement('div');panel.className='vpanel';panel.hidden=true;if(s.summary)renderSummary(panel,s.summary);else sm.hidden=true;
+ sm.onclick=()=>{panel.hidden=!panel.hidden};
+ o.append(v,top,bot,sm,del,panel);document.body.append(o);x.focus();
+}
+/* what you did, shown after each session and from the saved clip */
+function renderSummary(el,sm){
+ el.replaceChildren();
+ const add=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;el.append(n);return n};
+ add('h2','Session summary');
+ add('p','You focused on \u201c'+sm.focus+'\u201d for '+lenText(sm.secs)+', '+rangeText({startAt:sm.startAt,endAt:sm.endAt,secs:sm.secs})+'.','lead');
+ const d=sm.during||{tasks:[],habits:[]};
+ add('h3','Done during this session');
+ if(!d.tasks.length&&!d.habits.length)add('p','Nothing was checked off while this session ran.','mute');
+ else{const ul=document.createElement('ul');d.tasks.forEach(t=>{const li=document.createElement('li');li.textContent=(t.kind==='reminder'?'Check: ':'Task: ')+t.text;ul.append(li)});d.habits.forEach(t=>{const li=document.createElement('li');li.textContent='Habit: '+t.text;ul.append(li)});el.append(ul)}
+ const t=sm.today||{},all=sm.totals||{};
+ add('h3','Today so far');
+ add('p',lenText(t.focusSecs||0)+' focused in '+(t.sessions||0)+(t.sessions===1?' session':' sessions')+'. '+(t.tasks||0)+(t.tasks===1?' task':' tasks')+' and '+(t.habits||0)+(t.habits===1?' habit':' habits')+' completed.');
+ add('h3','Overall');
+ add('p',(sm.streak||0)+(sm.streak===1?' day':' days')+' in a row. '+(all.sessions||0)+(all.sessions===1?' session':' sessions')+' and '+lenText(all.focusSecs||0)+' focused in total.');
 }
 /* the profile grid and its totals */
-async function renderVault(ul,stats){
+async function renderVault(ul,stats,pre){
  ul.replaceChildren();
- let rows=[];try{rows=await dbAll()}catch(e){}
- rows.sort((a,b)=>(b.endAt||b.when)-(a.endAt||a.when));
+ let rows=pre;if(!rows){try{rows=await dbAll()}catch(e){rows=[]}}
+ rows.sort((a,b)=>b.endAt-a.endAt);
  if(stats){const tot=rows.reduce((n,r)=>n+(r.secs||0),0),big=rows.reduce((n,r)=>Math.max(n,r.secs||0),0);
   stats.count.textContent=rows.length;stats.total.textContent=rows.length?lenText(tot):'0m';stats.longest.textContent=rows.length?lenText(big):'0m'}
  if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent="Nothing in your 86'D Collection yet. Record a session and it shows up here.";ul.append(li);return}
@@ -194,10 +228,11 @@ async function renderVault(ul,stats){
   if(s.thumb&&/^data:image\/jpeg;base64,/.test(s.thumb))b.style.backgroundImage='url('+s.thumb+')';
   const n=document.createElement('span');n.className='tname';n.textContent=s.title;
   const d=document.createElement('span');d.className='tlen';d.textContent=lenText(s.secs);
-  b.append(n,d);b.onclick=()=>openViewer(s,()=>renderVault(ul,stats));li.append(b);ul.append(li);
+  b.append(n,d);b.onclick=()=>openViewer(s,()=>{renderVault(ul,stats);if(window.afterDelete)window.afterDelete()});li.append(b);ul.append(li);
  });
 }
 
+call('GET','/api/me').catch(()=>{});
 let W=1280,H=720;const MAXF=540,CAP=3*3600,IV0=34;
 let stream=null,frames=[],iv=IV0,timer=0,clockId=0,t0=0,busy=false,rec=null,saved=null,url='',song=null;
 const msg=t=>{$('msg').textContent=t};
@@ -263,8 +298,15 @@ async function condense(secs){
  const tc=document.createElement('canvas');tc.width=240;tc.height=Math.round(240*H/W);
  {const im=await dec(Math.floor(N/2));if(im)tc.getContext('2d').drawImage(im,0,0,tc.width,tc.height)}
  saved={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title,secs:Math.round(secs),dur,startAt,endAt,when:endAt,blob,thumb:tc.toDataURL('image/jpeg',.7),song:null};frames=[];
- try{await dbPut(saved)}catch(e){$('cNote').textContent="Couldn't save the clip. Your browser may be blocking storage here.";return}
+ $('cNote').textContent='Saving to your profile\u2026';
+ let sm=null;
+ try{
+  const r=await call('POST','/api/sessions',{id:saved.id,title,secs:saved.secs,dur,startAt,endAt,thumb:saved.thumb,dayStart:new Date().setHours(0,0,0,0),tz:new Date().getTimezoneOffset()});sm=r.summary;
+  const up=await fetch('/api/sessions/'+saved.id+'/video',{method:'PUT',credentials:'same-origin',headers:{'X-Requested-With':'smc','Content-Type':(blob.type||'video/webm').split(';')[0]},body:blob});
+  if(!up.ok)throw new Error('upload');
+ }catch(e){$('cNote').textContent="Couldn't save this clip to your account. Check your connection and try recording again.";return}
  url=URL.createObjectURL(blob);$('play').src=url;$('rTitle').textContent=title;
+ if(sm)renderSummary($('summary'),sm);
  $('cond').hidden=true;$('review').hidden=false;
 }
 bindClip($('play'),()=>({rate:1,song,len:saved?saved.dur:9}));
@@ -293,7 +335,7 @@ let hearT=0;function hear(){clearTimeout(hearT);hearT=setTimeout(()=>playClip(so
 $('slider').oninput=()=>{if(!song)return;song.start=+$('slider').value;paintWin();hear()};
 $('slider').onchange=()=>{if(song)persist()};
 $('pvBtn').onclick=()=>{if(song)playClip(song,dd())};
-async function persist(){if(!saved)return;saved.song=song;try{await dbPut(saved)}catch(e){$('sNote').textContent="Couldn't save the song choice."}}
+async function persist(){if(!saved)return;saved.song=song;try{await dbSong(saved.id,song)}catch(e){$('sNote').textContent="Couldn't save the song choice."}}
 $('done').onclick=()=>{stopClip();location.href='profile.html'};
 $('recbtn').onclick=()=>busy?end():begin();
 $('eye').onclick=()=>{const on=$('eye').getAttribute('aria-pressed')!=='true';$('eye').setAttribute('aria-pressed',on);if(busy)$('frame').hidden=!on};

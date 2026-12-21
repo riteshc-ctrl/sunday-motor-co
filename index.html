@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style><script>window.SMC_API=1</script></head><body>
 <title>Sunday Motor Co.</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="A cozy café-themed planner with a to-do list for today rated easy, medium or hard, habit tabs that reset every 1 day, 3 days or week, and a month calendar called Check for tests and reminders. Each lives in its own tab, and habits reset daily, every 3 days or weekly.">
@@ -30,6 +30,7 @@ h1{font-size:2.1rem}h2{font-size:1.4rem}h3{font-size:1.1rem}
 header{text-align:center}
 .hand{font-family:var(--hand);font-size:1.3rem;margin:0;line-height:1.2}
 header .hand{color:var(--soft)}
+#acct{margin:6px 0 0;font-weight:700;color:var(--soft)}#acct a{color:var(--berry)}#acct button{border:0;padding:0;background:none;color:var(--berry);text-decoration:underline}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,36%,340px);gap:14px;align-items:stretch}
 .main-col{display:flex;flex-direction:column;gap:18px;min-width:0}
 .side-col{display:flex;flex-direction:column;gap:14px;min-width:0;}
@@ -171,7 +172,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 
 <div class="awning" aria-hidden="true"></div>
 <main>
-<header><h1>Sunday Motor Co.</h1><p class="hand" id="hello"></p></header>
+<header><h1>Sunday Motor Co.</h1><p class="hand" id="hello"></p><p id="acct" hidden><b id="acctName"></b> · <a href="profile.html">Profile</a> · <button type="button" id="logout">Log out</button></p></header>
 
 <div class="layout"><div class="main-col">
 
@@ -268,10 +269,23 @@ const today=()=>key(new Date());
 const fmt=(k,o={weekday:'short',month:'short',day:'numeric'})=>date(k).toLocaleDateString('en-US',o);
 
 /* ---------- store: browser copy first, account sync when available ---------- */
-const LS='corner-table-v1';
+const LS='corner-table-v1',API=!!window.SMC_API;
 let items={},pending={},db=null,base='',chains={};
-try{const o=JSON.parse(localStorage.getItem(LS));if(o){items=o.items||{};pending=o.pending||{}}}catch(e){}
-const cache=()=>{try{localStorage.setItem(LS,JSON.stringify({items,pending}))}catch(e){}};
+if(!API)try{const o=JSON.parse(localStorage.getItem(LS));if(o){items=o.items||{};pending=o.pending||{}}}catch(e){}
+const cache=()=>{if(API)return;try{localStorage.setItem(LS,JSON.stringify({items,pending}))}catch(e){}};
+/* signed-in site: items live in the account database, and completed work goes into the history */
+const call=async(m,u,b)=>{const r=await fetch(u,{method:m,credentials:'same-origin',headers:{'X-Requested-With':'smc','Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});
+ if(r.status===401){location.href='login.html';throw new Error('signed out')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
+const logDone=i=>{if(API)call('POST','/api/history',i).catch(()=>{})};
+async function connectApi(){
+ const m=await call('GET','/api/me');$('acctName').textContent='@'+m.username;$('acct').hidden=false;
+ $('logout').onclick=async()=>{try{await call('POST','/api/logout',{})}catch(e){}location.href='login.html'};
+ db={doc:p=>{const id=p.split('/').pop();return{set:v=>call('PUT','/api/items/'+encodeURIComponent(id),v),delete:()=>call('DELETE','/api/items/'+encodeURIComponent(id))}}};
+ const load=async()=>{const arr=await call('GET','/api/items'),next={};arr.forEach(v=>{if(v&&v.id)next[v.id]=v});
+  for(const [id,v] of Object.entries(pending))v?next[id]=v:delete next[id];items=next;sweep();render()};
+ await load();addEventListener('focus',()=>load().catch(()=>{}));
+}
 const say=m=>$('note').textContent=m;
 function send(id){
  if(!db)return;
@@ -287,6 +301,7 @@ function put(it){items[it.id]=it;pending[it.id]=it;cache();send(it.id);render()}
 function drop(id){delete items[id];pending[id]=null;cache();send(id);render()}
 async function connect(){
  try{
+  if(API)return await connectApi();
   if(!window.claude?.use)return;
   const [d,user]=await Promise.all([claude.use('db'),claude.use('user')]);
   const me=d&&user&&await user.id();if(!me)return;
@@ -394,6 +409,7 @@ document.querySelector('main').addEventListener('change',e=>{
  const i=items[e.target.dataset.check];if(!i)return;
  /* finished tasks show crossed out for a moment, then clear themselves */
  e.target.closest('li').classList.add('done');e.target.disabled=true;
+ logDone({kind:i.type==='rem'?'reminder':'task',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});
  setTimeout(()=>{if(items[i.id])drop(i.id)},700);
 });
 document.querySelector('main').addEventListener('click',e=>{
@@ -401,6 +417,7 @@ document.querySelector('main').addEventListener('click',e=>{
  if(d&&items[d])return drop(d);
  if(play&&items[play]&&items[play].dur){startAppetizer(items[play].dur*60,play);return}
  if(stamp&&items[stamp]){const h=items[stamp];if(!cycle(h).done&&!unlocked(h))return;
+  if(API){if(cycle(h).done)call('POST','/api/history/undo',{ref:h.id}).catch(()=>{});else logDone({kind:'habit',text:h.text,ref:h.id,detail:{every:h.len}})}
   if(!cycle(h).done){justDone.add(h.id);setTimeout(()=>{justDone.delete(h.id);renderHabits()},1400)}
   put({...h,start:h.start||key(new Date(parseInt(h.id.slice(0,-5),36))),doneOn:cycle(h).done?'':today(),hide:false,stamps:[]});}
 });

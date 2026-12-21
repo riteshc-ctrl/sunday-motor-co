@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign in | Sunday Motor Co.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{--bg:#17110d;--panel:#241a14;--line:#4a3a2e;--ink:#f6ead8;--soft:#bfae9a;--honey:#e6a84a;--berry:#b04a58;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;padding-block:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.awning{height:30px;margin:-24px calc(-1*max(16px,env(safe-area-inset-left,0px))) 28px;background:repeating-linear-gradient(90deg,#8e3b46 0 40px,#f7ead3 40px 80px)}
+main{max-width:380px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font:400 2rem/1.2 "Young Serif",Georgia,serif;margin:0;text-align:center}
+.sub{text-align:center;color:var(--soft);margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;font-weight:800;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--ink);color:#2b1a0e;border-color:var(--ink)}
+form{display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:.85rem;color:var(--soft)}
+input{font:inherit;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.go{background:var(--honey);border-color:var(--honey);color:#2b1a0e;padding:12px}
+.go:disabled{opacity:.6}
+#err{margin:0;color:#ff9b8f;min-height:1.4em;text-align:center}
+small{color:var(--soft);text-align:center}
+</style></head>
+<body>
+<div class="awning" aria-hidden="true"></div>
+<main>
+ <h1>Sunday Motor Co.</h1>
+ <p class="sub" id="sub">Sign in to open your café.</p>
+ <div class="seg" role="tablist"><button type="button" role="tab" id="tIn" aria-selected="true">Sign in</button><button type="button" role="tab" id="tUp" aria-selected="false">Create account</button></div>
+ <form id="f">
+  <label>Username<input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
+  <label>Password<input id="p" type="password" autocomplete="current-password" maxlength="200" required></label>
+  <button class="go" id="go">Sign in</button>
+ </form>
+ <p id="err" role="alert"></p>
+ <small id="rule" hidden>Usernames are 3 to 20 letters, numbers or underscores. Passwords need at least 8 characters. There is no password reset, so keep yours somewhere safe.</small>
+</main>
+<script>
+const $=id=>document.getElementById(id);let up=false;
+const hdr={'X-Requested-With':'smc','Content-Type':'application/json'};
+fetch('/api/me',{credentials:'same-origin',headers:{'X-Requested-With':'smc'}}).then(r=>{if(r.ok)location.replace('index.html')}).catch(()=>{});
+function mode(x){up=x;$('tIn').setAttribute('aria-selected',!x);$('tUp').setAttribute('aria-selected',x);$('go').textContent=x?'Create account':'Sign in';$('p').autocomplete=x?'new-password':'current-password';$('rule').hidden=!x;$('err').textContent='';$('sub').textContent=x?'Pick a username and password for your own profile.':'Sign in to open your café.'}
+$('tIn').onclick=()=>mode(false);$('tUp').onclick=()=>mode(true);
+$('f').onsubmit=async e=>{
+ e.preventDefault();$('err').textContent='';$('go').disabled=true;
+ try{
+  const r=await fetch(up?'/api/signup':'/api/login',{method:'POST',credentials:'same-origin',headers:hdr,body:JSON.stringify({username:$('u').value,password:$('p').value})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){$('err').textContent=j.error||'Something went wrong. Try again.';return}
+  location.replace('index.html');
+ }catch(x){$('err').textContent="Couldn't reach the server. Check your connection."}
+ finally{$('go').disabled=false}
+};
+</script>
+</body></html>
