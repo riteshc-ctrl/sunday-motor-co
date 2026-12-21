@@ -46,7 +46,7 @@ header .hand{color:var(--soft)}
 #wxForm{flex-direction:column}#wxForm input[type=text]{flex:none}
 #acct{margin:6px 0 0;font-weight:700;color:var(--soft)}#acct a{color:var(--berry)}#acct button{border:0;padding:0;background:none;color:var(--berry);text-decoration:underline}
 .layout{display:flex;flex-direction:column;gap:18px}
-.menu-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+.menu-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start}
 @media (max-width:760px){.menu-grid{grid-template-columns:minmax(0,1fr)}}
 .main-col{display:flex;flex-direction:column;gap:18px;min-width:0}
 .side-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;min-width:0}
@@ -144,7 +144,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .tabs{display:flex;gap:6px;border-bottom:2px solid #f1ede044;padding-bottom:10px;flex-wrap:wrap}
 .tabs button{border-color:#f1ede055;flex:1}
 .tabs button[aria-selected=true]{background:var(--chalk);border-color:var(--chalk);color:#2f3d35}
-.allh{display:none}.menu-grid{margin-top:16px}#agenda li{flex-wrap:wrap;row-gap:4px}#agenda li .what{flex:1 1 150px}#agenda li .kind{margin-left:35px}#agenda li .dt{margin-left:auto}.kind{flex:none;font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--c);color:var(--t);white-space:nowrap}#agenda .sub{margin:10px 0 0;font-size:.85rem;font-weight:800;color:var(--soft)}#agenda .sub::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
+.allh{display:none}.menu-grid{margin-top:16px}#agenda li{flex-wrap:nowrap;gap:8px}#agenda li .what{flex:1 1 0;min-width:0}#agenda .kind,#agenda .tag,#agenda .dt{font-size:.74rem}#agenda .kind{padding:2px 8px}#agenda .tag{padding:1px 7px}.kind{flex:none;font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--c);color:var(--t);white-space:nowrap}#agenda .sub{margin:10px 0 0;font-size:.85rem;font-weight:800;color:var(--soft)}#agenda .sub::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
 .sec{font-size:1.05rem;margin-top:14px;padding-bottom:4px;border-bottom:2px solid var(--wood);color:var(--wood)}
 #habits .empty,#tasks .empty{padding:12px 6px}
 .pickrow{display:flex;gap:8px;flex-wrap:wrap}
