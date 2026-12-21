@@ -144,7 +144,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .sec{font-size:1.05rem;margin-top:14px;padding-bottom:4px;border-bottom:2px solid var(--wood);color:var(--wood)}
 #habits .empty,#tasks .empty{padding:12px 6px}
 .pickrow{display:flex;gap:8px;flex-wrap:wrap}
-.reprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#habSlot,#itemSlot{margin-left:auto}#itemSlot .pickrow{margin:0;flex-wrap:nowrap}#itemSet,#habitSet{flex-wrap:nowrap;gap:6px}#habitSet:has(#repCustom:not([hidden])){flex-wrap:wrap}#itemSet fieldset{flex-wrap:nowrap;gap:5px;flex:0 1 auto;min-width:0}#itemSet .pick span{padding:7px 11px;font-size:.85rem;white-space:nowrap}#itemSlot .pickrow,#habSlot .pickrow{gap:5px}#itemSlot button,#habSlot button{padding:7px 14px;font-size:.9rem;white-space:nowrap}#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}.reprow>input#habitMin{width:140px}#habSlot .pickrow{margin:0;flex-wrap:nowrap}
+.reprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}.reprow>input#habitMin{width:140px}#habSlot .pickrow{margin:0;flex-wrap:nowrap}
 .reprow label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:.9rem}
 .reprow select{padding:5px 8px}
 .reprow input[type=number]{width:124px;padding:5px 8px}
@@ -163,7 +163,18 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #habits li .x{padding:2px 4px}
 .brew{background:var(--honey);border-color:var(--honey);color:#2b1a0e}
 .brew.on{background:transparent;color:var(--honey)}
-#agenda{border:2px solid var(--line);border-radius:14px;padding:6px 14px 10px;margin-bottom:12px;background:color-mix(in srgb,var(--assign) 8%,var(--paper))}#agenda .mh{margin:10px 0 2px;font-family:var(--body);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--hard)}#agenda .mh:nth-of-type(n+2){color:var(--assign)}#agenda .mnone{margin:2px 0 4px;color:var(--soft)}#agenda ul{margin:0}#agenda li:last-child{border-bottom:0}.dt{flex:none;font-size:.85rem;font-weight:800;color:var(--soft);white-space:nowrap}
+#panel{margin:2px 0 6px;padding:12px;border:2px dashed var(--line);border-radius:14px;background:color-mix(in srgb,var(--honey) 9%,var(--paper));display:flex;flex-direction:column;gap:10px;animation:drop .16s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#panel [hidden]{display:none!important}
+.prow{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;min-width:0}.prow fieldset{flex-wrap:nowrap;gap:5px;min-width:0}
+.slot{margin-left:auto;flex:none}.slot .pickrow{flex-wrap:nowrap;margin:0}
+#panel .pick span{padding:6px 11px;font-size:.85rem;white-space:nowrap}
+#panel .slot button{padding:7px 16px;font-size:.9rem;white-space:nowrap}
+#habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}#habitSet:has(#repCustom:not([hidden])){flex-wrap:wrap}
+.phint{margin:0;color:var(--soft);font-size:.85rem;flex:1}
+#pickRow button[aria-expanded=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--berry) 35%,transparent)}
+@media (prefers-reduced-motion:reduce){#panel{animation:none}}
+#agenda{border:2px solid var(--line);border-radius:14px;padding:6px 14px 10px;margin-bottom:12px;background:color-mix(in srgb,var(--assign) 8%,var(--paper))}#agenda .mh{margin:12px 0 2px;font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2;color:var(--berry)}#agenda .mh:first-child{margin-top:6px}#agenda .mnone{margin:2px 0 4px;color:var(--soft)}#agenda ul{margin:0}#agenda li:last-child{border-bottom:0}.dt{flex:none;font-size:.85rem;font-weight:800;color:var(--soft);white-space:nowrap}
 .cal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:700px){.cal{grid-template-columns:minmax(0,1fr)}}
 .month{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -192,25 +203,29 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <h2 id="hT">Today's Order</h2>
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
-   <div class="pickrow" id="pickRow"><button type="button" class="add" data-mode="task">Add task</button><button type="button" class="brew" data-mode="habit">Add habit</button><button type="button" class="sess" data-mode="session">Add session</button><button type="button" class="itm" data-mode="item">Add item</button></div>
-   <fieldset id="diffSet"><legend>Difficulty</legend>
-    <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
-    <label class="pick" style="--c:var(--med)"><input type="radio" name="diff" value="2" id="d2" checked><span>Medium</span></label>
-    <label class="pick" style="--c:var(--hard)"><input type="radio" name="diff" value="3" id="d3"><span>Hard</span></label>
-   </fieldset>
-   <div class="reprow" id="itemSet" hidden>
-    <fieldset><legend>Type</legend>
-     <label class="pick" style="--c:var(--test)"><input type="radio" name="ikind" value="Test" checked><span>Test</span></label>
-     <label class="pick" style="--c:var(--remind)"><input type="radio" name="ikind" value="Reminder"><span>Reminder</span></label>
-     <label class="pick" style="--c:var(--assign)"><input type="radio" name="ikind" value="Assignment"><span>Homework/Assignment</span></label>
-    </fieldset><span id="itemSlot"></span>
+   <div class="pickrow" id="pickRow"><button type="button" class="add" data-mode="item" aria-expanded="false" aria-controls="panel">Add item</button><button type="button" class="brew" data-mode="habit" aria-expanded="false" aria-controls="panel">Add habit</button><button type="button" class="sess" data-mode="session" aria-expanded="false" aria-controls="panel">Add session</button></div>
+   <div id="panel" hidden>
+    <div id="itemSet" hidden>
+     <div class="prow"><fieldset><legend>Type</legend>
+      <label class="pick" style="--c:var(--test)"><input type="radio" name="ikind" value="Test" checked><span>Test</span></label>
+      <label class="pick" style="--c:var(--remind)"><input type="radio" name="ikind" value="Reminder"><span>Reminder</span></label>
+      <label class="pick" style="--c:var(--assign)"><input type="radio" name="ikind" value="Assignment"><span>Homework/Assignment</span></label>
+     </fieldset><span class="slot" id="itemSlot"></span></div>
+     <fieldset id="diffSet" hidden><legend>Difficulty</legend>
+      <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
+      <label class="pick" style="--c:var(--med)"><input type="radio" name="diff" value="2" id="d2" checked><span>Medium</span></label>
+      <label class="pick" style="--c:var(--hard)"><input type="radio" name="diff" value="3" id="d3"><span>Hard</span></label>
+     </fieldset>
+     <p class="phint" id="itemHint"></p>
+    </div>
+    <div class="prow" id="habitSet" hidden>
+     <label>Repeats <select id="repeat" aria-label="How often this repeats"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="c">Custom…</option></select></label>
+     <label id="repCustom" hidden>Every <input type="number" id="repDays" min="2" max="365" value="2" aria-label="Days between repeats"> days</label>
+     <input type="number" id="habitMin" min="1" max="999" placeholder="Timer minutes" aria-label="Minutes for this habit's timer (optional)"><span class="slot" id="habSlot"></span>
+    </div>
+    <div class="prow" id="sessSet" hidden><p class="phint">Records a short focus clip on its own page. Type your focus above first.</p><span class="slot" id="sessSlot"></span></div>
+    <div class="pickrow" id="actRow"><button class="add" id="addBtn">Add</button></div>
    </div>
-   <div class="reprow" id="habitSet" hidden>
-    <label>Repeats <select id="repeat" aria-label="How often this repeats"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="c">Custom…</option></select></label>
-    <label id="repCustom" hidden>Every <input type="number" id="repDays" min="2" max="365" value="2" aria-label="Days between repeats"> days</label>
-    <input type="number" id="habitMin" min="1" max="999" placeholder="Timer minutes" aria-label="Minutes for this habit's timer (optional)"><span id="habSlot"></span>
-   </div>
-   <div class="pickrow" id="actRow" hidden><button class="add" id="addBtn">Add</button><button type="button" id="backBtn">Back</button></div>
   </form>
   <h3 class="sec" id="hC">Check</h3>
   <div id="agenda" aria-live="polite"></div>
@@ -389,29 +404,36 @@ function render(){
 /* ---------- events ---------- */
 let mode='';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
+const MODES={item:{ph:'Chem midterm, return library book\u2026',aria:'New item',btn:'Add item',slot:'itemSlot',set:'itemSet'},
+ habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'},
+ session:{ph:"What's your focus?",aria:'Focus for this session',btn:'Start session',slot:'sessSlot',set:'sessSet'}};
+function syncItem(){const k=document.querySelector('[name=ikind]:checked').value;$('diffSet').hidden=!(mode==='item'&&k==='Assignment');
+ $('itemHint').textContent='Goes on '+(selected===today()?'today':fmt(selected,{weekday:'long',month:'long',day:'numeric'}))+'. Click another day on the calendar to change it.'}
 function renderMode(){
- $('pickRow').hidden=!!mode;$('actRow').hidden=!mode;(mode==='habit'?$('habSlot'):mode==='item'?$('itemSlot'):$('habitSet').parentNode).appendChild($('actRow'));$('itemSet').hidden=mode!=='item';
- $('diffSet').hidden=mode!=='task';$('habitSet').hidden=mode!=='habit';
- $('taskText').placeholder=mode==='habit'?'Drink a glass of water':mode==='session'?"What's your focus?":mode==='item'?'Chem midterm, return library book…':'Hello Sir, What do you need to do today?';
- $('taskText').setAttribute('aria-label',mode==='habit'?'New habit':mode==='session'?'Focus for this session':mode==='item'?'New test or reminder':'New task');
- $('addBtn').textContent=mode==='habit'?'Add habit':mode==='session'?'Start session':mode==='item'?'Add item':'Add task';syncRepeat();
+ const M=MODES[mode];$('panel').hidden=!M;
+ document.querySelectorAll('#pickRow [data-mode]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.mode===mode)));
+ for(const k in MODES)$(MODES[k].set).hidden=k!==mode;
+ if(M){$(M.slot).appendChild($('actRow'));$('addBtn').textContent=M.btn;syncItem()}
+ $('taskText').placeholder=M?M.ph:'Hello Sir, What do you need to do today?';
+ $('taskText').setAttribute('aria-label',M?M.aria:'New item');$('taskText').required=mode!=='session';
+ syncRepeat();
 }
 $('taskForm').addEventListener('click',e=>{
  const m=e.target.closest('[data-mode]');
- if(m){mode=m.dataset.mode;renderMode();$('taskText').focus();return}
- if(e.target.closest('#backBtn')){mode='';renderMode()}
+ if(m){mode=mode===m.dataset.mode?'':m.dataset.mode;renderMode();if(mode)$('taskText').focus()}
 });
+document.querySelectorAll('[name=ikind]').forEach(r=>r.onchange=syncItem);
 $('repeat').onchange=syncRepeat;
 renderMode();
-$('taskForm').onsubmit=e=>{e.preventDefault();if(!mode){mode='task';renderMode();return}
+$('taskForm').onsubmit=e=>{e.preventDefault();if(!mode){mode='item';renderMode();return}
  if(mode==='session'){if(!API){say('Camera sessions run on the live site: sunday-motor-app.onrender.com');return}const t=$('taskText').value.trim();location.href='session.html'+(t?'?t='+encodeURIComponent(t):'');return}
  const text=$('taskText').value.trim();if(!text)return;
  $('taskText').value='';const kind=mode;mode='';renderMode();
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
   $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
- else if(kind==='item'){const d=selected,k=document.querySelector('[name=ikind]:checked').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false})}
- else{view=date(selected);put({id:uid(),type:'rem',text,kind:'Assignment',date:selected,done:false,diff:+document.querySelector('[name=diff]:checked').value})}};
+ else if(kind==='item'){const d=selected,k=document.querySelector('[name=ikind]:checked').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+document.querySelector('[name=diff]:checked').value}:{})})}
+;};
 function pickDay(k){selected=k;renderCalendar();renderMode()}
 $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dataset.day);$('grid').querySelector(`[data-day="${selected}"]`).focus({preventScroll:true})}};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCalendar()};
