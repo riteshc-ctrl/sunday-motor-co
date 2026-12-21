@@ -144,7 +144,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .tabs{display:flex;gap:6px;border-bottom:2px solid #f1ede044;padding-bottom:10px;flex-wrap:wrap}
 .tabs button{border-color:#f1ede055;flex:1}
 .tabs button[aria-selected=true]{background:var(--chalk);border-color:var(--chalk);color:#2f3d35}
-.allh{display:none}#hC{margin-top:34px;margin-bottom:16px}
+.allh{display:none}.menu-grid{margin-top:16px}#agenda li{flex-wrap:wrap;row-gap:4px}#agenda li .what{flex:1 1 150px}#agenda li .kind{margin-left:35px}#agenda li .dt{margin-left:auto}.kind{flex:none;font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--c);color:var(--t);white-space:nowrap}#agenda .sub{margin:10px 0 0;font-size:.85rem;font-weight:800;color:var(--soft)}#agenda .sub::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
 .sec{font-size:1.05rem;margin-top:14px;padding-bottom:4px;border-bottom:2px solid var(--wood);color:var(--wood)}
 #habits .empty,#tasks .empty{padding:12px 6px}
 .pickrow{display:flex;gap:8px;flex-wrap:wrap}
@@ -239,16 +239,12 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    </div>
   </form>
   <div id="pgItem">
-  <h3 class="sec" id="hC">Menu</h3>
   <div class="menu-grid"><div id="agenda" aria-live="polite"></div>
  <div class="cal">
   <div class="side">
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
    <div class="grid" id="grid"></div>
    <div class="key"><span style="--c:var(--test)">Test</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--remind)">Reminder</span></div>
-  </div>
-  <div class="side">
-   <ul id="dayList" aria-live="polite"></ul>
   </div>
  </div>
   </div>
@@ -386,12 +382,21 @@ function renderHabits(){
  }).join('')||(all('habit').length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No habits yet. Add one above.</li>');
 }
 
-const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" ${r.done?'checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b><small>${esc(r.kind==='Assignment'?'Homework/\u200bAssignment':r.kind)}</small></span>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}</span>`:''}${del(r)}</li>`;
+const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee',Reminder:'--c:var(--remind);--t:#2b1a0e'};
+const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" ${r.done?'checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b></span><span class="kind" style="${KSTY[r.kind]||KSTY.Reminder}">${esc(r.kind==='Assignment'?'Homework/\u200bAssignment':r.kind||'Reminder')}</span>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}</span>`:''}${del(r)}</li>`;
+function allTasks(open){
+ const cats=[['Test','Tests','test'],['Assignment','Homework/Assignments','assign'],['Reminder','Reminders','remind']];
+ const kind=r=>r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder';
+ let h='<h4 class="mh">All Tasks</h4>';
+ if(!open.length)return h+'<p class="mnone">No tasks yet. Add one above.</p>';
+ for(const [k,n,v] of cats){const l=open.filter(r=>kind(r)===k);if(l.length)h+=`<p class="sub" style="--c:var(--${v})">${n}</p><ul>${l.map(r=>remRow(r,true)).join('')}</ul>`}
+ return h;
+}
 function renderAgenda(rems){
  const t=today(),tm=shift(t,1),y=shift(t,-1),open=rems.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date));
  const missed=open.filter(r=>r.date<t),tom=open.filter(r=>r.date===tm),later=open.filter(r=>r.date>tm);
  const sec=(title,list,none)=>`<h4 class="mh">${title}</h4>`+(list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">${none}</p>`);
- $('agenda').innerHTML=sec('All Tasks',open,'No tasks yet. Add one above.')+sec(missed.some(r=>r.date<y)?'Missed':'Missed yesterday',missed,'Nothing missed yesterday.')+sec('Due tomorrow',tom,'Nothing due tomorrow.')+sec('Coming up',later,'Nothing else scheduled.');
+ $('agenda').innerHTML=allTasks(open)+sec(missed.some(r=>r.date<y)?'Missed':'Missed yesterday',missed,'Nothing missed yesterday.')+sec('Due tomorrow',tom,'Nothing due tomorrow.')+sec('Coming up',later,'Nothing else scheduled.');
 }
 function renderCalendar(){
  const y=view.getFullYear(),m=view.getMonth(),rems=all('rem').sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
@@ -403,7 +408,6 @@ function renderCalendar(){
  }
  $('grid').innerHTML=h;
  renderAgenda(rems);
- $('dayList').innerHTML=rems.filter(r=>r.date===selected).map(r=>remRow(r)).join('')||'<li class="empty">Nothing on this day. Add an item above.</li>';
 }
 
 
