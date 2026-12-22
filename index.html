@@ -50,7 +50,8 @@ header .hand{color:var(--soft)}
 @media (max-width:760px){.menu-grid{grid-template-columns:minmax(0,1fr)}}
 .main-col{display:flex;flex-direction:column;gap:18px;min-width:0}
 .side-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;min-width:0}
-.side-col:has(>#p-sides:only-child){grid-template-columns:minmax(0,1fr)}
+#p-timer[hidden]{display:none}
+.side-col:has(>#p-sides:only-child),.side-col:has(>#p-timer[hidden]){grid-template-columns:minmax(0,1fr)}
 @media (max-width:760px){.side-col{grid-template-columns:minmax(0,1fr)}}
 
 .nav{display:flex;gap:6px}
@@ -465,7 +466,7 @@ function renderMode(){
  $(M.slot).appendChild($('actRow'));$('addBtn').textContent=M.btn;syncItem();
  $('taskText').placeholder=M.ph;$('taskText').setAttribute('aria-label',M.aria);$('taskText').required=mode!=='session';
  syncRepeat();
- if(mode==='habit'){$('timerSlot').appendChild($('p-timer'));setWheel(BUCKETS.indexOf(hb),false)}else{const sc=document.querySelector('.side-col');if($('p-timer').parentNode!==sc)sc.insertBefore($('p-timer'),sc.firstChild)}
+ if(mode==='habit'){$('p-timer').hidden=false;$('timerSlot').appendChild($('p-timer'));setWheel(BUCKETS.indexOf(hb),false)}else{const sc=document.querySelector('.side-col');if($('p-timer').parentNode!==sc)sc.insertBefore($('p-timer'),sc.firstChild);$('p-timer').hidden=true}
 }
 $('taskForm').addEventListener('click',e=>{
  const m=e.target.closest('[data-mode]');
