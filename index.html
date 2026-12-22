@@ -327,10 +327,9 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
      <label class="vhl" for="stAsk">Message to Claude</label>
      <textarea id="stAsk" rows="3" maxlength="6000" placeholder="Ask for study or work help. Example: 8 hard problems like my midterm, or outline my essay."></textarea>
      <div class="strow bar2">
-      <label class="stbtn" for="stPdf" tabindex="0" id="stPdfL">Add PDF</label><input type="file" class="vh" id="stPdf" accept="application/pdf,.pdf" multiple>
-      <label class="chk"><input type="checkbox" id="stHide" checked> Hide answers until I click</label>
+      <label class="stbtn" for="stPdf" tabindex="0" id="stPdfL" title="Add a PDF">Add</label><input type="file" class="vh" id="stPdf" accept="application/pdf,.pdf" multiple>
       <span class="grow"></span>
-      <button type="button" id="stNew">New chat</button>
+      <button type="button" id="stNew">Clear</button>
       <button type="button" id="stStop" hidden>Stop</button>
       <button type="button" class="add" id="stGo">Send</button>
      </div>
@@ -646,7 +645,7 @@ function mdTo(root,text){
 function renderAnswer(box,text){
  box.replaceChildren();
  const m=text.match(/^\s{0,3}#{1,4}\s*(answers?|answer key|solutions?)\b.*$/im);
- if(m&&$('stHide').checked){
+ if(m){
   const head=text.slice(0,m.index),tail=text.slice(m.index);
   mdTo(box,head);const d=document.createElement('details'),sm=stEl('summary',null,'Show answers');d.append(sm);mdTo(d,tail);box.append(d);
  }else mdTo(box,text);
