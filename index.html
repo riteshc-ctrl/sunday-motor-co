@@ -227,7 +227,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <h2 id="hT">Today's Order</h2>
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
-   <div class="pickrow" id="pickRow" role="tablist" aria-label="What to add"><button type="button" role="tab" data-mode="item" aria-selected="true">Item</button><button type="button" role="tab" data-mode="habit" aria-selected="false">Habit</button><button type="button" role="tab" data-mode="session" aria-selected="false">Session</button></div>
+   <div class="pickrow" id="pickRow" role="tablist" aria-label="What to add"><button type="button" role="tab" data-mode="item" aria-selected="true">Item</button><button type="button" role="tab" data-mode="habit" aria-selected="false">Habit</button></div>
    <div id="panel">
     <div class="prow" id="itemSet" hidden>
      <div class="dd" id="ikindDd"><input type="hidden" id="ikind" value="Test">
@@ -249,7 +249,6 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
      <label id="repCustom" hidden>Every <input type="number" id="repDays" min="2" max="365" value="2" aria-label="Days between repeats"> days</label>
      <input type="number" id="habitMin" min="1" max="999" placeholder="Timer minutes" aria-label="Minutes for this habit's timer (optional)"><span class="slot" id="habSlot"></span>
     </div>
-    <div class="prow" id="sessSet" hidden><p class="phint">Shares your screen and records it as a short clip. Your tasks and a timer show on the right while you work. Type your focus above first.</p><span class="slot" id="sessSlot"></span></div>
     <div class="pickrow" id="actRow"><button class="add" id="addBtn">Add</button></div>
    </div>
   </form>
@@ -263,11 +262,6 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   </div>
  </div>
   </div>
-  </div>
-  <div id="pgSession" hidden>
-  <div id="sessBox" hidden><h3 class="sec" id="hSess">Sessions</h3>
-  <ul id="sessList" aria-labelledby="hSess"></ul></div>
-  <p class="phint" id="sessNone">Your recent sessions show up here after you record one.</p>
   </div>
   <div id="pgHabit" hidden>
   <div class="habit-grid">
@@ -328,18 +322,6 @@ const call=async(m,u,b)=>{const r=await fetch(u,{method:m,credentials:'same-orig
  if(r.status===401){location.href='login.html';throw new Error('signed out')}
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
 const logDone=i=>{if(API)call('POST','/api/history',i).catch(()=>{})};
-async function loadSess(){
- try{
-  const rows=await call('GET','/api/sessions?limit=3'),ul=$('sessList');$('sessBox').hidden=false;ul.replaceChildren();
-  if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='No sessions yet. Start one above.';ul.append(li);return}
-  const dl=ms=>{const d=new Date(ms),t=new Date(),y=new Date();y.setDate(t.getDate()-1);const f=x=>x.toDateString();return (f(d)===f(t)?'Today':f(d)===f(y)?'Yesterday':d.toLocaleDateString('en-US',{month:'short',day:'numeric'}))+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
-  const ln=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),r=sec%60;return h?h+'h '+m+'m':m?(r&&m<10?m+'m '+r+'s':m+'m'):r+'s'};
-  rows.forEach(r=>{const li=document.createElement('li'),b=document.createElement('button'),th=document.createElement('span'),w=document.createElement('span'),n=document.createElement('b'),sm=document.createElement('small'),g=document.createElement('span');
-   b.type='button';th.className='th';if(r.thumb&&/^data:image\/jpeg;base64,/.test(r.thumb))th.style.backgroundImage='url('+r.thumb+')';
-   w.className='what';n.textContent=r.title;sm.textContent=ln(r.secs)+' \u00b7 '+dl(r.endAt);w.append(n,sm);g.className='go2';g.textContent='\u25b6 Play';
-   b.setAttribute('aria-label','Play '+r.title);b.append(th,w,g);b.onclick=()=>{location.href='profile.html#play='+encodeURIComponent(r.id)};li.append(b);ul.append(li)});
- }catch(e){}
-}
 async function connectApi(){
  const m=await call('GET','/api/me');$('acctName').textContent='@'+m.username;$('acct').hidden=false;
  $('logout').onclick=async()=>{try{await call('POST','/api/logout',{})}catch(e){}location.href='login.html'};
@@ -347,7 +329,6 @@ async function connectApi(){
  const load=async()=>{const arr=await call('GET','/api/items'),next={};arr.forEach(v=>{if(v&&v.id)next[v.id]=v});
   for(const [id,v] of Object.entries(pending))v?next[id]=v:delete next[id];items=next;sweep();render()};
  await load();addEventListener('focus',()=>load().catch(()=>{}));
- loadSess();addEventListener('focus',()=>loadSess());
 }
 const say=m=>$('note').textContent=m;
 function send(id){
@@ -455,16 +436,15 @@ function render(){
 let mode='item';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 const MODES={item:{ph:'Paste or type what you need to get done\u2026',aria:'New item',btn:'Add item',slot:'itemSlot',set:'itemSet'},
- habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'},
- session:{ph:"What's your focus?",aria:'Focus for this session',btn:'Start session',slot:'sessSlot',set:'sessSet'}};
+ habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'}};
 function syncItem(){$('diffSet').hidden=!(mode==='item'&&$('ikind').value==='Assignment')}
 function renderMode(){
  const M=MODES[mode];
  document.querySelectorAll('#pickRow [data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===mode)));
  for(const k in MODES)$(MODES[k].set).hidden=k!==mode;
- $('pgItem').hidden=mode!=='item';$('pgHabit').hidden=mode!=='habit';$('pgSession').hidden=mode!=='session';
+ $('pgItem').hidden=mode!=='item';$('pgHabit').hidden=mode!=='habit';
  $(M.slot).appendChild($('actRow'));$('addBtn').textContent=M.btn;syncItem();
- $('taskText').placeholder=M.ph;$('taskText').setAttribute('aria-label',M.aria);$('taskText').required=mode!=='session';
+ $('taskText').placeholder=M.ph;$('taskText').setAttribute('aria-label',M.aria);$('taskText').required=true;
  syncRepeat();
  if(mode==='habit'){$('p-timer').hidden=false;$('timerSlot').appendChild($('p-timer'));setWheel(BUCKETS.indexOf(hb),false)}else{const sc=document.querySelector('.side-col');if($('p-timer').parentNode!==sc)sc.insertBefore($('p-timer'),sc.firstChild);$('p-timer').hidden=true}
 }
@@ -482,7 +462,6 @@ paintKind();
 $('repeat').onchange=syncRepeat;
 renderMode();
 $('taskForm').onsubmit=e=>{e.preventDefault();
- if(mode==='session'){if(!API){say('Camera sessions run on the live site: sunday-motor-app.onrender.com');return}const t=$('taskText').value.trim();location.href='session.html'+(t?'?t='+encodeURIComponent(t):'');return}
  const text=$('taskText').value.trim();if(!text)return;
  $('taskText').value='';const kind=mode;
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
