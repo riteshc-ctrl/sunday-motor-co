@@ -50,6 +50,7 @@ header .hand{color:var(--soft)}
 @media (max-width:760px){.menu-grid{grid-template-columns:minmax(0,1fr)}}
 .main-col{display:flex;flex-direction:column;gap:18px;min-width:0}
 .side-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;min-width:0}
+.side-col:has(>#p-sides:only-child){grid-template-columns:minmax(0,1fr)}
 @media (max-width:760px){.side-col{grid-template-columns:minmax(0,1fr)}}
 
 .nav{display:flex;gap:6px}
@@ -181,7 +182,20 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #panel .slot button{padding:7px 16px;font-size:.9rem;white-space:nowrap}
 #habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}#habitSet:has(#repCustom:not([hidden])){flex-wrap:wrap}
 .phint{margin:0;color:var(--soft);font-size:.85rem;flex:1}
-#taskForm{flex-direction:column;align-items:stretch}#taskForm #taskText{flex:none;width:100%}#pickRow{gap:6px;padding-bottom:12px;margin-bottom:2px;border-bottom:2px solid var(--wood)}#pickRow button{background:transparent;border-color:var(--line);color:var(--wood);flex:0 0 auto;padding:9px 26px}#pickRow button[aria-selected=true]{background:var(--berry);border-color:var(--berry);color:var(--paper)}#sessBox:not([hidden])~#sessNone{display:none}
+#taskForm{flex-direction:column;align-items:stretch}#taskForm #taskText{flex:none;width:100%}#habits{min-width:0}
+.habit-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;align-items:start;margin-top:6px}
+@media (max-width:760px){.habit-grid{grid-template-columns:minmax(0,1fr)}}
+.hpanel{min-width:0;display:flex;flex-direction:column}
+.htab{display:flex;border-bottom:2px solid var(--wood)}
+.htab button{background:var(--wood);color:var(--paper);border-color:var(--wood);border-radius:12px 12px 0 0;padding:7px 22px;font-size:1rem}
+.hbody{display:flex;gap:14px;align-items:flex-start;padding-top:12px;min-width:0}
+.wheelwrap{position:relative;flex:none;width:104px}
+.wheelwrap::before{content:'';position:absolute;left:0;right:0;top:40px;height:40px;border-block:2px solid var(--berry);border-radius:10px;pointer-events:none}
+.wheel{height:120px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding-block:40px;box-sizing:content-box;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);outline-offset:2px}
+.wheel::-webkit-scrollbar{display:none}
+.wheel div{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-weight:800;color:var(--wood);cursor:pointer}
+.wheel{box-sizing:border-box;height:120px;padding-block:40px}
+#pickRow{gap:6px;padding-bottom:12px;margin-bottom:2px;border-bottom:2px solid var(--wood)}#pickRow button{background:transparent;border-color:var(--line);color:var(--wood);flex:0 0 auto;padding:9px 26px}#pickRow button[aria-selected=true]{background:var(--berry);border-color:var(--berry);color:var(--paper)}#sessBox:not([hidden])~#sessNone{display:none}
 @media (prefers-reduced-motion:reduce){#panel{animation:none}}
 #agenda{margin-bottom:12px}#agenda .mh{margin:12px 0 2px;font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2;color:var(--berry)}#agenda .mh:first-child{margin-top:6px}#agenda .mnone{margin:2px 0 4px;color:var(--soft)}#agenda ul{margin:0}#agenda li:last-child{border-bottom:0}.dt{flex:none;font-size:.85rem;font-weight:800;color:var(--soft);white-space:nowrap}
 .cal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
@@ -255,8 +269,16 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <p class="phint" id="sessNone">Your recent sessions show up here after you record one.</p>
   </div>
   <div id="pgHabit" hidden>
-  <h3 class="sec" id="hHabits">Habits</h3>
-  <ul id="habits" aria-labelledby="hHabits"></ul>
+  <div class="habit-grid">
+   <div id="timerSlot"></div>
+   <div class="hpanel">
+    <div class="htab" role="tablist"><button type="button" role="tab" aria-selected="true" id="hHabits">Habits</button></div>
+    <div class="hbody">
+     <div class="wheelwrap"><div class="wheel" id="wheel" role="listbox" aria-label="How often habits repeat" tabindex="0"><div role="option" data-b="1">1 day</div><div role="option" data-b="3">3 days</div><div role="option" data-b="7">1 week</div></div></div>
+     <ul id="habits" aria-labelledby="hHabits"></ul>
+    </div>
+   </div>
+  </div>
   </div>
  </section>
 
@@ -375,11 +397,20 @@ const unlocked=h=>!h.dur||!!(h.timed&&h.timed>=cycle(h).from);
 const cup=full=>`<svg viewBox="0 0 34 32" aria-hidden="true">${full?'<path class="steam" d="M11 9q-3-3 0-6M18 9q-3-3 0-6" fill="none" stroke="#a8825c" stroke-width="1.6" stroke-linecap="round"/>':''}<path d="M5 13h20v7a10 9 0 0 1-20 0z" fill="${full?'#e2a84b':'none'}" stroke="${full?'#e2a84b':'#c2ae92'}" stroke-width="2"/><path d="M25 15h2a4 4 0 0 1 0 8h-3" fill="none" stroke="${full?'#e2a84b':'#c2ae92'}" stroke-width="2"/></svg>`;
 const justDone=new Set();
 const visibleHabits=()=>all('habit').filter(h=>!cycle(h).done||justDone.has(h.id)).sort((a,b)=>a.id.localeCompare(b.id));
+let hb=1;try{hb=+localStorage.getItem('smc-hb')||1}catch(e){}
+const inBucket=h=>{const n=+h.len||1;return hb===1?n<=1:hb===3?n>=2&&n<=3:n>=4};
+const BUCKETS=[1,3,7];
+function setWheel(i,smooth){const w=$('wheel');if(w.offsetParent)w.scrollTo({top:i*40,behavior:smooth?'smooth':'auto'})}
+function pickBucket(i){i=Math.max(0,Math.min(2,i));if(BUCKETS[i]===hb)return;hb=BUCKETS[i];try{localStorage.setItem('smc-hb',hb)}catch(e){}renderHabits()}
+let wTimer=0;
+$('wheel').addEventListener('scroll',()=>{clearTimeout(wTimer);wTimer=setTimeout(()=>pickBucket(Math.round($('wheel').scrollTop/40)),90)});
+$('wheel').addEventListener('click',e=>{const o=e.target.closest('[data-b]');if(o){const i=BUCKETS.indexOf(+o.dataset.b);setWheel(i,true);pickBucket(i)}});
+$('wheel').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=BUCKETS.indexOf(hb)+(e.key==='ArrowDown'?1:-1);if(i>=0&&i<3){setWheel(i,true);pickBucket(i)}}});
 function renderHabits(){
- $('habits').innerHTML=visibleHabits().sort((a,b)=>a.id.localeCompare(b.id)).map(h=>{
+ $('habits').innerHTML=visibleHabits().filter(inBucket).sort((a,b)=>a.id.localeCompare(b.id)).map(h=>{
   const c=cycle(h),open=c.done||unlocked(h),when=c.left===1?'tomorrow':`in ${c.left} days`;
   return `<li class="${c.done?'done':''}">${cup(c.done)}<span class="what"><b>${esc(h.text)}</b>${c.done?'<small>Good Job!</small>':''}</span>${h.dur?`<button class="play" data-play="${esc(h.id)}" aria-label="Start ${+h.dur} minute timer for ${esc(h.text)}">&#9654; ${+h.dur} min</button>`:''}<button class="brew ${c.done?'on':''}${open?'':' locked'}" data-stamp="${esc(h.id)}" data-f="h${esc(h.id)}"${open?'':' disabled title="Run the timer first"'}>${c.done?'Undo':'Done'}</button>${del(h)}</li>`;
- }).join('')||(all('habit').length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No habits yet. Add one above.</li>');
+ }).join('')||(all('habit').filter(inBucket).length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No '+({1:'1 day',3:'3 day',7:'1 week'})[hb]+' habits yet. Add one above.</li>');
 }
 
 const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee',Reminder:'--c:var(--remind);--t:#2b1a0e'};
@@ -434,6 +465,7 @@ function renderMode(){
  $(M.slot).appendChild($('actRow'));$('addBtn').textContent=M.btn;syncItem();
  $('taskText').placeholder=M.ph;$('taskText').setAttribute('aria-label',M.aria);$('taskText').required=mode!=='session';
  syncRepeat();
+ if(mode==='habit'){$('timerSlot').appendChild($('p-timer'));setWheel(BUCKETS.indexOf(hb),false)}else{const sc=document.querySelector('.side-col');if($('p-timer').parentNode!==sc)sc.insertBefore($('p-timer'),sc.firstChild)}
 }
 $('taskForm').addEventListener('click',e=>{
  const m=e.target.closest('[data-mode]');
