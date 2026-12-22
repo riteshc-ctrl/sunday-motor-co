@@ -222,6 +222,18 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .fs h4{margin:8px 0 0;font-family:var(--disp);font-weight:400;font-size:1.15rem;color:var(--berry)}
 .fs p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .fs ul{display:block;padding-left:20px;list-style:disc}.fs ul li{display:list-item;border:0;padding:2px 0}
+.chatlog{border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:14px;min-height:180px;max-height:62vh;overflow-y:auto;min-width:0}
+.composer{border:2px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--paper);min-width:0}
+.composer:focus-within{border-color:var(--berry)}
+.composer textarea{border:0;background:transparent;resize:vertical;padding:4px;width:100%;min-height:64px;font:inherit;color:var(--ink)}
+.composer textarea:focus{outline:none}
+.composer #stSrc{flex-direction:row;flex-wrap:wrap;gap:6px}
+.composer #stSrc li{border:2px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;gap:4px;max-width:100%}
+.composer #stSrc li .what{display:flex;gap:6px;align-items:baseline;min-width:0}
+.composer #stSrc li b{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.bar2 .grow{flex:1}.chk{font-weight:700!important;color:var(--soft)}
+.composer.drag{border-color:var(--honey);background:color-mix(in srgb,var(--honey) 12%,var(--paper))}
+.empty0{margin:auto;text-align:center}
 .sbox{border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .sh{margin:0;font-family:var(--disp);font-weight:400;font-size:1.25rem;color:var(--berry)}
 .vhl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -303,37 +315,26 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   </div>
   <div id="pgStudy" hidden>
    <div class="st">
-    <div class="sbox">
-     <h3 class="sh">1. Sources</h3>
-     <label class="stl vhl" for="stNotes">Your notes</label>
-     <textarea id="stNotes" rows="5" maxlength="60000" placeholder="Paste your notes here. From Apple Notes: open the note, press Cmd+A, Cmd+C, then paste."></textarea>
-     <div class="strow">
-      <label class="stbtn" for="stPdf" tabindex="0" id="stPdfL">Add PDF</label><input type="file" class="vh" id="stPdf" accept="application/pdf,.pdf" multiple>
-      <input type="url" id="stLink" placeholder="Paste a link" aria-label="Link to study from"><button type="button" id="stLinkAdd">Add link</button>
-     </div>
-     <ul id="stSrc" aria-label="Added sources"></ul>
+    <div id="stOut" class="chatlog" aria-live="polite"><p class="phint empty0">Paste your notes, a link or a PDF into the box below, tell Claude what you want, and the answer shows up here.</p></div>
+    <div class="strow chips" id="stChips">
+     <button type="button" data-t="Write 10 practice problems that look like what my test will ask. About my test: ">Practice problems</button>
+     <button type="button" data-t="Write a Feynman technique script so I can teach this out loud. Also tell me where I will get stuck.">Feynman script</button>
+     <button type="button" data-t="Quiz me on this, one question at a time. Wait for my answer before the next one.">Quiz me</button>
+     <button type="button" data-t="Explain the hardest ideas in this in plain words with an example.">Explain simply</button>
     </div>
-    <div class="sbox">
-     <h3 class="sh">2. Ask Claude</h3>
-     <div class="strow chips" id="stChips">
-      <button type="button" data-t="Write 10 practice problems that look like what my test will ask. About my test: ">Practice problems</button>
-      <button type="button" data-t="Write a Feynman technique script so I can teach this out loud. Also tell me where I will get stuck.">Feynman script</button>
-      <button type="button" data-t="Quiz me on this, one question at a time. Wait for my answer before the next one.">Quiz me</button>
-      <button type="button" data-t="Explain the hardest ideas in this in plain words with an example.">Explain simply</button>
-     </div>
-     <label class="stl vhl" for="stAsk">What should Claude do?</label>
-     <textarea id="stAsk" rows="3" maxlength="2000" placeholder="Ask anything about your sources. For example: make 8 hard problems on chapter 3, like a 20 question multiple choice midterm."></textarea>
-     <div class="strow">
-      <button type="button" class="add" id="stGo">Send</button>
-      <button type="button" id="stStop" hidden>Stop</button>
+    <div class="composer" id="stBox">
+     <ul id="stSrc" aria-label="Added sources"></ul>
+     <label class="vhl" for="stAsk">Message to Claude</label>
+     <textarea id="stAsk" rows="3" maxlength="6000" placeholder="Paste notes or a link, drop a PDF, then say what to make. Example: 8 hard problems like my midterm."></textarea>
+     <div class="strow bar2">
+      <label class="stbtn" for="stPdf" tabindex="0" id="stPdfL">Add PDF</label><input type="file" class="vh" id="stPdf" accept="application/pdf,.pdf" multiple>
+      <label class="chk"><input type="checkbox" id="stHide" checked> Hide answers until I click</label>
+      <span class="grow"></span>
       <button type="button" id="stNew">New chat</button>
-      <label><input type="checkbox" id="stHide" checked> Hide answers until I click</label>
+      <button type="button" id="stStop" hidden>Stop</button>
+      <button type="button" class="add" id="stGo">Send</button>
      </div>
      <p id="stNote" role="status"></p>
-    </div>
-    <div class="sbox">
-     <h3 class="sh">3. Results</h3>
-     <div id="stOut"><p class="phint">Your answers show up here.</p></div>
     </div>
    </div>
   </div>
@@ -589,11 +590,11 @@ async function pdfText(file){
 function paintSrc(){
  const ul=$('stSrc');ul.replaceChildren();
  ST.src.forEach((s,i)=>{const li=document.createElement('li'),w=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small'),x=document.createElement('button');
-  w.className='what';b.textContent=(s.kind==='pdf'?'PDF: ':'Link: ')+s.name;sm.textContent=s.kind==='pdf'?(s.text.length.toLocaleString()+' characters'):'looked up on the web';w.append(b,sm);
+  w.className='what';b.textContent=s.kind==='pdf'?'PDF: '+s.name:s.kind==='link'?'Link: '+s.name:'Notes: '+s.name;
+  sm.textContent=s.kind==='link'?'web':s.text.length.toLocaleString()+' chars';w.append(b,sm);
   x.type='button';x.className='x';x.textContent='\u2715';x.setAttribute('aria-label','Remove '+s.name);x.onclick=()=>{ST.src.splice(i,1);paintSrc()};li.append(w,x);ul.append(li)});
 }
-$('stPdf').onchange=async e=>{
- const files=[...e.target.files];e.target.value='';
+async function addPdfs(files){
  for(const f of files){
   stNote('Reading '+f.name+'\u2026');
   try{const text=await pdfText(f);
@@ -601,21 +602,28 @@ $('stPdf').onchange=async e=>{
    ST.src.push({kind:'pdf',name:f.name,text});paintSrc();stNote('')}
   catch(err){stNote("Couldn't read "+f.name+'. Check that it is a normal PDF and that you are online.')}
  }
-};
-$('stLinkAdd').onclick=()=>{
- const v=$('stLink').value.trim();let u;try{u=new URL(v)}catch(e){stNote('That does not look like a link. Start it with https://');return}
- if(u.protocol!=='https:'&&u.protocol!=='http:'){stNote('Only web links work here.');return}
- ST.src.push({kind:'link',name:u.href,text:''});$('stLink').value='';paintSrc();stNote('')
-};
-$('stLink').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('stLinkAdd').click()}});
+}
+$('stPdf').onchange=e=>{const f=[...e.target.files];e.target.value='';addPdfs(f)};
 $('stPdfL').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('stPdf').click()}});
+const URLRE=/https?:\/\/[^\s)>\]"']+/g;
+$('stAsk').addEventListener('paste',e=>{
+ const t=(e.clipboardData&&e.clipboardData.getData('text'))||'';const files=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(f=>/pdf/i.test(f.type));
+ if(files.length){e.preventDefault();addPdfs(files);return}
+ const one=t.trim();
+ if(/^https?:\/\/\S+$/.test(one)){e.preventDefault();ST.src.push({kind:'link',name:one,text:''});paintSrc();return}
+ if(t.length>600){e.preventDefault();ST.src.push({kind:'text',name:one.replace(/\s+/g,' ').slice(0,40)+'\u2026',text:t});paintSrc();stNote('Added your pasted text as a source.')}
+});
+const box=$('stBox');
+['dragenter','dragover'].forEach(n=>box.addEventListener(n,e=>{e.preventDefault();box.classList.add('drag')}));
+['dragleave','drop'].forEach(n=>box.addEventListener(n,e=>{e.preventDefault();box.classList.remove('drag')}));
+box.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].filter(x=>/pdf/i.test(x.type)||/\.pdf$/i.test(x.name));if(f.length)addPdfs(f);else stNote('Only PDF files can be dropped here.')});
 function stSource(){
  let parts=[],used=0,cut=false;const add=(h,t)=>{t=t.trim();if(!t)return;const room=ST.cap-used;if(room<=0){cut=true;return}if(t.length>room){t=t.slice(0,room);cut=true}used+=t.length;parts.push(h+t)};
- add('=== STUDENT NOTES ===\n',$('stNotes').value);
+ ST.src.filter(s=>s.kind==='text').forEach((s,i)=>add('=== NOTES '+(i+1)+' ===\n',s.text));
  ST.src.filter(s=>s.kind==='pdf').forEach(s=>add('=== PDF: '+s.name+' ===\n',s.text));
- return {text:parts.join('\n\n'),links:ST.src.filter(s=>s.kind==='link').map(s=>s.name),cut};
+ const links=[...new Set([...ST.src.filter(s=>s.kind==='link').map(s=>s.name),...(($('stAsk').value.match(URLRE))||[])])];
+ return {text:parts.join('\n\n'),links,cut};
 }
-
 function mdInline(el,t){
  t.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/).forEach(p=>{
   if(!p)return;
@@ -643,7 +651,7 @@ function renderAnswer(box,text){
   mdTo(box,head);const d=document.createElement('details'),sm=stEl('summary',null,'Show answers');d.append(sm);mdTo(d,tail);box.append(d);
  }else mdTo(box,text);
 }
-const stSig=()=>{const s=stSource();return s.text.length+'|'+s.links.join(',')+'|'+s.text.slice(0,50)+s.text.slice(-50)};
+const stSig=()=>ST.src.map(s=>s.kind+s.name+s.text.length).join('|');
 let stHist=[],stSigV='';
 function stContext(src){
  const mat=(src.text?'STUDENT MATERIAL:\n'+src.text:'No material was given. Use your own knowledge of the topic named in the request.')+(src.links.length?'\n\nThe student also gave these links. Search the web for them and use what you find as material:\n'+src.links.join('\n'):'');
@@ -651,7 +659,7 @@ function stContext(src){
 }
 const stEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function stBusy(b){$('stGo').disabled=b;$('stNew').disabled=b;$('stStop').hidden=!b}
-function stReset(){stHist=[];stSigV='';$('stOut').replaceChildren(stEl('p','phint','Your answers show up here.'));stNote('')}
+function stReset(){stHist=[];stSigV='';$('stOut').replaceChildren(stEl('p','phint empty0','Paste your notes, a link or a PDF into the box below, tell Claude what you want, and the answer shows up here.'));stNote('')}
 $('stNew').onclick=stReset;
 $('stChips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('stAsk').value=b.dataset.t;$('stAsk').focus();$('stAsk').setSelectionRange(b.dataset.t.length,b.dataset.t.length)});
 $('stAsk').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('stGo').click()}});
@@ -685,7 +693,6 @@ async function stRun(){
 }
 $('stGo').onclick=stRun;
 $('stStop').onclick=()=>{if(ST.ctl)ST.ctl.abort()};
-$('stHide').onchange=()=>{};
 
 /* ---------- the Appetizer: one timer that counts down from an end time ---------- */
 const TK='smc-timers';
