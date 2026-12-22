@@ -590,26 +590,31 @@ function paintSrc(){
   x.type='button';x.className='x';x.textContent='\u2715';x.setAttribute('aria-label','Remove '+s.name);x.onclick=()=>{ST.src.splice(i,1);paintSrc()};li.append(w,x);ul.append(li)});
 }
 async function pdfImages(file,max){
- const lib=await loadPdfJs(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,n=Math.min(doc.numPages,max),blobs=[];
- for(let i=1;i<=n;i++){
-  const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2,1500/Math.max(v0.width,v0.height))}),c=document.createElement('canvas');
+ const lib=await loadPdfJs(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,blobs=[],jp=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.88));let used=0;
+ for(let i=1;i<=doc.numPages&&blobs.length<max;i++){
+  const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),spread=v0.width/v0.height>1.3,
+   vp=pg.getViewport({scale:spread?Math.min(2,1400/v0.height):Math.min(2,1500/Math.max(v0.width,v0.height))}),c=document.createElement('canvas');
   c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
   await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-  blobs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)));
+  if(spread){/* a two-page spread is cut into its left and right pages so the small print stays readable */
+   const h=Math.floor(c.width/2);
+   for(const x of [0,h]){const part=document.createElement('canvas');part.width=h;part.height=c.height;part.getContext('2d').drawImage(c,x,0,h,c.height,0,0,h,c.height);blobs.push(await jp(part))}
+  }else blobs.push(await jp(c));
+  used=i;
  }
- return {blobs,total:doc.numPages};
+ return {blobs,total:doc.numPages,used};
 }
 /* a PDF made of page pictures has no text, so Claude reads the pages once and the typed-out text becomes the source */
 async function ocrPdf(file,sample){
  const lim=await sample.limits().catch(()=>null);
  if(!lim||!lim.images)throw new Error('noimg');
- const {blobs,total}=await pdfImages(file,20),per=Math.max(1,Math.min(lim.images.maxCount||4,6));let out=[];
+ const {blobs,total,used}=await pdfImages(file,40),per=Math.max(1,Math.min(lim.images.maxCount||4,6));let out=[];
  for(let i=0;i<blobs.length;i+=per){
-  const part=blobs.slice(i,i+per);stNote('Reading pages '+(i+1)+' to '+(i+part.length)+' of '+blobs.length+' in '+file.name+'\u2026');
+  const part=blobs.slice(i,i+per);stNote('Reading page images '+(i+1)+' to '+(i+part.length)+' of '+blobs.length+' in '+file.name+'\u2026');
   const r=await sample(`These images are consecutive pages (pages ${i+1} to ${i+part.length}) of a student's document. Transcribe all the text exactly, in reading order: typed text, handwriting and any notes written on the page (put those in [brackets]). Describe each diagram, chart or figure in one short bracketed line. Mark words you cannot read as [unclear]. Put a line "Page N" before each page. Output only the transcription.`,{images:part,cache:false});
   out.push((r&&r.text)||'');
  }
- return {text:out.join('\n\n'),extra:total>blobs.length?total-blobs.length:0};
+ return {text:out.join('\n\n'),extra:total>used?total-used:0,used};
 }
 async function addPdfs(files){
  for(const f of files){
@@ -619,7 +624,7 @@ async function addPdfs(files){
    if(text.replace(/\s/g,'').length<40){
     let sample=null;try{sample=window.claude&&claude.use?await claude.use('sample'):null}catch(e){}
     if(!sample){stNote(f.name+' is made of page pictures, and reading those needs Claude. Open the planner as a Claude artifact, or paste the text instead.');continue}
-    const r=await ocrPdf(f,sample);text=r.text;if(r.extra)note=' Only the first 20 pages were read.';
+    const r=await ocrPdf(f,sample);text=r.text;if(r.extra)note=' Only the first '+r.used+' of '+(r.used+r.extra)+' pages were read. Split the PDF to read the rest.';
     if(text.replace(/\s/g,'').length<40){stNote("Couldn't read any text from "+f.name+'. Paste the text instead.');continue}
    }
    ST.src.push({kind:'pdf',name:f.name,text});paintSrc();stNote('Added '+f.name+'.'+note)}
