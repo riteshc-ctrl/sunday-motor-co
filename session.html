@@ -87,6 +87,13 @@ body.recording nav.dock{display:none}
 .tasks input{width:20px;height:20px;flex:none;accent-color:var(--honey)}
 .tasks span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
 .tasks small{flex:none;color:var(--soft);font-weight:800;font-size:.75rem}
+.addt{display:flex;flex-direction:column;gap:8px}
+.addt input[type=text]{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-width:0}
+.dif{display:flex;gap:6px}.dif label{flex:1;position:relative}
+.dif input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.dif span{display:block;text-align:center;padding:6px 4px;border:1px solid var(--line);border-radius:999px;font-weight:800;font-size:.85rem}
+.dif input:checked+span{background:var(--honey);border-color:var(--honey);color:#2b1a0e}
+.dif input:focus-visible+span{outline:2px solid var(--honey);outline-offset:2px}
 .stopb{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:800;padding:10px 18px;border-radius:999px}
 .tasks .none{color:var(--soft);justify-content:center}
 body.recording .wrap{max-width:1200px}
@@ -122,6 +129,15 @@ input[type=range]{width:100%;accent-color:var(--honey)}
    <div id="clockSlot"></div>
    <div class="lab">All Tasks</div>
    <ul class="tasks" id="tasks"></ul>
+   <form class="addt" id="addT" autocomplete="off">
+    <input id="addTx" type="text" maxlength="140" placeholder="Add a task" aria-label="New task" required>
+    <div class="dif" role="radiogroup" aria-label="Difficulty">
+     <label><input type="radio" name="sdiff" value="1"><span>Easy</span></label>
+     <label><input type="radio" name="sdiff" value="2" checked><span>Medium</span></label>
+     <label><input type="radio" name="sdiff" value="3"><span>Hard</span></label>
+    </div>
+    <button type="submit" class="done" style="padding:8px 18px">Add task</button>
+   </form>
    <button class="stopb" id="pStop" type="button">Stop and see summary</button>
   </aside>
   </div>
@@ -394,6 +410,14 @@ async function openPip(){
  }catch(e){pip=null}
 }
 function closePip(){if(pip){const w=pip;pip=null;pipHome();try{w.close()}catch(e){}}}
+$('addT').onsubmit=async e=>{
+ e.preventDefault();const tx=$('addTx'),text=tx.value.trim();if(!text)return;
+ const d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const df=+$('addT').querySelector('[name=sdiff]:checked').value,id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ tx.value='';
+ try{await call('PUT','/api/items/'+id,{id,type:'rem',text,kind:'Assignment',date:k,done:false,diff:df})}catch(err){tx.value=text;return}
+ loadTasks();
+};
 $('pStop').onclick=()=>{if(busy)end()};
 $('recbtn').onclick=async()=>{
  if(busy){end();return}
