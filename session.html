@@ -21,7 +21,7 @@ nav.dock a[aria-current=page]{background:var(--ink);color:#2b1a0e}
 nav.dock a:hover{color:var(--ink)}nav.dock a[aria-current=page]:hover{color:#2b1a0e}
 .hint{margin:0;text-align:center;color:var(--soft);font-size:.9rem;overflow-wrap:anywhere}
 .viewer{position:fixed;inset:0;z-index:50;background:#000;color:#fff}
-.viewer video{width:100%;height:100%;object-fit:cover;display:block}
+.viewer video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 .vtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top,0px)) 14px 28px;background:linear-gradient(#000a,transparent)}
 .avatar{width:42px;height:42px;border-radius:50%;background:#f6ead8;color:#2b1a0e;display:grid;place-items:center;font:400 1.3rem "Young Serif",Georgia,serif;flex:none}
 .who{display:flex;flex-direction:column;min-width:0;text-shadow:0 1px 3px #000a}.who b,.who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -44,8 +44,8 @@ nav.dock a:hover{color:var(--ink)}nav.dock a[aria-current=page]:hover{color:#2b1
 .clock{font:400 clamp(4rem,22vw,6.5rem)/1 "Young Serif",Georgia,serif;text-align:center;font-variant-numeric:tabular-nums;margin-top:4vh}
 .focus{width:100%;max-width:340px;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:12px 20px}
 .focus::placeholder{color:var(--soft)}
-.frame{position:relative;aspect-ratio:4/3;width:100%;max-width:360px;border-radius:24px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
-.frame video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.frame{position:relative;width:100%;border-radius:24px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.frame video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .rec{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);color:#fff;font-weight:800;font-size:.75rem;padding:3px 10px;border-radius:999px}
 .rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec);animation:blink 1s steps(2,start) infinite}
 @keyframes blink{50%{opacity:.2}}
@@ -63,7 +63,7 @@ a.side{border:2px solid var(--line)}a.side:hover{border-color:var(--soft);color:
 h1{font:400 1.7rem/1.2 "Young Serif",Georgia,serif;margin:0;text-align:center;overflow-wrap:anywhere;text-wrap:balance}
 .bar{height:8px;border-radius:99px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}
 .bar>div{height:100%;width:0;background:var(--honey)}
-#play{width:100%;aspect-ratio:4/3;border-radius:24px;background:#000;object-fit:cover;border:1px solid var(--line)}
+#play{width:100%;aspect-ratio:16/9;border-radius:24px;background:#000;object-fit:contain;border:1px solid var(--line)}
 .lab{font-weight:800;color:var(--soft);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
 .q{display:flex;gap:8px}.q input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 16px}
 .songs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -75,13 +75,26 @@ h1{font:400 1.7rem/1.2 "Young Serif",Georgia,serif;margin:0;text-align:center;ov
 .seg{display:flex;gap:8px}.seg button{padding:6px 16px}.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#2b1a0e}
 .done{background:var(--honey);border-color:var(--honey);color:#2b1a0e;padding:12px 28px}
 a{color:var(--honey)}
-body.recording{overflow:hidden}
-body.recording nav.dock,body.recording #msg{display:none}
-body.recording .frame{position:fixed;inset:0;width:auto;max-width:none;aspect-ratio:auto;border-radius:0;border:0;z-index:1}
-body.recording .clock{position:fixed;top:max(18px,env(safe-area-inset-top,0px));left:0;right:0;z-index:3;margin:0;text-shadow:0 2px 12px #000c}
-body.recording .focus{position:fixed;top:calc(max(18px,env(safe-area-inset-top,0px)) + 7rem);left:50%;transform:translateX(-50%);z-index:3;background:#0006;border-color:transparent;color:#fff;width:calc(100% - 32px)}
-body.recording .controls{position:fixed;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:3;width:auto}
-body.recording .rec{top:auto;bottom:190px;left:50%;transform:translateX(-50%)}
+body.recording nav.dock{display:none}
+.stage{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
+.mainpane{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
+.mainpane .focus{max-width:340px}
+.panel{width:100%;display:flex;flex-direction:column;gap:12px}
+.panel .clock{margin-top:0;font-size:clamp(3.2rem,9vw,4.6rem)}
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+.tasks li{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tasks li.gone{opacity:.45;text-decoration:line-through}
+.tasks input{width:20px;height:20px;flex:none;accent-color:var(--honey)}
+.tasks span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.tasks small{flex:none;color:var(--soft);font-weight:800;font-size:.75rem}
+.tasks .none{color:var(--soft);justify-content:center}
+body.recording .wrap{max-width:1200px}
+body.recording .stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start;gap:28px}
+body.recording .mainpane{min-height:70vh;justify-content:center}
+body.recording .frame{max-width:640px}
+@media (max-width:820px){body.recording .stage{grid-template-columns:minmax(0,1fr)}}
+.frame{aspect-ratio:16/9;max-width:640px}
+.rec{position:static}
 .win{position:relative;height:10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
 .win div{position:absolute;top:0;bottom:0;background:var(--honey);border-radius:99px}
 input[type=range]{width:100%;accent-color:var(--honey)}
@@ -90,14 +103,24 @@ input[type=range]{width:100%;accent-color:var(--honey)}
 <body>
 <main class="wrap">
  <section id="live" class="wrap" style="width:100%" aria-label="Recording">
+  <div class="stage" id="stage">
+  <div class="mainpane">
   <div class="clock" id="clock" role="timer" aria-label="Session time">0:00</div>
   <input class="focus" id="focus" maxlength="60" autocomplete="off" placeholder="What's your focus?" aria-label="Focus for this session">
-  <div class="frame" id="frame" hidden><video id="cam" muted playsinline></video><span class="rec" id="rec" hidden>REC</span></div>
-  <p class="hint" id="msg" role="status">Tap the circle to start. Your camera stays on this device.</p>
+  <div class="frame" id="frame" hidden><video id="cam" muted playsinline></video></div>
+  <span class="rec" id="rec" hidden>REC · sharing your screen</span>
+  <p class="hint" id="msg" role="status">Tap the circle, then pick the screen or window to share. It stays on this device until you save.</p>
   <div class="controls">
    <a class="side" href="profile.html" aria-label="Your collection"><svg viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="11" rx="2.5"/><path d="M7.5 6h9M10 3h4"/></svg></a>
    <button class="recbtn" id="recbtn" type="button" aria-pressed="false" aria-label="Start recording"><i></i></button>
-   <button class="side" id="eye" type="button" aria-pressed="true" aria-label="Show camera preview"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2.5"/><path d="M15 11l6-3v8l-6-3"/></svg></button>
+   <button class="side" id="eye" type="button" aria-pressed="false" aria-label="Show screen preview"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg></button>
+  </div>
+  </div>
+  <aside class="panel" id="panel" aria-label="Your tasks" hidden>
+   <div id="clockSlot"></div>
+   <div class="lab">All Tasks</div>
+   <ul class="tasks" id="tasks"></ul>
+  </aside>
   </div>
  </section>
 
@@ -234,37 +257,40 @@ async function renderVault(ul,stats,pre){
 
 call('GET','/api/me').catch(()=>{});
 let W=1280,H=720;const MAXF=540,CAP=3*3600,IV0=34;
+const wk=new Worker(URL.createObjectURL(new Blob(['let t=0;onmessage=e=>{clearInterval(t);if(e.data>0)t=setInterval(()=>postMessage(0),e.data)}'],{type:'text/javascript'})));
+wk.onmessage=()=>{if(busy)snap()};
 let stream=null,frames=[],iv=IV0,timer=0,clockId=0,t0=0,busy=false,rec=null,saved=null,url='',song=null;
 const msg=t=>{$('msg').textContent=t};
 $('focus').value=(new URLSearchParams(location.search).get('t')||'').trim().slice(0,60);
 const cv=document.createElement('canvas'),cx=cv.getContext('2d');
 function snap(){
  const v=$('cam');if(!v.videoWidth)return;
- cx.save();cx.translate(W,0);cx.scale(-1,1);cx.drawImage(v,0,0,W,H);cx.restore();
- const f={b:null};frames.push(f);cv.toBlob(b=>{f.b=b},'image/jpeg',.9);
- if(frames.length>=MAXF){frames=frames.filter((_,i)=>i%2===0);iv*=2}
+ cx.drawImage(v,0,0,W,H);
+ const f={b:null};frames.push(f);cv.toBlob(b=>{f.b=b},'image/jpeg',.88);
+ if(frames.length>=MAXF){frames=frames.filter((_,i)=>i%2===0);iv*=2;wk.postMessage(iv)}
 }
-const tick=()=>{snap();timer=setTimeout(tick,iv)};
 async function begin(){
  if(busy)return;
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){msg("This browser can't record from a camera. Try a recent Chrome, Edge, Firefox or Safari.");return}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30},facingMode:'user'},audio:false})}
- catch(e){msg(e&&e.name==='NotFoundError'?'No camera found on this device.':'The camera is blocked. Allow camera access for this site, then tap the circle again.');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){msg("This browser can't share your screen. Use Chrome, Edge or Firefox on a laptop or desktop.");return}
+ try{stream=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:false})}
+ catch(e){msg('Screen sharing was cancelled or blocked. Tap the circle and pick a screen or window to share.');return}
+ stream.getVideoTracks()[0].addEventListener('ended',()=>{if(busy)end()});
  busy=true;frames=[];iv=IV0;
  $('cam').srcObject=stream;await $('cam').play().catch(()=>{});
- {const vw=$('cam').videoWidth||1280,vh=$('cam').videoHeight||720,k=Math.min(1,1440/Math.max(vw,vh));W=Math.round(vw*k/2)*2;H=Math.round(vh*k/2)*2;cv.width=W;cv.height=H}
+ {const vw=$('cam').videoWidth||1280,vh=$('cam').videoHeight||720,k=Math.min(1,1600/Math.max(vw,vh));W=Math.round(vw*k/2)*2;H=Math.round(vh*k/2)*2;cv.width=W;cv.height=H}
  document.body.classList.add('recording');
+ $('clockSlot').appendChild($('clock'));$('panel').hidden=false;loadTasks();
  $('frame').hidden=$('eye').getAttribute('aria-pressed')!=='true';$('rec').hidden=false;
  $('recbtn').setAttribute('aria-pressed','true');$('recbtn').setAttribute('aria-label','Stop recording');$('focus').disabled=true;
- msg('Recording. Tap the square when you are done.');
- t0=Date.now();setTimeout(tick,300);
+ msg('Recording your screen. Switch to your work any time, then come back and tap the square when you are done.');
+ t0=Date.now();setTimeout(()=>wk.postMessage(iv),300);
  clockId=setInterval(()=>{const s=(Date.now()-t0)/1000;$('clock').textContent=mmss(s);if(s>=CAP)end()},500);
 }
 function end(){
- if(!busy)return;busy=false;clearTimeout(timer);clearInterval(clockId);
+ if(!busy)return;busy=false;wk.postMessage(0);clearInterval(clockId);
  const secs=(Date.now()-t0)/1000;snap();
  stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null;
- document.body.classList.remove('recording');$('rec').hidden=true;$('recbtn').setAttribute('aria-pressed','false');$('recbtn').setAttribute('aria-label','Start recording');$('focus').disabled=false;
+ document.body.classList.remove('recording');$('panel').hidden=true;$('stage').querySelector('.mainpane').prepend($('clock'));$('rec').hidden=true;$('recbtn').setAttribute('aria-pressed','false');$('recbtn').setAttribute('aria-label','Start recording');$('focus').disabled=false;
  if(secs<2||frames.length<2){frames=[];$('clock').textContent='0:00';$('frame').hidden=true;msg('That was too short to keep. Tap the circle to try again.');return}
  condense(secs);
 }
@@ -337,9 +363,24 @@ $('slider').onchange=()=>{if(song)persist()};
 $('pvBtn').onclick=()=>{if(song)playClip(song,dd())};
 async function persist(){if(!saved)return;saved.song=song;try{await dbSong(saved.id,song)}catch(e){$('sNote').textContent="Couldn't save the song choice."}}
 $('done').onclick=()=>{stopClip();location.href='profile.html'};
+const KORD={Test:0,Assignment:1,Reminder:2};
+async function loadTasks(){
+ const ul=$('tasks');let items=[];
+ try{items=await call('GET','/api/items')}catch(e){ul.replaceChildren();const li=document.createElement('li');li.className='none';li.textContent="Couldn't load your tasks.";ul.append(li);return}
+ const list=items.filter(i=>i&&i.type==='rem'&&!i.done).sort((a,b)=>(KORD[a.kind]??2)-(KORD[b.kind]??2)||String(a.date).localeCompare(String(b.date)));
+ ul.replaceChildren();
+ if(!list.length){const li=document.createElement('li');li.className='none';li.textContent='No tasks yet. Add some on the home page.';ul.append(li);return}
+ const DIFF={1:'Easy',2:'Medium',3:'Hard'};
+ list.forEach(i=>{const li=document.createElement('li'),cb=document.createElement('input'),sp=document.createElement('span');cb.type='checkbox';cb.setAttribute('aria-label','Done: '+i.text);sp.textContent=i.text;li.append(cb,sp);
+  if(i.diff){const sm=document.createElement('small');sm.textContent=DIFF[i.diff]||'';li.append(sm)}
+  cb.onchange=async()=>{cb.disabled=true;li.classList.add('gone');
+   try{await call('POST','/api/history',{kind:i.diff?'task':'reminder',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});await call('DELETE','/api/items/'+encodeURIComponent(i.id))}catch(e){}
+   setTimeout(()=>li.remove(),600)};
+  ul.append(li)});
+}
 $('recbtn').onclick=()=>busy?end():begin();
 $('eye').onclick=()=>{const on=$('eye').getAttribute('aria-pressed')!=='true';$('eye').setAttribute('aria-pressed',on);if(busy)$('frame').hidden=!on};
 window.addEventListener('beforeunload',e=>{if(busy||(!$('cond').hidden)){e.preventDefault();e.returnValue=''}});
-window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
+window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());wk.postMessage(0)});
 </script>
 </body></html>
