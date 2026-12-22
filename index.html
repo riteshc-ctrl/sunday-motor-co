@@ -427,7 +427,7 @@ function renderAgenda(rems){
  const t=today(),tm=shift(t,1),y=shift(t,-1),open=rems.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date));
  const missed=open.filter(r=>r.date<t),tom=open.filter(r=>r.date===tm),later=open.filter(r=>r.date>tm);
  const sec=(title,list,none)=>`<h4 class="mh">${title}</h4>`+(list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">${none}</p>`);
- $('agenda').innerHTML=allTasks(open)+sec(missed.some(r=>r.date<y)?'Missed':'Missed yesterday',missed,'Nothing missed yesterday.')+sec('Due tomorrow',tom,'Nothing due tomorrow.')+sec('Coming up',later,'Nothing else scheduled.');
+ $('agenda').innerHTML=allTasks(open);
 }
 function renderCalendar(){
  const y=view.getFullYear(),m=view.getMonth(),rems=all('rem').sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
