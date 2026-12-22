@@ -94,13 +94,13 @@ body.recording nav.dock{display:none}
 .dif span{display:block;text-align:center;padding:6px 4px;border:1px solid var(--line);border-radius:999px;font-weight:800;font-size:.85rem}
 .dif input:checked+span{background:var(--honey);border-color:var(--honey);color:#2b1a0e}
 .dif input:focus-visible+span{outline:2px solid var(--honey);outline-offset:2px}
+.prog{margin:0;font-weight:800;text-align:center;color:var(--ink)}
 .stopb{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:800;padding:10px 18px;border-radius:999px}
 .tasks .none{color:var(--soft);justify-content:center}
 body.recording .wrap{max-width:1200px}
 body.recording .stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start;gap:28px}
 body.recording .mainpane{min-height:70vh;justify-content:center}
 body.recording .frame{max-width:640px}
-body.recording.pip .stage{grid-template-columns:minmax(0,1fr)}
 @media (max-width:820px){body.recording .stage{grid-template-columns:minmax(0,1fr)}}
 .frame{aspect-ratio:16/9;max-width:640px}
 .rec{position:static}
@@ -127,6 +127,7 @@ input[type=range]{width:100%;accent-color:var(--honey)}
   </div>
   <aside class="panel" id="panel" aria-label="Your tasks" hidden>
    <div id="clockSlot"></div>
+   <p class="prog" id="prog" role="status"></p>
    <div class="lab">All Tasks</div>
    <ul class="tasks" id="tasks"></ul>
    <form class="addt" id="addT" autocomplete="off">
@@ -138,7 +139,7 @@ input[type=range]{width:100%;accent-color:var(--honey)}
     </div>
     <button type="submit" class="done" style="padding:8px 18px">Add task</button>
    </form>
-   <button class="stopb" id="pStop" type="button">Stop and see summary</button>
+   <button class="stopb" id="pStop" type="button">Stop</button>
   </aside>
   </div>
  </section>
@@ -174,7 +175,7 @@ input[type=range]{width:100%;accent-color:var(--honey)}
 </nav>
 
 <script>
-const $=id=>document.getElementById(id)||(window.documentPictureInPicture&&documentPictureInPicture.window?documentPictureInPicture.window.document.getElementById(id):null);
+const $=id=>document.getElementById(id);
 const call=async(m,u,b)=>{
  const r=await fetch(u,{method:m,credentials:'same-origin',headers:{'X-Requested-With':'smc','Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});
  if(r.status===401){location.href='login.html';throw new Error('signed out')}
@@ -298,15 +299,15 @@ async function begin(){
  $('cam').srcObject=stream;await $('cam').play().catch(()=>{});
  {const vw=$('cam').videoWidth||1280,vh=$('cam').videoHeight||720,k=Math.min(1,1600/Math.max(vw,vh));W=Math.round(vw*k/2)*2;H=Math.round(vh*k/2)*2;cv.width=W;cv.height=H}
  document.body.classList.add('recording');
- $('clockSlot').appendChild($('clock'));$('panel').hidden=false;loadTasks();
+ doneN=0;totalN=0;$('clockSlot').appendChild($('clock'));$('panel').hidden=false;loadTasks();
  $('frame').hidden=$('eye').getAttribute('aria-pressed')!=='true';$('rec').hidden=false;
  $('recbtn').setAttribute('aria-pressed','true');$('recbtn').setAttribute('aria-label','Stop recording');$('focus').disabled=true;
  msg('Recording your screen. Switch to your work any time, then come back and tap the square when you are done.');
  t0=Date.now();setTimeout(()=>wk.postMessage(iv),300);
- clockId=setInterval(()=>{const s=(Date.now()-t0)/1000;$('clock').textContent=mmss(s);if(s>=CAP)end()},500);
+ clockId=setInterval(()=>{const s=(Date.now()-t0)/1000;$('clock').textContent=mmss(s);paintProg();if(s>=CAP)end()},500);
 }
 function end(){
- if(!busy)return;busy=false;wk.postMessage(0);clearInterval(clockId);closePip();
+ if(!busy)return;busy=false;wk.postMessage(0);clearInterval(clockId);
  const secs=(Date.now()-t0)/1000;snap();
  stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null;
  document.body.classList.remove('recording');$('panel').hidden=true;$('stage').querySelector('.mainpane').prepend($('clock'));$('rec').hidden=true;$('recbtn').setAttribute('aria-pressed','false');$('recbtn').setAttribute('aria-label','Start recording');$('focus').disabled=false;
@@ -382,34 +383,27 @@ $('slider').onchange=()=>{if(song)persist()};
 $('pvBtn').onclick=()=>{if(song)playClip(song,dd())};
 async function persist(){if(!saved)return;saved.song=song;try{await dbSong(saved.id,song)}catch(e){$('sNote').textContent="Couldn't save the song choice."}}
 $('done').onclick=()=>{stopClip();location.href='profile.html'};
+let doneN=0,totalN=0;
+function paintProg(){
+ const el=$('prog');if(!el)return;
+ el.textContent=(busy?mmss((Date.now()-t0)/1000)+' focused':'')+(totalN?' \u00b7 '+doneN+' of '+totalN+' tasks done':'');
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintProg()});
 const KORD={Test:0,Assignment:1,Reminder:2};
 async function loadTasks(){
  const ul=$('tasks');let items=[];
  try{items=await call('GET','/api/items')}catch(e){ul.replaceChildren();const li=document.createElement('li');li.className='none';li.textContent="Couldn't load your tasks.";ul.append(li);return}
  const list=items.filter(i=>i&&i.type==='rem'&&!i.done).sort((a,b)=>(KORD[a.kind]??2)-(KORD[b.kind]??2)||String(a.date).localeCompare(String(b.date)));
- ul.replaceChildren();
+ ul.replaceChildren();totalN=list.length+doneN;paintProg();
  if(!list.length){const li=document.createElement('li');li.className='none';li.textContent='No tasks yet. Add some on the home page.';ul.append(li);return}
  const DIFF={1:'Easy',2:'Medium',3:'Hard'};
  list.forEach(i=>{const li=document.createElement('li'),cb=document.createElement('input'),sp=document.createElement('span');cb.type='checkbox';cb.setAttribute('aria-label','Done: '+i.text);sp.textContent=i.text;li.append(cb,sp);
   if(i.diff){const sm=document.createElement('small');sm.textContent=DIFF[i.diff]||'';li.append(sm)}
-  cb.onchange=async()=>{cb.disabled=true;li.classList.add('gone');
+  cb.onchange=async()=>{cb.disabled=true;doneN++;paintProg();li.classList.add('gone');
    try{await call('POST','/api/history',{kind:i.diff?'task':'reminder',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});await call('DELETE','/api/items/'+encodeURIComponent(i.id))}catch(e){}
    setTimeout(()=>li.remove(),600)};
   ul.append(li)});
 }
-let pip=null;
-function pipHome(){document.body.classList.remove('pip');$('stage').appendChild($('panel'))}
-async function openPip(){
- if(pip||!window.documentPictureInPicture)return;
- try{
-  const w=await documentPictureInPicture.requestWindow({width:340,height:520});
-  const css=[...document.styleSheets].map(ss=>{try{return [...ss.cssRules].map(r=>r.cssText).join('\n')}catch(e){return ''}}).join('\n');
-  const st=w.document.createElement('style');st.textContent=css+'\nbody{padding:14px;margin:0}.panel{width:100%}.tasks{max-height:none}';w.document.head.append(st);
-  w.document.title='Session';w.document.body.append($('panel'));document.body.classList.add('pip');pip=w;
-  w.addEventListener('pagehide',()=>{pip=null;pipHome()});
- }catch(e){pip=null}
-}
-function closePip(){if(pip){const w=pip;pip=null;pipHome();try{w.close()}catch(e){}}}
 $('addT').onsubmit=async e=>{
  e.preventDefault();const tx=$('addTx'),text=tx.value.trim();if(!text)return;
  const d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -419,12 +413,7 @@ $('addT').onsubmit=async e=>{
  loadTasks();
 };
 $('pStop').onclick=()=>{if(busy)end()};
-$('recbtn').onclick=async()=>{
- if(busy){end();return}
- await openPip();
- await begin();
- if(!busy)closePip();
-};
+$('recbtn').onclick=()=>busy?end():begin();
 $('eye').onclick=()=>{const on=$('eye').getAttribute('aria-pressed')!=='true';$('eye').setAttribute('aria-pressed',on);if(busy)$('frame').hidden=!on};
 window.addEventListener('beforeunload',e=>{if(busy||(!$('cond').hidden)){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());wk.postMessage(0)});
