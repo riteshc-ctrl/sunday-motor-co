@@ -231,6 +231,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .composer #stSrc li{border:2px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;gap:4px;max-width:100%}
 .composer #stSrc li .what{display:flex;gap:6px;align-items:baseline;min-width:0}
 .composer #stSrc li b{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.linkin{flex:1 1 180px;min-width:0;max-width:340px;background:var(--cream);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit}
 .bar2 .grow{flex:1}.chk{font-weight:700!important;color:var(--soft)}
 .composer.drag{border-color:var(--honey);background:color-mix(in srgb,var(--honey) 12%,var(--paper))}
 .empty0{margin:auto;text-align:center}
@@ -322,6 +323,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
      <textarea id="stAsk" rows="3" maxlength="6000" placeholder="Ask for study or work help. Example: 8 hard problems like my midterm, or outline my essay."></textarea>
      <div class="strow bar2">
       <label class="stbtn" for="stPdf" tabindex="0" id="stPdfL" title="Add a PDF">Add</label><input type="file" class="vh" id="stPdf" accept="application/pdf,.pdf" multiple>
+      <input type="url" id="stLink" class="linkin" placeholder="Paste a link and press Enter" aria-label="Paste a link to add">
       <span class="grow"></span>
       <button type="button" id="stNew">Clear</button>
       <button type="button" id="stStop" hidden>Stop</button>
@@ -598,6 +600,14 @@ async function addPdfs(files){
 }
 $('stPdf').onchange=e=>{const f=[...e.target.files];e.target.value='';addPdfs(f)};
 $('stPdfL').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('stPdf').click()}});
+function addLink(v){
+ v=v.trim();let u;try{u=new URL(v)}catch(e){stNote('That does not look like a link. Start it with https://');return false}
+ if(u.protocol!=='https:'&&u.protocol!=='http:'){stNote('Only web links work here.');return false}
+ if(!ST.src.some(x=>x.kind==='link'&&x.name===u.href))ST.src.push({kind:'link',name:u.href,text:''});
+ paintSrc();stNote('');return true;
+}
+$('stLink').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(addLink($('stLink').value))$('stLink').value=''}});
+$('stLink').addEventListener('paste',e=>{const t=((e.clipboardData&&e.clipboardData.getData('text'))||'').trim();if(/^https?:\/\/\S+$/.test(t)){e.preventDefault();addLink(t);$('stLink').value=''}});
 const URLRE=/https?:\/\/[^\s)>\]"']+/g;
 $('stAsk').addEventListener('paste',e=>{
  const t=(e.clipboardData&&e.clipboardData.getData('text'))||'';const files=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(f=>/pdf/i.test(f.type));
