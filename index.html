@@ -623,7 +623,7 @@ async function addPdfs(files){
     if(text.replace(/\s/g,'').length<40){stNote("Couldn't read any text from "+f.name+'. Paste the text instead.');continue}
    }
    ST.src.push({kind:'pdf',name:f.name,text});paintSrc();stNote('Added '+f.name+'.'+note)}
-  catch(err){stNote(err&&err.message==='noimg'?'Reading page pictures is not available here. Paste the text instead.':err&&err.code==='not_granted'?'You declined. Allow Claude to read this PDF and try again.':"Couldn't read "+f.name+'. Check that it is a normal PDF and that you are online.')}
+  catch(err){stNote(err&&err.message==='noimg'?'Reading page pictures is not available here. Paste the text instead.':err&&err.code==='not_granted'?'You declined. Allow Claude to read this PDF and try again.':"Couldn't read "+f.name+'. Details: '+((err&&(err.message||err.code))||'unknown')+'. Paste the text instead if this keeps happening.')}
  }
 }
 $('stPdf').onchange=e=>{const f=[...e.target.files];e.target.value='';addPdfs(f)};
