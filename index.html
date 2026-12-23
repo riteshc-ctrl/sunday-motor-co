@@ -115,6 +115,28 @@ header .hand{color:var(--soft)}
 .nav button[aria-selected=true]{background:var(--wood);border-color:var(--wood);color:#fff9ee}
 #countdown{margin:0;font-family:var(--disp);font-size:1.5rem;color:var(--berry)}
 section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
+/* mind map */
+#pgMap{margin-top:-8px}
+.mmbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.mmbar button,.mmbar select,.mmbar input{font:inherit;padding:6px 12px;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px}
+.mmbar input{cursor:text;flex:1 1 140px;min-width:0}
+.mmbar button[aria-pressed=true]{background:var(--wood);border-color:var(--wood);color:#fff9ee}
+.mmbar button:disabled{opacity:.45;cursor:default}
+#mmNote{flex:1 1 220px;min-height:1.3em;color:var(--soft)}
+#mmNote button{margin-left:8px;min-height:30px;padding:2px 10px}
+#mmView{position:relative;height:min(72vh,680px);min-height:380px;overflow:hidden;border:2px solid var(--wood);border-radius:12px;background-color:var(--wall);background-image:radial-gradient(circle,var(--line) 1.3px,transparent 1.6px);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+#mmWorld{position:absolute;left:0;top:0;transform-origin:0 0}
+#mmEdges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#mmEdges path{fill:none;stroke-width:3.5;stroke-linecap:round;opacity:.85}
+#mmInkC{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mmn{position:absolute;width:var(--w,240px);box-sizing:border-box;background:var(--paper);border:2px solid var(--c);border-radius:12px;box-shadow:0 4px 12px #2a150826}
+.mmn.link{outline:3px dashed var(--honey);outline-offset:2px}
+.mmh{display:flex;align-items:center;gap:2px;padding:2px 4px;background:color-mix(in srgb,var(--c) 20%,var(--paper));border-radius:10px 10px 0 0}
+.mmgrip{flex:1;text-align:center;color:var(--soft);padding:7px 0;cursor:grab;letter-spacing:3px;touch-action:none}
+.mmh button{border:0;background:none;color:var(--ink);min-width:34px;min-height:34px;padding:0;border-radius:8px;font:inherit;cursor:pointer}
+.mmh .mmc::before{content:"";display:block;width:16px;height:16px;margin:auto;border-radius:50%;background:var(--c);border:2px solid var(--paper);box-shadow:0 0 0 1.5px var(--c)}
+.mmn textarea{display:block;width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02rem;line-height:1.45;padding:10px 12px 12px;resize:none;overflow:hidden;min-height:4.2em;outline:none;-webkit-user-select:text;user-select:text;cursor:text}
+.mmhelp{margin:8px 0 0;color:var(--soft);font-size:.92rem}
 .ticket{background:var(--paper);border-top:8px solid var(--wood);border-radius:4px 4px 14px 14px;box-shadow:0 6px 18px #2a150826}
 .board{background:var(--board);color:var(--chalk);border:8px solid var(--wood);border-radius:12px;box-shadow:0 6px 18px #2a150840}
 button,input,select{font:inherit;color:inherit}
@@ -282,7 +304,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <h2 id="hT">Today's Order</h2>
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
-   <div class="pickrow" id="pickRow" role="tablist" aria-label="What to add"><button type="button" role="tab" data-mode="item" aria-selected="true">Tasks</button><button type="button" role="tab" data-mode="habit" aria-selected="false">Habits</button></div>
+   <div class="pickrow" id="pickRow" role="tablist" aria-label="What to add"><button type="button" role="tab" data-mode="item" aria-selected="true">Tasks</button><button type="button" role="tab" data-mode="habit" aria-selected="false">Habits</button><button type="button" role="tab" data-mode="map" aria-selected="false">Mind map</button></div>
    <div id="panel">
     <div class="prow" id="itemSet" hidden>
      <div class="dd" id="ikindDd"><input type="hidden" id="ikind" value="Test">
@@ -305,6 +327,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
      <label id="repCustom" hidden>Every <input type="number" id="repDays" min="2" max="365" value="2" aria-label="Days between repeats"> days</label>
      <input type="number" id="habitMin" min="1" max="999" placeholder="Timer minutes" aria-label="Minutes for this habit's timer (optional)"><span class="slot" id="habSlot"></span>
     </div>
+    <div id="mapSet" hidden></div>
     <div class="pickrow" id="actRow"><button class="add" id="addBtn">Add</button></div>
    </div>
   </form>
@@ -318,6 +341,27 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   </div>
  </div>
   </div>
+  </div>
+  <div id="pgMap" hidden>
+   <div class="mmbar">
+    <select id="mmSel" aria-label="Choose a mind map"></select>
+    <input type="text" id="mmName" maxlength="40" aria-label="Map name">
+    <button type="button" id="mmNew">New map</button>
+    <button type="button" id="mmDel">Delete map</button>
+   </div>
+   <div class="mmbar">
+    <button type="button" id="mmAdd">+ Note</button>
+    <button type="button" id="mmInk" aria-pressed="false">Ink: off</button>
+    <button type="button" id="mmConv" disabled>Convert writing</button>
+    <button type="button" id="mmClr" hidden>Clear ink</button>
+    <button type="button" id="mmZout" aria-label="Zoom out">&minus;</button>
+    <button type="button" id="mmZin" aria-label="Zoom in">+</button>
+    <button type="button" id="mmFit">Fit all</button>
+    <button type="button" id="mmCopy">Copy outline</button>
+    <span id="mmNote" role="status"></span>
+   </div>
+   <div id="mmView"><div id="mmWorld"><svg id="mmEdges" aria-hidden="true"></svg></div><canvas id="mmInkC" aria-hidden="true"></canvas></div>
+   <p class="mmhelp">Write with the Apple Pencil on empty space and it turns into a typed note when you pause. Write on a note and iPad Scribble types into it. One finger drags the map, two fingers zoom, double-tap empty space for a new note. Notes grow as long as you need.</p>
   </div>
   <div id="pgHabit" hidden>
   <div class="habit-grid">
@@ -491,21 +535,23 @@ function render(){
 let mode='item';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 const MODES={item:{ph:'Paste or type what you need to get done\u2026',aria:'New item',btn:'Add item',slot:'itemSlot',set:'itemSet'},
- habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'}};
+ habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'},
+ map:{ph:'',aria:'Mind map',btn:'Add',slot:'itemSlot',set:'mapSet'}};
 function syncItem(){const a=mode==='item'&&$('ikind').value==='Assignment';$('diffSet').hidden=!a;$('itimeWrap').hidden=!a}
 function renderMode(){
  const M=MODES[mode];
  document.querySelectorAll('#pickRow [data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===mode)));
  for(const k in MODES)$(MODES[k].set).hidden=k!==mode;
- $('pgItem').hidden=mode!=='item';$('pgHabit').hidden=mode!=='habit';
+ $('pgItem').hidden=mode!=='item';$('pgHabit').hidden=mode!=='habit';$('pgMap').hidden=mode!=='map';$('taskText').hidden=mode==='map';$('panel').hidden=mode==='map';
  $(M.slot).appendChild($('actRow'));$('addBtn').textContent=M.btn;syncItem();
- $('taskText').placeholder=M.ph;$('taskText').setAttribute('aria-label',M.aria);$('taskText').required=true;
+ $('taskText').placeholder=M.ph;$('taskText').setAttribute('aria-label',M.aria);$('taskText').required=mode!=='map';
  syncRepeat();
+ if(mode==='map'&&window.mmShow)window.mmShow();
  if(mode==='habit'){$('p-timer').hidden=false;$('timerSlot').appendChild($('p-timer'));setWheel(BUCKETS.indexOf(hb),false)}else{const sc=document.querySelector('.side-col');if($('p-timer').parentNode!==sc)sc.insertBefore($('p-timer'),sc.firstChild);$('p-timer').hidden=true}
 }
 $('taskForm').addEventListener('click',e=>{
  const m=e.target.closest('[data-mode]');
- if(m){mode=m.dataset.mode;renderMode();$('taskText').focus()}
+ if(m){mode=m.dataset.mode;renderMode();if(mode!=='map')$('taskText').focus()}
 });
 const KNAMES={Test:'Test',Assignment:'Homework/Assignment',Reminder:'Reminder'};
 function paintKind(){const o=$('ikindMenu').querySelector(`[data-v="${$('ikind').value}"]`),b=$('ikindBtn');b.textContent=KNAMES[$('ikind').value]+' \u25be';b.style.cssText=o.getAttribute('style')}
@@ -551,6 +597,182 @@ const migrate=()=>all('task').forEach(t=>{const tw=t.link&&items[t.link];
  else put({id:t.id,type:'rem',text:t.text,kind:'Assignment',date:t.day||today(),done:!!t.done,diff:t.diff})});
 const sweep=()=>{migrate();all('rem').filter(i=>i.done).forEach(i=>drop(i.id))};
 
+
+/* ---------- Mind map ---------- */
+(()=>{
+const KEY='smc-mindmap-v1',COL=['#8e3b46','#c98a1c','#4f8a5b','#3b6ea5','#7a4a2c','#8a5aa8'],WID=[240,360,520];
+const uid=()=>Math.random().toString(36).slice(2,9);
+function blank(id,name,seed){const m={id,name,v:{x:40,y:40,k:1},nodes:[],edges:[]};
+ if(seed)m.nodes.push({id:uid(),x:120,y:100,t:'Main idea\nType here, or write with your Apple Pencil on the empty canvas.',c:0,w:0});return m}
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!(S&&Array.isArray(S.maps)&&S.maps.length&&S.maps.every(m=>m&&m.v&&Array.isArray(m.nodes)&&Array.isArray(m.edges))))S={cur:'m1',maps:[blank('m1','My first map',true)]};
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)};
+const M=()=>S.maps.find(m=>m.id===S.cur)||S.maps[0];
+const find=id=>M().nodes.find(n=>n.id===id);
+const view=$('mmView'),world=$('mmWorld'),svg=$('mmEdges'),ic=$('mmInkC'),note=$('mmNote');
+let notes={},noteT,ink=[],busy=false,convT=null,inkMode=false,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0;
+const ptrs=new Map();
+const hasAI=()=>!!(window.claude&&typeof window.claude.use==='function');
+function say(t,undo){clearTimeout(noteT);note.textContent=t||'';
+ if(undo){const b=document.createElement('button');b.type='button';b.textContent='Undo';b.onclick=()=>{undo();note.textContent=''};note.appendChild(b)}
+ if(t&&!busy)noteT=setTimeout(()=>{if(!busy)note.textContent=''},7000)}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function applyView(){const v=M().v;world.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.k})`;
+ view.style.backgroundSize=`${28*v.k}px ${28*v.k}px`;view.style.backgroundPosition=`${v.x}px ${v.y}px`;drawInk()}
+const toWorld=(sx,sy)=>{const v=M().v;return[(sx-v.x)/v.k,(sy-v.y)/v.k]};
+const rel=e=>{const r=view.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function zoomAt(sx,sy,k2){const v=M().v;k2=clamp(k2,.25,2.5);v.x=sx-(sx-v.x)/v.k*k2;v.y=sy-(sy-v.y)/v.k*k2;v.k=k2;applyView();save()}
+/* ----- notes and links ----- */
+const fitTa=ta=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'};
+function paintNode(n,el){el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.setProperty('--c',COL[n.c%COL.length]);el.style.setProperty('--w',WID[n.w||0]+'px')}
+function mkNode(n){const el=document.createElement('div');el.className='mmn';el.dataset.id=n.id;
+ el.innerHTML='<div class="mmh"><button type="button" class="mmc" aria-label="Change colour"></button><span class="mmgrip" role="img" aria-label="Drag to move">\u2807\u2807\u2807</span><button type="button" class="mmw" aria-label="Change width">\u2194</button><button type="button" class="mml" aria-label="Link to another note">\u2933</button><button type="button" class="mmk" aria-label="Add a connected note">+</button><button type="button" class="mmx" aria-label="Delete note">\u2715</button></div><textarea rows="1" aria-label="Note text" placeholder="Type, or write with your pencil"></textarea>';
+ const ta=el.querySelector('textarea');ta.value=n.t||'';
+ ta.addEventListener('input',()=>{n.t=ta.value;fitTa(ta);save()});
+ paintNode(n,el);world.appendChild(el);notes[n.id]=el;ro.observe(el);fitTa(ta);return el}
+const ro=new ResizeObserver(()=>schedEdges());
+function schedEdges(){if(rafE)return;rafE=requestAnimationFrame(()=>{rafE=0;edges()})}
+function edges(){const m=M();let h='';
+ m.edges.forEach(([a,b])=>{const A=notes[a],B=notes[b],na=find(a),nb=find(b);if(!A||!B||!na||!nb)return;
+  const aw=A.offsetWidth,ah=A.offsetHeight,bw=B.offsetWidth,bh=B.offsetHeight,
+   dx=nb.x+bw/2-(na.x+aw/2),dy=nb.y+bh/2-(na.y+ah/2);let p;
+  if(Math.abs(dx)*.6>=Math.abs(dy)){const s=dx>=0,x1=s?na.x+aw:na.x,x2=s?nb.x:nb.x+bw,y1=na.y+ah/2,y2=nb.y+bh/2,c=Math.max(40,Math.abs(x2-x1)/2);
+   p=`M${x1} ${y1}C${x1+(s?c:-c)} ${y1} ${x2-(s?c:-c)} ${y2} ${x2} ${y2}`}
+  else{const s=dy>=0,y1=s?na.y+ah:na.y,y2=s?nb.y:nb.y+bh,x1=na.x+aw/2,x2=nb.x+bw/2,c=Math.max(40,Math.abs(y2-y1)/2);
+   p=`M${x1} ${y1}C${x1} ${y1+(s?c:-c)} ${x2} ${y2-(s?c:-c)} ${x2} ${y2}`}
+  h+=`<path d="${p}" stroke="${COL[na.c%COL.length]}"/>`});
+ svg.innerHTML=h}
+function build(){world.querySelectorAll('.mmn').forEach(e=>{ro.unobserve(e);e.remove()});notes={};
+ M().nodes.forEach(mkNode);applyView();edges();
+ $('mmName').value=M().name;fillSel()}
+function fillSel(){const s=$('mmSel');s.textContent='';S.maps.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name||'Untitled';s.appendChild(o)});s.value=S.cur}
+function addNode(x,y,t,from){const m=M(),n={id:uid(),x:Math.round(x),y:Math.round(y),t:t||'',c:from?from.c:m.nodes.length%COL.length,w:0};
+ m.nodes.push(n);if(from)m.edges.push([from.id,n.id]);const el=mkNode(n);edges();save();return[n,el]}
+function freeSpot(x,y){const m=M();let g=0;while(g++<40&&m.nodes.some(n=>Math.abs(n.x-x)<40&&Math.abs(n.y-y)<40)){x+=36;y+=36}return[x,y]}
+$('mmAdd').onclick=()=>{const v=M().v;let[x,y]=toWorld(view.clientWidth/2,view.clientHeight/3);[x,y]=freeSpot(x-120,y);const[,el]=addNode(x,y,'');el.querySelector('textarea').focus()};
+function endLink(){if(linkFrom&&notes[linkFrom])notes[linkFrom].classList.remove('link');linkFrom=null}
+function toggleEdge(a,b){const m=M(),i=m.edges.findIndex(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a));
+ if(i>=0){m.edges.splice(i,1);say('Link removed.')}else{m.edges.push([a,b]);say('Linked.')}endLink();edges();save()}
+function delNode(id){const m=M(),n=find(id);if(!n)return;const gone=m.edges.filter(e=>e[0]===id||e[1]===id);
+ m.nodes=m.nodes.filter(x=>x.id!==id);m.edges=m.edges.filter(e=>e[0]!==id&&e[1]!==id);
+ const el=notes[id];if(el){ro.unobserve(el);el.remove();delete notes[id]}edges();save();
+ say('Note deleted.',()=>{m.nodes.push(n);gone.forEach(e=>m.edges.push(e));mkNode(n);edges();save()})}
+view.addEventListener('click',e=>{const b=e.target.closest('.mmh button');if(!b)return;const el=b.closest('.mmn'),n=find(el.dataset.id);if(!n)return;
+ if(b.classList.contains('mmc')){n.c=(n.c+1)%COL.length;paintNode(n,el);edges();save()}
+ else if(b.classList.contains('mmw')){n.w=((n.w||0)+1)%WID.length;paintNode(n,el);fitTa(el.querySelector('textarea'));schedEdges();save()}
+ else if(b.classList.contains('mml')){if(linkFrom===n.id){endLink()}else{endLink();linkFrom=n.id;el.classList.add('link');say('Now tap the note to link it to. Tap the same link button to cancel.')}}
+ else if(b.classList.contains('mmk')){const sib=M().edges.filter(x=>x[0]===n.id).length;const[,c]=addNode(n.x+el.offsetWidth+70,n.y+sib*120,'',n);c.querySelector('textarea').focus()}
+ else if(b.classList.contains('mmx'))delNode(n.id)});
+/* ----- pointer handling: pen writes, finger pans, grip drags ----- */
+function startPinch(){const p=[...ptrs.values()];if(p.length<2)return;const v=M().v,mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
+ D={type:'pinch',d0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,k0:v.k,w:toWorld(mx,my)}}
+view.addEventListener('pointerdown',e=>{
+ const t=e.target;if(t.closest('button,select,input'))return;
+ const nodeEl=t.closest('.mmn'),pen=e.pointerType==='pen';
+ if(linkFrom&&nodeEl&&nodeEl.dataset.id!==linkFrom){toggleEdge(linkFrom,nodeEl.dataset.id);e.preventDefault();return}
+ if(linkFrom&&!nodeEl)endLink();
+ if(pen)lastPen=Date.now();
+ if(t.closest('textarea')&&!inkMode)return;
+ if(e.pointerType==='touch'){if(Date.now()-lastPen<1500)return;ptrs.set(e.pointerId,{x:rel(e)[0],y:rel(e)[1]})}
+ const[sx,sy]=rel(e),v=M().v;
+ if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')document.activeElement.blur();
+ try{view.setPointerCapture(e.pointerId)}catch(_){}
+ if(ptrs.size===2){startPinch();return}
+ if(t.closest('.mmgrip')){const n=find(nodeEl.dataset.id);D={type:'node',id:e.pointerId,n,el:nodeEl,sx,sy,nx:n.x,ny:n.y};e.preventDefault();return}
+ if(pen||inkMode){if(busy){say('Still reading your last writing. Give it a second.');return}
+  e.preventDefault();clearTimeout(convT);const[wx,wy]=toWorld(sx,sy);ink.push([[wx,wy]]);D={type:'ink',id:e.pointerId};syncInk();return}
+ D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:false,t:Date.now()}});
+view.addEventListener('pointermove',e=>{
+ if(ptrs.has(e.pointerId)){const[x,y]=rel(e);ptrs.set(e.pointerId,{x,y})}
+ if(!D)return;const v=M().v;
+ if(D.type==='pinch'){const p=[...ptrs.values()];if(p.length<2)return;const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,k=clamp(D.k0*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/D.d0,.25,2.5);
+  v.k=k;v.x=mx-D.w[0]*k;v.y=my-D.w[1]*k;applyView();return}
+ if(e.pointerId!==D.id)return;
+ if(D.type==='ink'){const s=ink[ink.length-1];(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy),l=s[s.length-1];if(Math.hypot(wx-l[0],wy-l[1])*v.k>1.2)s.push([wx,wy])});drawInk();return}
+ const[sx,sy]=rel(e);
+ if(D.type==='pan'){if(Math.hypot(sx-D.sx,sy-D.sy)>5)D.moved=true;v.x=D.vx+sx-D.sx;v.y=D.vy+sy-D.sy;applyView()}
+ else if(D.type==='node'){D.n.x=Math.round(D.nx+(sx-D.sx)/v.k);D.n.y=Math.round(D.ny+(sy-D.sy)/v.k);paintNode(D.n,D.el);schedEdges()}});
+function endPtr(e){const wasTouch=ptrs.delete(e.pointerId);
+ if(D&&D.type==='pinch'){if(ptrs.size<2){D=null;save()}return}
+ if(!D||e.pointerId!==D.id)return;const d=D;D=null;
+ if(d.type==='ink'){syncInk();if(hasAI())convT=setTimeout(convert,1700)}
+ else if(d.type==='pan'){if(!d.moved&&e.type==='pointerup'&&Date.now()-d.t<350&&!e.target.closest('.mmn')){
+   const now=Date.now();if(now-lastTap.t<450&&Math.hypot(d.sx-lastTap.x,d.sy-lastTap.y)<30){const[x,y]=toWorld(d.sx,d.sy),[fx,fy]=freeSpot(x-120,y-20),[,el]=addNode(fx,fy,'');el.querySelector('textarea').focus();lastTap={t:0,x:0,y:0}}
+   else lastTap={t:now,x:d.sx,y:d.sy}}
+  save()}
+ else save()}
+view.addEventListener('pointerup',endPtr);view.addEventListener('pointercancel',endPtr);
+view.addEventListener('wheel',e=>{e.preventDefault();const v=M().v;
+ if(e.ctrlKey||e.metaKey){const[sx,sy]=rel(e);zoomAt(sx,sy,v.k*Math.exp(-e.deltaY*.01))}
+ else{v.x-=e.deltaX;v.y-=e.deltaY;applyView();save()}},{passive:false});
+/* ----- ink ----- */
+function strokePath(ctx,pts,f){ctx.beginPath();const P=pts.map(f);ctx.moveTo(P[0][0],P[0][1]);
+ if(P.length===1)ctx.lineTo(P[0][0]+.01,P[0][1]);
+ for(let i=1;i<P.length-1;i++){const mx=(P[i][0]+P[i+1][0])/2,my=(P[i][1]+P[i+1][1])/2;ctx.quadraticCurveTo(P[i][0],P[i][1],mx,my)}
+ if(P.length>1)ctx.lineTo(P[P.length-1][0],P[P.length-1][1]);ctx.stroke()}
+function drawInk(){const dpr=window.devicePixelRatio||1,w=view.clientWidth,h=view.clientHeight;if(!w)return;
+ if(ic.width!==Math.round(w*dpr)||ic.height!==Math.round(h*dpr)){ic.width=Math.round(w*dpr);ic.height=Math.round(h*dpr)}
+ const c=ic.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);if(!ink.length)return;
+ const v=M().v;c.lineCap='round';c.lineJoin='round';c.lineWidth=2.8;c.globalAlpha=busy?.4:1;
+ c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#3b2418';
+ ink.forEach(s=>strokePath(c,s,p=>[p[0]*v.k+v.x,p[1]*v.k+v.y]))}
+function bbox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ink.forEach(s=>s.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}));return{x0,y0,x1,y1}}
+function inkBlob(){const b=bbox(),pad=40,W=b.x1-b.x0+pad*2,H=b.y1-b.y0+pad*2,f=Math.min(2.5,1800/Math.max(W,H,1)),k=M().v.k;
+ const cv=document.createElement('canvas');cv.width=Math.max(80,Math.ceil(W*f));cv.height=Math.max(80,Math.ceil(H*f));
+ const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.strokeStyle='#000';c.lineCap='round';c.lineJoin='round';c.lineWidth=Math.max(2.5,2.8*f/k);
+ ink.forEach(s=>strokePath(c,s,p=>[(p[0]-b.x0+pad)*f,(p[1]-b.y0+pad)*f]));
+ return new Promise((ok,no)=>cv.toBlob(bl=>bl?ok(bl):no(new Error('Could not make the picture')),'image/jpeg',.92))}
+function syncInk(){$('mmConv').disabled=busy||!ink.length;$('mmClr').hidden=!ink.length||busy;drawInk()}
+const PROMPT='This picture is quick handwriting from a student\'s mind-map notes, written with a stylus. Type out exactly what it says. Keep the writer\'s own words and fix only obvious spelling slips. Put each line of writing on its own line, and turn bullets or dashes into "- ". Write maths in plain text such as x^2, 3/4, <=. Do not explain, add ideas, or use markdown. If there is no readable writing, reply with exactly NONE. Reply with the typed text only.';
+async function convert(){
+ clearTimeout(convT);if(busy||!ink.length)return;
+ if(!hasAI()){say('Turning handwriting into text needs Claude, so it only works on the Claude version of this page. Typing and Pencil Scribble still work.');return}
+ busy=true;syncInk();say('Reading your handwriting\u2026');
+ try{const sample=await window.claude.use('sample');if(!sample)throw{code:'unavailable'};
+  const lim=sample.limits?await sample.limits():null;if(lim&&!lim.images)throw{code:'unavailable'};
+  const blob=await inkBlob(),r=await sample(PROMPT,{images:[blob],modelTier:'quick',cache:false});
+  let txt=String(r&&r.text||'').replace(/^```[a-z]*\n?|```$/gi,'').trim();
+  if(!txt||/^none\.?$/i.test(txt)){say('I could not find any words in that. Your ink is still there. Try again or press Clear ink.');return}
+  const b=bbox(),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,m=M();
+  const tg=m.nodes.find(n=>{const el=notes[n.id];return el&&cx>=n.x&&cx<=n.x+el.offsetWidth&&cy>=n.y&&cy<=n.y+el.offsetHeight});
+  if(tg){tg.t=(tg.t?tg.t.replace(/\s+$/,'')+'\n':'')+txt;const ta=notes[tg.id].querySelector('textarea');ta.value=tg.t;fitTa(ta);schedEdges()}
+  else{const[fx,fy]=freeSpot(b.x0,b.y0);addNode(fx,fy,txt)}
+  ink=[];save();say('Done. Edit the text if a word came out wrong.')}
+ catch(err){const c=err&&err.code;
+  say(c==='not_granted'?'Claude was not allowed to read your writing. Press Convert writing to try again.':c==='rate_limited'?'Too many reads at once. Wait a few seconds, then press Convert writing.':c==='unavailable'?'Handwriting reading is not available here. Typing and Pencil Scribble still work.':'Could not read that ('+(err&&err.message?err.message:c||'unknown error')+'). Your ink is still there. Press Convert writing to retry.')}
+ finally{busy=false;syncInk()}}
+$('mmConv').onclick=convert;
+$('mmClr').onclick=()=>{ink=[];clearTimeout(convT);syncInk();say('')};
+$('mmInk').onclick=()=>{inkMode=!inkMode;$('mmInk').setAttribute('aria-pressed',String(inkMode));$('mmInk').textContent=inkMode?'Ink: on':'Ink: off';view.style.cursor=inkMode?'crosshair':'';
+ say(inkMode?'Ink is on. Mouse and finger now write instead of drag.':'Ink is off.')};
+/* ----- view buttons, outline, maps ----- */
+$('mmZin').onclick=()=>zoomAt(view.clientWidth/2,view.clientHeight/2,M().v.k*1.25);
+$('mmZout').onclick=()=>zoomAt(view.clientWidth/2,view.clientHeight/2,M().v.k/1.25);
+$('mmFit').onclick=()=>{const m=M();if(!m.nodes.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ m.nodes.forEach(n=>{const el=notes[n.id],w=el?el.offsetWidth:240,h=el?el.offsetHeight:100;x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+w);y1=Math.max(y1,n.y+h)});
+ const W=view.clientWidth,H=view.clientHeight,k=clamp(Math.min((W-60)/(x1-x0),(H-60)/(y1-y0)),.25,1.2);
+ m.v={k,x:(W-(x1-x0)*k)/2-x0*k,y:(H-(y1-y0)*k)/2-y0*k};applyView();save()};
+function outline(){const m=M(),kids={},has=new Set();m.edges.forEach(([a,b])=>{(kids[a]=kids[a]||[]).push(b);has.add(b)});
+ const seen=new Set(),out=[];
+ const walk=(id,d)=>{if(seen.has(id))return;seen.add(id);const n=find(id);if(!n)return;
+  const L=(n.t||'(empty note)').split('\n');out.push('  '.repeat(d)+'- '+L[0]);L.slice(1).forEach(l=>{if(l.trim())out.push('  '.repeat(d+1)+l.trim())});(kids[id]||[]).forEach(c=>walk(c,d+1))};
+ m.nodes.filter(n=>!has.has(n.id)).sort((a,b)=>a.y-b.y||a.x-b.x).forEach(n=>walk(n.id,0));m.nodes.forEach(n=>walk(n.id,0));return out.join('\n')}
+$('mmCopy').onclick=async()=>{const t=outline();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
+ if(!ok){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}}
+ say(ok?'Outline copied.':'Your browser blocked copying.')};
+function switchTo(id){ink=[];clearTimeout(convT);endLink();S.cur=id;build();syncInk();save()}
+$('mmSel').onchange=()=>switchTo($('mmSel').value);
+$('mmName').oninput=()=>{M().name=$('mmName').value;const o=$('mmSel').selectedOptions[0];if(o)o.textContent=M().name||'Untitled';save()};
+$('mmNew').onclick=()=>{const m=blank(uid(),'Map '+(S.maps.length+1),false);S.maps.push(m);switchTo(m.id);$('mmName').focus();$('mmName').select()};
+let delT;$('mmDel').onclick=()=>{const b=$('mmDel');
+ if(b.dataset.sure){clearTimeout(delT);b.textContent='Delete map';delete b.dataset.sure;
+  S.maps=S.maps.filter(m=>m.id!==S.cur);if(!S.maps.length)S.maps.push(blank(uid(),'My first map',false));switchTo(S.maps[0].id)}
+ else{b.dataset.sure='1';b.textContent='Tap again to delete';delT=setTimeout(()=>{b.textContent='Delete map';delete b.dataset.sure},3500)}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')endLink()});
+window.addEventListener('resize',()=>{if(!$('pgMap').hidden)drawInk()});
+window.mmShow=()=>{requestAnimationFrame(()=>{world.querySelectorAll('textarea').forEach(fitTa);edges();applyView();syncInk()})};
+build();
+})();
 
 /* ---------- the Appetizer: one timer that counts down from an end time ---------- */
 const TK='smc-timers';
