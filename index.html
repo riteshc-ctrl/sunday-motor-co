@@ -120,7 +120,7 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 .mmbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .mmbar button,.mmbar input{font:inherit;padding:6px 12px;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px}
 .mmbar input{cursor:text;flex:1 1 140px;min-width:0}
-#mmNote{flex:1 1 220px;min-height:1.3em;color:var(--soft)}
+#mmNote{min-height:1.3em;color:var(--soft);margin:0 0 6px}
 #mmNote button{margin-left:8px;min-height:30px;padding:2px 10px}
 .mmlay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start;margin-top:8px}
 .mmside{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -131,11 +131,14 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 .mmf .mmfb{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;padding:4px 4px 4px 8px;min-height:44px;cursor:pointer;text-align:left}
 .mmf .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mmf svg{width:26px;height:22px;color:var(--wood);flex:none}
-.mmf .cnt{color:var(--soft);font-weight:400;padding-left:6px}
-.mmf .mmfa{border:0;background:none;color:var(--wood);font:inherit;font-size:1.5rem;font-weight:700;line-height:1;min-width:42px;min-height:44px;cursor:pointer}
-.mmnl{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow-y:auto}
-.mmnl button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;padding:7px 10px;min-height:40px;cursor:pointer;text-align:left;min-width:0}
-.mmnl button:hover,.mmnl button:focus-visible{background:color-mix(in srgb,var(--honey) 18%,var(--paper))}
+.mmsep{height:2px;background:var(--line);margin:4px 6px;border-radius:2px}
+.mmnl{display:flex;flex-direction:column;gap:2px;max-height:320px;overflow-y:auto}
+.mmnr{display:flex;align-items:center;border-radius:8px}
+.mmnr[aria-current=true]{background:color-mix(in srgb,var(--honey) 22%,var(--paper))}
+.mmnr .mmnm{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:1;min-width:0;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;padding:7px 10px;min-height:40px;cursor:pointer;text-align:left}
+.mmnr:hover,.mmnr:focus-within{background:color-mix(in srgb,var(--honey) 14%,var(--paper))}
+.mmnr .mmnd{border:0;background:none;color:var(--soft);min-width:36px;min-height:40px;border-radius:8px;cursor:pointer;font:inherit}
+.mmnr .mmnd:hover{color:var(--berry)}
 .mmnl b{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mmnl span{color:var(--soft);font-size:.88rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mmnl .none{color:var(--soft);padding:6px 10px;font-size:.92rem}
@@ -149,7 +152,7 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 .mmpb .mmok:not(:disabled){background:var(--wood);color:#fff9ee}
 .mmpb button:disabled{opacity:.45;cursor:default}
 #mmNewF{width:100%;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-weight:600;padding:8px 12px;min-height:42px;cursor:pointer;text-align:left}
-#mmEmpty{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;min-height:300px;border:2px dashed var(--line);border-radius:12px;color:var(--soft);padding:20px}
+#mmEmpty{display:flex;margin-top:8px;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;min-height:300px;border:2px dashed var(--line);border-radius:12px;color:var(--soft);padding:20px}
 #mmEmpty[hidden]{display:none}
 #mmEmpty b{color:var(--ink);font-size:1.1rem}
 @media (max-width:720px){.mmlay{grid-template-columns:minmax(0,1fr)}.mmfolders{flex-direction:row;overflow-x:auto}.mmf{flex:none}.mmf .mmfb{flex:none}.mmnl{max-height:220px}}
@@ -159,7 +162,10 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 #mmEdges path{stroke:var(--wood);fill:none;stroke-width:3.5;stroke-linecap:round;opacity:.85}
 #mmInkC{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mmn{position:absolute;width:260px;box-sizing:border-box;background:var(--paper);border:2px solid var(--c);border-radius:12px;box-shadow:0 4px 12px #2a150826}
-.mmn.flash{outline:4px solid var(--honey);outline-offset:3px}
+.mmn.key{border-width:3px}
+#mmView.trash{cursor:default}
+#mmView.trash .mmh button{display:none}
+#mmView.trash .mmgrip{cursor:default}
 .mmn.link{outline:3px dashed var(--honey);outline-offset:2px}
 .mmh{display:flex;align-items:center;gap:2px;padding:2px 4px;background:color-mix(in srgb,var(--c) 22%,var(--paper));border-radius:10px 10px 0 0}
 .mmgrip{flex:1;text-align:center;color:var(--soft);padding:9px 0;cursor:grab;letter-spacing:3px;touch-action:none}
@@ -382,21 +388,24 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
      <div class="mmnl" id="mmNotes"></div>
     </aside>
     <div class="mmmain">
-     <div id="mmEmpty" hidden><b>No folders yet</b><span>Make a folder on the left, then add notes to it.</span></div>
      <div id="mmBody">
-      <div class="mmbar">
+      <div class="mmbar" id="mmTop">
        <input type="text" id="mmName" maxlength="30" aria-label="Folder name">
+       <button type="button" id="mmNewN">+ New Note</button>
+       <button type="button" id="mmRest" hidden>Restore note</button>
        <button type="button" id="mmDel">Delete folder</button>
       </div>
-      <div class="mmbar">
-       <button type="button" id="mmAdd">+ Note</button>
-       <button type="button" id="mmZout" aria-label="Zoom out">&minus;</button>
-       <button type="button" id="mmZin" aria-label="Zoom in">+</button>
-       <span id="mmNote" role="status"></span>
+      <div id="mmNote" role="status"></div>
+      <div id="mmCanvas">
+       <div class="mmbar">
+        <button type="button" id="mmZout" aria-label="Zoom out">&minus;</button>
+        <button type="button" id="mmZin" aria-label="Zoom in">+</button>
+       </div>
+       <div id="mmView"><div id="mmWorld"><svg id="mmEdges" aria-hidden="true"></svg></div><canvas id="mmInkC" aria-hidden="true"></canvas></div>
+       <p class="mmhelp">+ New Note opens a writing space with the key concept in the middle and boxes all around it. Write on a box with the Apple Pencil and Claude types it out when you pause. Drag a box by its top bar, or drag empty space to move around.</p>
       </div>
-      <div id="mmView"><div id="mmWorld"><svg id="mmEdges" aria-hidden="true"></svg></div><canvas id="mmInkC" aria-hidden="true"></canvas></div>
-      <p class="mmhelp">Write on a note with the Apple Pencil and Claude types it out when you pause. Drag a note by its top bar, or drag empty space to move around. The + on a folder makes a note in it.</p>
      </div>
+     <div id="mmEmpty" hidden><b></b><span></span></div>
     </div>
    </div>
   </div>
@@ -639,17 +648,23 @@ const sweep=()=>{migrate();all('rem').filter(i=>i.done).forEach(i=>drop(i.id))};
 (()=>{
 const KEY='smc-mindmap-v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
-function blank(id,name,seed){const m={id,name,v:{x:40,y:40,k:1},nodes:[],edges:[]};
- if(seed)m.nodes.push({id:uid(),x:120,y:100,t:'Welcome\nWrite here with your Apple Pencil, or tap and type.'});return m}
+function blank(id,name){return{id,name,pages:[],cp:null}}
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!(S&&Array.isArray(S.maps)&&S.maps.every(m=>m&&m.v&&Array.isArray(m.nodes)&&Array.isArray(m.edges))))S={cur:null,maps:[]};
-S.maps.forEach(m=>{if(m.name==='My first map')m.name='Notes'});
+const okPage=p=>p&&p.v&&Array.isArray(p.nodes)&&Array.isArray(p.edges);
+if(!(S&&Array.isArray(S.maps)&&S.maps.every(m=>m&&typeof m.id==='string'&&(Array.isArray(m.pages)?m.pages.every(okPage):okPage(m)))))S={cur:null,maps:[]};
+/* older saves had one canvas per folder: it becomes the folder's first note */
+S.maps.forEach(f=>{if(!Array.isArray(f.pages)){f.pages=f.nodes.length?[{id:uid(),t:Date.now(),v:f.v,nodes:f.nodes,edges:f.edges}]:[];delete f.nodes;delete f.edges;delete f.v}
+ delete f.ci;f.cp=f.cp||null;if(f.name==='My first map')f.name='Notes'});
+if(!S.trash||!Array.isArray(S.trash.pages)||!S.trash.pages.every(okPage))S.trash={pages:[]};
+S.trash.id='trash';S.trash.name='Recently Deleted';
 /* the folder that used to be made for you is dropped if nothing in it was touched */
-if(S.maps.length===1&&S.maps[0].name==='Notes'&&S.maps[0].edges.length===0&&(S.maps[0].nodes.length===0||(S.maps[0].nodes.length===1&&/^(Welcome|Main idea)\n/.test(S.maps[0].nodes[0].t||''))))S.maps=[];
-if(!S.maps.some(m=>m.id===S.cur))S.cur=S.maps[0]?S.maps[0].id:null;
+if(S.maps.length===1&&S.maps[0].name==='Notes'&&(S.maps[0].pages.length===0||(S.maps[0].pages.length===1&&S.maps[0].pages[0].edges.length===0&&S.maps[0].pages[0].nodes.length<=1&&/^(Welcome|Main idea)\n/.test((S.maps[0].pages[0].nodes[0]||{}).t||''))))S.maps=[];
+if(S.cur!=='trash'&&!S.maps.some(m=>m.id===S.cur))S.cur=S.maps[0]?S.maps[0].id:null;
 let saveT;const flush=()=>{clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};const save=()=>{clearTimeout(saveT);saveT=setTimeout(flush,250)};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-const M=()=>S.maps.find(m=>m.id===S.cur)||S.maps[0]||null;
+const F=()=>S.cur==='trash'?S.trash:(S.maps.find(m=>m.id===S.cur)||S.maps[0]||null);
+const M=()=>{const f=F();return f?(f.pages.find(p=>p.id===f.cp)||f.pages[0]||null):null};
+const inTrash=()=>S.cur==='trash';
 const find=id=>M().nodes.find(n=>n.id===id);
 const view=$('mmView'),world=$('mmWorld'),svg=$('mmEdges'),ic=$('mmInkC'),note=$('mmNote');
 let stripT,notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
@@ -666,49 +681,61 @@ const rel=e=>{const r=view.getBoundingClientRect();return[e.clientX-r.left,e.cli
 function zoomAt(sx,sy,k2){const v=M().v;k2=clamp(k2,.25,2.5);v.x=sx-(sx-v.x)/v.k*k2;v.y=sy-(sy-v.y)/v.k*k2;v.k=k2;applyView();save()}
 /* ----- folders ----- */
 const FOLDER='<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 4a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="currentColor"/></svg>';
-const title=n=>{const L=(n.t||'').split('\n').map(x=>x.trim()).filter(Boolean);return[L[0]||'New note',L.slice(1).join(' ')]};
+const BIN='<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M8.5 2h7l1 2H21v2H3V4h4.5zM5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" fill="currentColor"/></svg>';
+const lines=t=>(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function pageTitle(p){const key=p.nodes.find(n=>n.key)||p.nodes[0];const L=key?lines(key.t):[];
+ const rest=p.nodes.filter(n=>n!==key).map(n=>lines(n.t)[0]).filter(Boolean).join(' \u00b7 ');return[L[0]||'New note',rest||L.slice(1).join(' ')]}
+function folderRow(m,icon){const f=document.createElement('div');f.className='mmf';f.dataset.id=m.id;f.setAttribute('role','tab');f.setAttribute('aria-selected',String(m.id===S.cur));
+ const b=document.createElement('button');b.type='button';b.className='mmfb';b.innerHTML=icon+'<span class="nm"></span>';b.querySelector('.nm').textContent=m.name||'Untitled';b.dataset.pick=m.id;f.appendChild(b);return f}
 function renderStrip(){const box=$('mmFolders');box.textContent='';
- S.maps.forEach(m=>{const f=document.createElement('div');f.className='mmf';f.dataset.id=m.id;f.setAttribute('role','tab');f.setAttribute('aria-selected',String(m.id===S.cur));
-  const b=document.createElement('button');b.type='button';b.className='mmfb';b.innerHTML=FOLDER+'<span class="nm"></span><span class="cnt"></span>';
-  b.querySelector('.nm').textContent=m.name||'Untitled';b.querySelector('.cnt').textContent=m.nodes.length;
-  const a=document.createElement('button');a.type='button';a.className='mmfa';a.textContent='+';a.setAttribute('aria-label','New note in '+(m.name||'folder'));a.dataset.add=m.id;b.dataset.pick=m.id;
-  f.append(b,a);box.appendChild(f)});
- const cur=M(),nl=$('mmNotes'),nh=$('mmNH');nl.textContent='';nh.hidden=!cur;
- if(cur){nh.textContent='Notes in '+(cur.name||'Untitled');
-  if(!cur.nodes.length){const d=document.createElement('div');d.className='none';d.textContent='No notes yet. Tap + on the folder.';nl.appendChild(d)}
-  [...cur.nodes].sort((a,b)=>a.y-b.y||a.x-b.x).forEach(n=>{const[t,p]=title(n),b=document.createElement('button');b.type='button';b.dataset.note=n.id;
-   const bt=document.createElement('b');bt.textContent=t;b.appendChild(bt);if(p){const sp=document.createElement('span');sp.textContent=p;b.appendChild(sp)}nl.appendChild(b)})}}
-$('mmNotes').onclick=e=>{const b=e.target.closest('[data-note]');if(!b)return;const n=find(b.dataset.note),el=n&&notes[n.id];if(!el)return;
- const v=M().v;v.x=view.clientWidth/2-(n.x+el.offsetWidth/2)*v.k;v.y=view.clientHeight/2-(n.y+el.offsetHeight/2)*v.k;applyView();save();
- el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400);view.scrollIntoView({block:'nearest',behavior:'smooth'})};
-function renderSettings(){const m=M();if(!m)return;$('mmName').value=m.name}
+ S.maps.forEach(m=>box.appendChild(folderRow(m,FOLDER)));
+ const sep=document.createElement('div');sep.className='mmsep';box.appendChild(sep);box.appendChild(folderRow(S.trash,BIN));
+ const cur=F(),nl=$('mmNotes'),nh=$('mmNH');nl.textContent='';nh.hidden=!cur;
+ if(cur){nh.textContent=inTrash()?'Deleted notes':'Notes in '+(cur.name||'Untitled');
+  if(!cur.pages.length){const d=document.createElement('div');d.className='none';d.textContent=inTrash()?'Nothing deleted.':'No notes yet. Press + New Note.';nl.appendChild(d)}
+  const open=M();
+  cur.pages.forEach(p=>{const[t,pv]=pageTitle(p),r=document.createElement('div');r.className='mmnr';r.setAttribute('aria-current',String(p===open));
+   const b=document.createElement('button');b.type='button';b.className='mmnm';b.dataset.note=p.id;
+   const bt=document.createElement('b');bt.textContent=t;b.appendChild(bt);if(pv){const sp=document.createElement('span');sp.textContent=pv;b.appendChild(sp)}r.appendChild(b);
+   if(!inTrash()){const d=document.createElement('button');d.type='button';d.className='mmnd';d.dataset.del=p.id;d.textContent='\u2715';d.setAttribute('aria-label','Move this note to Recently Deleted');r.appendChild(d)}
+   nl.appendChild(r)})}}
+function trashPage(id){const f=F(),i=f.pages.findIndex(p=>p.id===id);if(i<0)return;const p=f.pages[i];
+ f.pages.splice(i,1);if(f.cp===id)f.cp=null;p.from={id:f.id,name:f.name};S.trash.pages.unshift(p);build();save();
+ say('Moved to Recently Deleted.',[['Undo',()=>{const j=S.trash.pages.indexOf(p);if(j<0)return;S.trash.pages.splice(j,1);delete p.from;const g=S.maps.find(m=>m.id===f.id);if(!g)return;g.pages.splice(Math.min(i,g.pages.length),0,p);g.cp=p.id;switchTo(g.id)}]])}
+function openPage(id){const f=F();if(!f||!f.pages.some(p=>p.id===id))return;f.cp=id;ink=[];inkNode=null;clearTimeout(convT);endLink();build();save()}
+$('mmNotes').onclick=e=>{const d=e.target.closest('[data-del]'),b=e.target.closest('[data-note]');if(d)trashPage(d.dataset.del);else if(b)openPage(b.dataset.note)};
+$('mmRest').onclick=()=>{const p=M();if(!p||!inTrash())return;const fr=p.from||{id:uid(),name:'Restored'};
+ let g=S.maps.find(m=>m.id===fr.id);if(!g){g=blank(fr.id,fr.name||'Restored');S.maps.push(g)}
+ S.trash.pages=S.trash.pages.filter(x=>x!==p);delete p.from;g.pages.unshift(p);g.cp=p.id;switchTo(g.id);say('Restored to '+(g.name||'its folder')+'.')};
+function renderSettings(){const f=F();if(!f)return;const t=inTrash();$('mmName').value=f.name;$('mmName').disabled=t;
+ $('mmNewN').hidden=t;$('mmDel').hidden=t;$('mmRest').hidden=!(t&&M())}
 /* a new folder only needs a name */
 function hidePend(){const p=$('mmPend');p.hidden=true;p.textContent=''}
 function showPend(){const p=$('mmPend');p.textContent='';p.hidden=false;
  p.innerHTML='<div class="mmpr">'+FOLDER+'<input type="text" maxlength="30" placeholder="Folder name" aria-label="New folder name"></div><div class="mmpb"><button type="button" class="mmok" disabled>Create</button><button type="button" class="mmno">Cancel</button></div>';
  const inp=p.querySelector('input'),ok=p.querySelector('.mmok');
  const sync=()=>{ok.disabled=!inp.value.trim()};
- const go=()=>{const nm=inp.value.trim();if(!nm)return;const m=blank(uid(),nm,false);S.maps.push(m);hidePend();switchTo(m.id)};
+ const go=()=>{const nm=inp.value.trim();if(!nm)return;const m=blank(uid(),nm);S.maps.push(m);hidePend();switchTo(m.id)};
  inp.oninput=sync;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape')hidePend()};
  ok.onclick=go;p.querySelector('.mmno').onclick=hidePend;sync();inp.focus()}
 $('mmNewF').onclick=()=>{if($('mmPend').hidden)showPend();else $('mmPend').querySelector('input').focus()};
-$('mmFolders').onclick=e=>{const a=e.target.closest('[data-add]'),p=e.target.closest('[data-pick]');
- if(a){if(a.dataset.add!==S.cur)switchTo(a.dataset.add);newNote()}
- else if(p&&p.dataset.pick!==S.cur)switchTo(p.dataset.pick)};
+$('mmFolders').onclick=e=>{const p=e.target.closest('[data-pick]');if(p&&p.dataset.pick!==S.cur)switchTo(p.dataset.pick)};
 function switchTo(id){ink=[];inkNode=null;clearTimeout(convT);endLink();S.cur=id;build();save()}
-$('mmName').oninput=()=>{M().name=$('mmName').value;renderStrip();save()};
+$('mmName').oninput=()=>{if(inTrash())return;F().name=$('mmName').value;renderStrip();save()};
 let delT;$('mmDel').onclick=()=>{const b=$('mmDel');
  if(b.dataset.sure){clearTimeout(delT);b.textContent='Delete folder';delete b.dataset.sure;
-  S.maps=S.maps.filter(m=>m.id!==S.cur);switchTo(S.maps[0]?S.maps[0].id:null)}
+  const f=F();if(!f||inTrash())return;f.pages.forEach(p=>{p.from={id:f.id,name:f.name}});S.trash.pages=[...f.pages,...S.trash.pages];
+  const had=f.pages.length;S.maps=S.maps.filter(m=>m.id!==f.id);switchTo(S.maps[0]?S.maps[0].id:null);
+  say(had?'Folder deleted. Its notes are in Recently Deleted.':'Folder deleted.')}
  else{b.dataset.sure='1';b.textContent='Tap again to delete';delT=setTimeout(()=>{b.textContent='Delete folder';delete b.dataset.sure},3500)}};
 /* ----- notes and links ----- */
 const fitTa=ta=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'};
 const typeIn=ta=>{ta.readOnly=false;ta.focus()};
 function paintNode(n,el){el.style.left=n.x+'px';el.style.top=n.y+'px'}
 const ro=new ResizeObserver(()=>schedEdges());
-function mkNode(n){const el=document.createElement('div');el.className='mmn';el.dataset.id=n.id;
+function mkNode(n){const el=document.createElement('div');el.className='mmn'+(n.key?' key':'');el.dataset.id=n.id;
  el.innerHTML='<div class="mmh"><span class="mmgrip" role="img" aria-label="Drag to move">\u2807\u2807\u2807</span><button type="button" class="mml" aria-label="Link to another note">\u2933</button><button type="button" class="mmk" aria-label="Add a connected note">+</button><button type="button" class="mmx" aria-label="Delete note">\u2715</button></div><textarea rows="1" readonly aria-label="Note text" placeholder="Write here with your pencil, or tap to type"></textarea>';
- const ta=el.querySelector('textarea');ta.value=n.t||'';
+ const ta=el.querySelector('textarea');ta.value=n.t||'';if(n.key)ta.placeholder='Key concept';
  ta.addEventListener('input',()=>{n.t=ta.value;fitTa(ta);save();clearTimeout(stripT);stripT=setTimeout(renderStrip,300)});
  paintNode(n,el);world.appendChild(el);notes[n.id]=el;ro.observe(el);fitTa(ta);return el}
 function schedEdges(){if(rafE)return;rafE=requestAnimationFrame(()=>{rafE=0;edges()})}
@@ -721,28 +748,40 @@ function edges(){const m=M();let h='';
    p=`M${x1} ${y1}C${x1} ${y1+(s?c:-c)} ${x2} ${y2-(s?c:-c)} ${x2} ${y2}`}
   h+=`<path d="${p}"/>`});
  svg.innerHTML=h}
-function build(){world.querySelectorAll('.mmn').forEach(e=>{ro.unobserve(e);e.remove()});notes={};
- const m=M();$('mmBody').hidden=!m;$('mmEmpty').hidden=!!m;renderStrip();if(!m){syncInk();return}
- renderSettings();m.nodes.forEach(mkNode);applyView();edges();syncInk()}
+function build(){world.querySelectorAll('.mmn').forEach(e=>{ro.unobserve(e);e.remove()});notes={};svg.textContent='';
+ const f=F(),p=M(),t=inTrash();
+ $('mmBody').hidden=!f;$('mmCanvas').hidden=!p;$('mmEmpty').hidden=!!p;view.classList.toggle('trash',t);
+ const em=!f?['No folders yet','Make a folder on the left, then press + New Note.']:t?['Nothing in Recently Deleted','Notes you delete, and notes from deleted folders, wait here.']:['No notes in this folder','Press + New Note to start a writing space.'];
+ $('mmEmpty').querySelector('b').textContent=em[0];$('mmEmpty').querySelector('span').textContent=em[1];
+ renderStrip();if(f)renderSettings();if(!p){syncInk();return}
+ p.nodes.forEach(mkNode);applyView();edges();syncInk()}
 function addNode(x,y,t,from){const n={id:uid(),x:Math.round(x),y:Math.round(y),t:t||''};
  M().nodes.push(n);if(from)M().edges.push([from.id,n.id]);const el=mkNode(n);edges();renderStrip();save();return[n,el]}
 function freeSpot(x,y){const m=M();let g=0;while(g++<40&&m.nodes.some(n=>Math.abs(n.x-x)<40&&Math.abs(n.y-y)<40)){x+=36;y+=36}return[x,y]}
-function newNote(){const[x,y]=toWorld(view.clientWidth/2,view.clientHeight/3),[fx,fy]=freeSpot(x-130,y-40),[,el]=addNode(fx,fy,'');typeIn(el.querySelector('textarea'))}
-$('mmAdd').onclick=newNote;
+/* + New Note: a fresh writing space with the key concept in the middle and boxes all around it */
+function newPage(){const f=F();if(!f||inTrash())return;
+ const mk=(x,y,key)=>({id:uid(),x,y,t:'',key:key?1:undefined}),c=mk(-130,-115,true),
+  sat=[[520,0],[260,346],[-260,346],[-520,0],[-260,-346],[260,-346]].map(([dx,dy])=>mk(-130+dx,-115+dy));
+ const p={id:uid(),t:Date.now(),v:{x:0,y:0,k:1},nodes:[c,...sat],edges:sat.map(n=>[c.id,n.id])};
+ f.pages.unshift(p);f.cp=p.id;ink=[];inkNode=null;clearTimeout(convT);endLink();build();
+ const W=view.clientWidth||700,H=view.clientHeight||600,x0=-650,x1=650+0,y0=-461,y1=461,k=clamp(Math.min((W-40)/(x1-x0),(H-40)/(y1-y0)),.25,1);
+ p.v={k,x:(W-(x1-x0)*k)/2-x0*k,y:(H-(y1-y0)*k)/2-y0*k};applyView();save();
+ typeIn(notes[c.id].querySelector('textarea'))}
+$('mmNewN').onclick=newPage;
 function endLink(){if(linkFrom&&notes[linkFrom])notes[linkFrom].classList.remove('link');linkFrom=null}
 function toggleEdge(a,b){const m=M(),i=m.edges.findIndex(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a));
  if(i>=0){m.edges.splice(i,1);say('Link removed.')}else{m.edges.push([a,b]);say('Linked.')}endLink();edges();save()}
 function delNode(id){const m=M(),n=find(id);if(!n)return;const gone=m.edges.filter(e=>e[0]===id||e[1]===id);
  m.nodes=m.nodes.filter(x=>x.id!==id);m.edges=m.edges.filter(e=>e[0]!==id&&e[1]!==id);
  const el=notes[id];if(el){ro.unobserve(el);el.remove();delete notes[id]}edges();renderStrip();save();
- say('Note deleted.',[['Undo',()=>{m.nodes.push(n);gone.forEach(e=>m.edges.push(e));if(m.id===S.cur){mkNode(n);edges()}renderStrip();save()}]])}
+ say('Note deleted.',[['Undo',()=>{m.nodes.push(n);gone.forEach(e=>m.edges.push(e));if(M()===m){mkNode(n);edges()}renderStrip();save()}]])}
 view.addEventListener('click',e=>{const b=e.target.closest('.mmh button');if(!b)return;const el=b.closest('.mmn'),n=find(el.dataset.id);if(!n)return;
  if(b.classList.contains('mml')){if(linkFrom===n.id){endLink()}else{endLink();linkFrom=n.id;el.classList.add('link');say('Now tap the note to link it to. Tap the link button again to cancel.')}}
  else if(b.classList.contains('mmk')){const sib=M().edges.filter(x=>x[0]===n.id).length;const[,c]=addNode(n.x+el.offsetWidth+70,n.y+sib*150,'',n);typeIn(c.querySelector('textarea'))}
  else if(b.classList.contains('mmx'))delNode(n.id)});
 /* a note only opens its keyboard for a finger or mouse, so the pencil can write on it */
 view.addEventListener('mousedown',e=>{if(Date.now()-lastPen<500&&e.target.closest('textarea'))e.preventDefault()});
-view.addEventListener('focusin',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;if(Date.now()-lastPen<500){t.blur();return}t.readOnly=false});
+view.addEventListener('focusin',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;if(inTrash()||Date.now()-lastPen<500){t.blur();return}t.readOnly=false});
 view.addEventListener('focusout',e=>{if(e.target.tagName==='TEXTAREA')e.target.readOnly=true});
 /* ----- pointers: pencil writes on a note, drags a note by its bar, or moves the map ----- */
 function startPinch(){const p=[...ptrs.values()];if(p.length<2)return;const v=M().v,mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
@@ -753,12 +792,13 @@ view.addEventListener('pointerdown',e=>{
  if(linkFrom&&nodeEl&&nodeEl.dataset.id!==linkFrom){toggleEdge(linkFrom,nodeEl.dataset.id);e.preventDefault();return}
  if(linkFrom&&!nodeEl)endLink();
  if(pen)lastPen=Date.now();
- if(t.closest('textarea')&&!pen){t.closest('textarea').readOnly=false;return}
+ if(t.closest('textarea')&&!pen){if(!inTrash())t.closest('textarea').readOnly=false;return}
  if(e.pointerType==='touch'){if(Date.now()-lastPen<1500)return;const[x,y]=rel(e);ptrs.set(e.pointerId,{x,y})}
  const[sx,sy]=rel(e),v=M().v;
  if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')document.activeElement.blur();
  try{view.setPointerCapture(e.pointerId)}catch(_){}
  if(ptrs.size===2){startPinch();return}
+ if(inTrash()){D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:true,t:0};return}
  if(nodeEl&&t.closest('.mmh')){const n=find(nodeEl.dataset.id);D={type:'node',id:e.pointerId,n,el:nodeEl,sx,sy,nx:n.x,ny:n.y};e.preventDefault();return}
  if(pen&&nodeEl){
   if(busy){say('Still reading your last writing. One second.');return}
