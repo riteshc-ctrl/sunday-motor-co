@@ -740,7 +740,7 @@ function mkNode(n){const el=document.createElement('div');el.className='mmn'+(n.
  ta.addEventListener('input',()=>{n.t=ta.value;fitTa(ta);save();clearTimeout(stripT);stripT=setTimeout(renderStrip,300)});
  paintNode(n,el);world.appendChild(el);notes[n.id]=el;ro.observe(el);fitTa(ta);return el}
 function schedEdges(){if(rafE)return;rafE=requestAnimationFrame(()=>{rafE=0;edges()})}
-function edges(){const m=M();let h='';
+function edges(){const m=M();if(!m){svg.textContent='';return}let h='';
  m.edges.forEach(([a,b])=>{const A=notes[a],B=notes[b],na=find(a),nb=find(b);if(!A||!B||!na||!nb)return;
   const aw=A.offsetWidth,ah=A.offsetHeight,bw=B.offsetWidth,bh=B.offsetHeight,dx=nb.x+bw/2-(na.x+aw/2),dy=nb.y+bh/2-(na.y+ah/2);let p;
   if(Math.abs(dx)*.6>=Math.abs(dy)){const s=dx>=0,x1=s?na.x+aw:na.x,x2=s?nb.x:nb.x+bw,y1=na.y+ah/2,y2=nb.y+bh/2,c=Math.max(40,Math.abs(x2-x1)/2);
