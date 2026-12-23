@@ -162,6 +162,7 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 #mmEdges path{stroke:var(--wood);fill:none;stroke-width:3.5;stroke-linecap:round;opacity:.85}
 #mmInkC{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mmn{position:absolute;width:260px;box-sizing:border-box;background:var(--paper);border:2px solid var(--c);border-radius:12px;box-shadow:0 4px 12px #2a150826}
+.mmn textarea.ed{pointer-events:auto}
 .mmn.mmkey{border-width:3px}
 #mmView.trash{cursor:default}
 #mmView.trash .mmh button{display:none}
@@ -170,7 +171,8 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 .mmh{display:flex;align-items:center;gap:2px;padding:2px 4px;background:color-mix(in srgb,var(--c) 22%,var(--paper));border-radius:10px 10px 0 0}
 .mmgrip{flex:1;text-align:center;color:var(--soft);padding:9px 0;cursor:grab;letter-spacing:3px;touch-action:none}
 .mmh button{border:0;background:none;color:var(--ink);min-width:36px;min-height:36px;padding:0;border-radius:8px;font:inherit;cursor:pointer}
-.mmn textarea{display:block;width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02rem;line-height:1.45;padding:10px 12px 64px;resize:none;overflow:hidden;min-height:11em;outline:none;-webkit-user-select:text;user-select:text;cursor:text}
+.mmn{touch-action:none}
+.mmn textarea{pointer-events:none;display:block;width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02rem;line-height:1.45;padding:10px 12px 64px;resize:none;overflow:hidden;min-height:11em;outline:none;-webkit-user-select:text;user-select:text;cursor:text}
 .mmhelp{margin:8px 0 0;color:var(--soft);font-size:.92rem}
 .ticket{background:var(--paper);border-top:8px solid var(--wood);border-radius:4px 4px 14px 14px;box-shadow:0 6px 18px #2a150826}
 .board{background:var(--board);color:var(--chalk);border:8px solid var(--wood);border-radius:12px;box-shadow:0 6px 18px #2a150840}
@@ -668,7 +670,7 @@ const M=()=>{const f=F();return f?(f.pages.find(p=>p.id===f.cp)||f.pages[0]||nul
 const inTrash=()=>S.cur==='trash';
 const find=id=>M().nodes.find(n=>n.id===id);
 const view=$('mmView'),world=$('mmWorld'),svg=$('mmEdges'),ic=$('mmInkC'),note=$('mmNote');
-let stripT,notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
+let tapEl=null,tapT=0,lastMoved=0,stripT,notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
 const ptrs=new Map();
 const hasAI=()=>!!(window.claude&&typeof window.claude.use==='function');
 function say(t,acts,keep){clearTimeout(noteT);note.textContent=t||'';
@@ -731,7 +733,7 @@ let delT;$('mmDel').onclick=()=>{const b=$('mmDel');
  else{b.dataset.sure='1';b.textContent='Tap again to delete';delT=setTimeout(()=>{b.textContent='Delete folder';delete b.dataset.sure},3500)}};
 /* ----- notes and links ----- */
 const fitTa=ta=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'};
-const typeIn=ta=>{ta.readOnly=false;ta.focus()};
+const typeIn=ta=>{ta.readOnly=false;ta.classList.add('ed');ta.focus()};
 function paintNode(n,el){el.style.left=n.x+'px';el.style.top=n.y+'px'}
 const ro=new ResizeObserver(()=>schedEdges());
 function mkNode(n){const el=document.createElement('div');el.className='mmn'+(n.key?' mmkey':'');el.dataset.id=n.id;
@@ -792,8 +794,12 @@ view.addEventListener('click',e=>{const b=e.target.closest('.mmh button');if(!b)
  else if(b.classList.contains('mmx'))delNode(n.id)});
 /* a note only opens its keyboard for a finger or mouse, so the pencil can write on it */
 view.addEventListener('mousedown',e=>{if(Date.now()-lastPen<500&&e.target.closest('textarea'))e.preventDefault()});
-view.addEventListener('focusin',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;if(inTrash()||Date.now()-lastPen<500){t.blur();return}t.readOnly=false});
-view.addEventListener('focusout',e=>{if(e.target.tagName==='TEXTAREA')e.target.readOnly=true});
+view.addEventListener('focusin',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;if(inTrash()||Date.now()-lastPen<500){t.blur();return}t.readOnly=false;t.classList.add('ed')});
+view.addEventListener('focusout',e=>{const t=e.target;if(t.tagName==='TEXTAREA'){t.readOnly=true;t.classList.remove('ed')}});
+/* the pencil never touches the text field, so nothing steals its strokes. A finger or mouse tap on a note opens it for typing */
+view.addEventListener('click',e=>{const el=tapEl,age=Date.now()-tapT;tapEl=null;if(!el||age>900||inTrash()||e.target.closest('button,textarea'))return;
+ if(Date.now()-lastPen<700||Date.now()-lastMoved<350||D)return;typeIn(el.querySelector('textarea'))});
+view.addEventListener('touchstart',e=>{const t=e.changedTouches&&e.changedTouches[0];if(t&&t.touchType==='stylus')e.preventDefault()},{passive:false});
 /* ----- pointers: pencil writes on a note, drags a note by its bar, or moves the map ----- */
 function startPinch(){const p=[...ptrs.values()];if(p.length<2)return;const v=M().v,mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
  D={type:'pinch',d0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,k0:v.k,w:toWorld(mx,my)}}
@@ -815,7 +821,8 @@ view.addEventListener('pointerdown',e=>{
   if(busy){say('Still reading your last writing. One second.');return}
   if(ink.length&&inkNode!==nodeEl.dataset.id){clearTimeout(convT);convert();return}
   e.preventDefault();clearTimeout(convT);if(last){last=null;say('')}inkNode=nodeEl.dataset.id;const[wx,wy]=toWorld(sx,sy);ink.push([[wx,wy]]);D={type:'ink',id:e.pointerId};drawInk();return}
- D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:false,t:Date.now()}});
+ tapEl=nodeEl&&!pen?nodeEl:null;tapT=Date.now();
+ D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:false,t:Date.now(),onNode:!!nodeEl}});
 view.addEventListener('pointermove',e=>{
  if(ptrs.has(e.pointerId)){const[x,y]=rel(e);ptrs.set(e.pointerId,{x,y})}
  if(!D)return;const v=M().v;
@@ -829,8 +836,8 @@ view.addEventListener('pointermove',e=>{
 function endPtr(e){ptrs.delete(e.pointerId);
  if(D&&D.type==='pinch'){if(ptrs.size<2){D=null;save()}return}
  if(!D||e.pointerId!==D.id)return;const d=D;D=null;
- if(d.type==='ink'){if(hasAI())convT=setTimeout(convert,2200);else{ink=[];inkNode=null;drawInk();if(!warned){warned=true;say('Turning handwriting into text needs Claude, so it only works on the Claude version of this page. You can still tap a note and type.')}}}
- else if(d.type==='pan'){if(!d.moved&&e.type==='pointerup'&&Date.now()-d.t<350){
+ if(d.type==='ink'){if(hasAI()){convT=setTimeout(convert,2200);say('Got your writing. I will read it when you pause.',null,true)}else{ink=[];inkNode=null;drawInk();if(!warned){warned=true;say('Turning handwriting into text needs Claude, so it only works on the Claude version of this page. You can still tap a note and type.')}}}
+ else if(d.type==='pan'){if(d.moved)lastMoved=Date.now();if(!d.onNode&&!d.moved&&e.type==='pointerup'&&Date.now()-d.t<350){
    const now=Date.now();if(now-lastTap.t<450&&Math.hypot(d.sx-lastTap.x,d.sy-lastTap.y)<30){const[x,y]=toWorld(d.sx,d.sy),[fx,fy]=freeSpot(x-130,y-20),[,el]=addNode(fx,fy,'');typeIn(el.querySelector('textarea'));lastTap={t:0,x:0,y:0}}
    else lastTap={t:now,x:d.sx,y:d.sy}}
   save()}
