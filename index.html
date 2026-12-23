@@ -118,19 +118,29 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 /* mind map */
 #pgMap{margin-top:-28px}
 .mmbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.mmbar button,.mmbar input,.mmnewf{font:inherit;padding:6px 12px;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px}
+.mmbar button,.mmbar input{font:inherit;padding:6px 12px;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px}
 .mmbar input{cursor:text;flex:1 1 140px;min-width:0}
 #mmNote{flex:1 1 220px;min-height:1.3em;color:var(--soft)}
 #mmNote button{margin-left:8px;min-height:30px;padding:2px 10px}
-.mmfolders{display:flex;gap:10px;align-items:center;overflow-x:auto;padding:6px 2px 8px;margin-top:8px}
-.mmf{display:flex;align-items:center;flex:none;border:2px solid var(--line);border-radius:14px;background:var(--paper);--fc:#888}
+.mmlay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start;margin-top:8px}
+.mmside{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mmsh{font-weight:700;color:var(--soft);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 4px}
+.mmfolders{display:flex;flex-direction:column;gap:6px;min-height:20px}
+.mmf{display:flex;align-items:center;border:2px solid transparent;border-radius:12px;background:none;--fc:#888}
 .mmf[aria-selected=true]{border-color:var(--fc);background:color-mix(in srgb,var(--fc) 15%,var(--paper))}
-.mmf .mmfb{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;padding:6px 4px 6px 12px;min-height:46px;cursor:pointer;white-space:nowrap}
-.mmf svg{width:28px;height:23px;color:var(--fc);flex:none}
-.mmf .cnt{color:var(--soft);font-weight:400}
-.mmf .mmfa{border:0;background:none;color:var(--fc);font:inherit;font-size:1.5rem;font-weight:700;line-height:1;min-width:42px;min-height:46px;cursor:pointer}
-.mmnewf{flex:none;white-space:nowrap}
-#mmStore{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden;background:var(--line);margin:0 2px 4px}
+.mmf .mmfb{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;padding:4px 4px 4px 8px;min-height:44px;cursor:pointer;text-align:left}
+.mmf .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mmf svg{width:26px;height:22px;color:var(--fc);flex:none}
+.mmf .cnt{color:var(--soft);font-weight:400;margin-left:auto;padding-left:6px}
+.mmf .mmfa{border:0;background:none;color:var(--fc);font:inherit;font-size:1.5rem;font-weight:700;line-height:1;min-width:42px;min-height:44px;cursor:pointer}
+.mmpend{border-color:var(--fc);padding-left:8px;gap:8px}
+.mmpend input{flex:1;min-width:0;font:inherit;font-weight:600;border:0;background:none;color:var(--ink);outline:none;min-height:44px}
+#mmNewF{width:100%;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-weight:600;padding:8px 12px;min-height:42px;cursor:pointer;text-align:left}
+#mmEmpty{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;min-height:300px;border:2px dashed var(--line);border-radius:12px;color:var(--soft);padding:20px}
+#mmEmpty[hidden]{display:none}
+#mmEmpty b{color:var(--ink);font-size:1.1rem}
+@media (max-width:720px){.mmlay{grid-template-columns:minmax(0,1fr)}.mmfolders{flex-direction:row;overflow-x:auto}.mmf{flex:none}.mmf .mmfb{flex:none}}
+#mmStore{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden;background:var(--line);margin:4px 2px}
 #mmStore span{flex:1 1 0;min-width:8px;background:var(--fc)}
 .mmsw{display:flex;gap:8px;align-items:center}
 .mmsw button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;background:var(--fc);border:3px solid var(--paper);box-shadow:0 0 0 2px transparent}
@@ -353,21 +363,32 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   </div>
   </div>
   <div id="pgMap" hidden>
-   <div class="mmfolders" id="mmFolders" role="tablist" aria-label="Folders"></div>
-   <div id="mmStore" role="img" aria-label="Notes in each folder"></div>
-   <div class="mmbar">
-    <input type="text" id="mmName" maxlength="30" aria-label="Folder name">
-    <span class="mmsw" id="mmSw"></span>
-    <button type="button" id="mmDel">Delete folder</button>
+   <div class="mmlay">
+    <aside class="mmside">
+     <div class="mmsh">Folders</div>
+     <div class="mmfolders" id="mmFolders" role="tablist" aria-label="Folders"></div>
+     <div id="mmStore" role="img" aria-label="Notes in each folder"></div>
+     <button type="button" id="mmNewF">+ New Folder</button>
+    </aside>
+    <div class="mmmain">
+     <div id="mmEmpty" hidden><b>No folders yet</b><span>Make a folder on the left, then add notes to it.</span></div>
+     <div id="mmBody">
+      <div class="mmbar">
+       <input type="text" id="mmName" maxlength="30" aria-label="Folder name">
+       <span class="mmsw" id="mmSw"></span>
+       <button type="button" id="mmDel">Delete folder</button>
+      </div>
+      <div class="mmbar">
+       <button type="button" id="mmAdd">+ Note</button>
+       <button type="button" id="mmZout" aria-label="Zoom out">&minus;</button>
+       <button type="button" id="mmZin" aria-label="Zoom in">+</button>
+       <span id="mmNote" role="status"></span>
+      </div>
+      <div id="mmView"><div id="mmWorld"><svg id="mmEdges" aria-hidden="true"></svg></div><canvas id="mmInkC" aria-hidden="true"></canvas></div>
+      <p class="mmhelp">Write on a note with the Apple Pencil and Claude types it out when you pause. Drag a note by its top bar, or drag empty space to move around. The + on a folder makes a note in it.</p>
+     </div>
+    </div>
    </div>
-   <div class="mmbar">
-    <button type="button" id="mmAdd">+ Note</button>
-    <button type="button" id="mmZout" aria-label="Zoom out">&minus;</button>
-    <button type="button" id="mmZin" aria-label="Zoom in">+</button>
-    <span id="mmNote" role="status"></span>
-   </div>
-   <div id="mmView"><div id="mmWorld"><svg id="mmEdges" aria-hidden="true"></svg></div><canvas id="mmInkC" aria-hidden="true"></canvas></div>
-   <p class="mmhelp">Write on a note with the Apple Pencil and Claude types it out when you pause. Drag a note by its top bar, or drag empty space to move around. The + on a folder makes a note in it.</p>
   </div>
   <div id="pgHabit" hidden>
   <div class="habit-grid">
@@ -611,21 +632,24 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 function blank(id,name,ci,seed){const m={id,name,ci,v:{x:40,y:40,k:1},nodes:[],edges:[]};
  if(seed)m.nodes.push({id:uid(),x:120,y:100,t:'Welcome\nWrite here with your Apple Pencil, or tap and type.'});return m}
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!(S&&Array.isArray(S.maps)&&S.maps.length&&S.maps.every(m=>m&&m.v&&Array.isArray(m.nodes)&&Array.isArray(m.edges))))S={cur:'m1',maps:[blank('m1','Notes',3,true)]};
+if(!(S&&Array.isArray(S.maps)&&S.maps.every(m=>m&&m.v&&Array.isArray(m.nodes)&&Array.isArray(m.edges))))S={cur:null,maps:[]};
 S.maps.forEach((m,i)=>{if(!Number.isInteger(m.ci)||m.ci<0||m.ci>=COL.length)m.ci=i%COL.length;if(m.name==='My first map')m.name='Notes'});
+/* the folder that used to be made for you is dropped if nothing in it was touched */
+if(S.maps.length===1&&S.maps[0].name==='Notes'&&S.maps[0].edges.length===0&&(S.maps[0].nodes.length===0||(S.maps[0].nodes.length===1&&/^(Welcome|Main idea)\n/.test(S.maps[0].nodes[0].t||''))))S.maps=[];
+if(!S.maps.some(m=>m.id===S.cur))S.cur=S.maps[0]?S.maps[0].id:null;
 let saveT;const flush=()=>{clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};const save=()=>{clearTimeout(saveT);saveT=setTimeout(flush,250)};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-const M=()=>S.maps.find(m=>m.id===S.cur)||S.maps[0];
+const M=()=>S.maps.find(m=>m.id===S.cur)||S.maps[0]||null;
 const find=id=>M().nodes.find(n=>n.id===id);
 const view=$('mmView'),world=$('mmWorld'),svg=$('mmEdges'),ic=$('mmInkC'),note=$('mmNote');
-let notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
+let pendF=false,notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
 const ptrs=new Map();
 const hasAI=()=>!!(window.claude&&typeof window.claude.use==='function');
 function say(t,acts,keep){clearTimeout(noteT);note.textContent=t||'';
  (acts||[]).forEach(([l,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{note.textContent='';fn()};note.appendChild(b)});
  if(t&&!keep)noteT=setTimeout(()=>{note.textContent=''},7000)}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function applyView(){const v=M().v;world.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.k})`;
+function applyView(){if(!M())return;const v=M().v;world.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.k})`;
  view.style.backgroundSize=`${28*v.k}px ${28*v.k}px`;view.style.backgroundPosition=`${v.x}px ${v.y}px`;drawInk()}
 const toWorld=(sx,sy)=>{const v=M().v;return[(sx-v.x)/v.k,(sy-v.y)/v.k]};
 const rel=e=>{const r=view.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -638,21 +662,26 @@ function renderStrip(){const box=$('mmFolders');box.textContent='';
   b.querySelector('.nm').textContent=m.name||'Untitled';b.querySelector('.cnt').textContent=m.nodes.length;
   const a=document.createElement('button');a.type='button';a.className='mmfa';a.textContent='+';a.setAttribute('aria-label','New note in '+(m.name||'folder'));a.dataset.add=m.id;b.dataset.pick=m.id;
   f.append(b,a);box.appendChild(f)});
- const nf=document.createElement('button');nf.type='button';nf.className='mmnewf';nf.id='mmNewF';nf.textContent='+ Folder';box.appendChild(nf);
+ if(pendF){const f=document.createElement('div');f.className='mmf mmpend';f.style.setProperty('--fc',COL[S.maps.length%COL.length]);f.innerHTML=FOLDER+'<input type="text" maxlength="30" placeholder="Folder name" aria-label="New folder name">';
+  const inp=f.querySelector('input');let done=false;
+  const fin=ok=>{if(done)return;done=true;pendF=false;const nm=inp.value.trim();
+   if(ok&&nm){const m=blank(uid(),nm,S.maps.length%COL.length,false);S.maps.push(m);switchTo(m.id)}else renderStrip()};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true);
+  box.appendChild(f);inp.focus()}
  const st=$('mmStore');st.textContent='';S.maps.forEach(m=>{const s=document.createElement('span');s.style.setProperty('--fc',COL[m.ci]);s.style.flexGrow=String(Math.max(m.nodes.length,.3));s.title=(m.name||'Untitled')+': '+m.nodes.length;st.appendChild(s)})}
-function renderSettings(){const m=M();$('mmName').value=m.name;const sw=$('mmSw');sw.textContent='';
+function renderSettings(){const m=M();if(!m)return;$('mmName').value=m.name;const sw=$('mmSw');sw.textContent='';
  COL.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--fc',c);b.setAttribute('aria-label',CN[i]);b.setAttribute('aria-pressed',String(m.ci===i));b.dataset.ci=i;sw.appendChild(b)});
  world.style.setProperty('--c',COL[m.ci])}
 $('mmSw').onclick=e=>{const b=e.target.closest('[data-ci]');if(!b)return;M().ci=+b.dataset.ci;renderSettings();renderStrip();edges();save()};
+$('mmNewF').onclick=()=>{if(pendF)return;pendF=true;renderStrip()};
 $('mmFolders').onclick=e=>{const a=e.target.closest('[data-add]'),p=e.target.closest('[data-pick]');
- if(e.target.closest('#mmNewF')){const m=blank(uid(),'Folder '+(S.maps.length+1),S.maps.length%COL.length,false);S.maps.push(m);switchTo(m.id);$('mmName').focus();$('mmName').select();return}
  if(a){if(a.dataset.add!==S.cur)switchTo(a.dataset.add);newNote()}
  else if(p&&p.dataset.pick!==S.cur)switchTo(p.dataset.pick)};
-function switchTo(id){ink=[];inkNode=null;clearTimeout(convT);endLink();S.cur=id;build();save()}
+function switchTo(id){ink=[];inkNode=null;clearTimeout(convT);endLink();S.cur=id;pendF=false;build();save()}
 $('mmName').oninput=()=>{M().name=$('mmName').value;renderStrip();save()};
 let delT;$('mmDel').onclick=()=>{const b=$('mmDel');
  if(b.dataset.sure){clearTimeout(delT);b.textContent='Delete folder';delete b.dataset.sure;
-  S.maps=S.maps.filter(m=>m.id!==S.cur);if(!S.maps.length)S.maps.push(blank(uid(),'Notes',3,false));switchTo(S.maps[0].id)}
+  S.maps=S.maps.filter(m=>m.id!==S.cur);switchTo(S.maps[0]?S.maps[0].id:null)}
  else{b.dataset.sure='1';b.textContent='Tap again to delete';delT=setTimeout(()=>{b.textContent='Delete folder';delete b.dataset.sure},3500)}};
 /* ----- notes and links ----- */
 const fitTa=ta=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'};
@@ -675,7 +704,8 @@ function edges(){const m=M(),col=COL[m.ci];let h='';
   h+=`<path d="${p}" stroke="${col}"/>`});
  svg.innerHTML=h}
 function build(){world.querySelectorAll('.mmn').forEach(e=>{ro.unobserve(e);e.remove()});notes={};
- renderSettings();M().nodes.forEach(mkNode);applyView();edges();renderStrip();syncInk()}
+ const m=M();$('mmBody').hidden=!m;$('mmEmpty').hidden=!!m;renderStrip();if(!m){syncInk();return}
+ renderSettings();m.nodes.forEach(mkNode);applyView();edges();syncInk()}
 function addNode(x,y,t,from){const n={id:uid(),x:Math.round(x),y:Math.round(y),t:t||''};
  M().nodes.push(n);if(from)M().edges.push([from.id,n.id]);const el=mkNode(n);edges();renderStrip();save();return[n,el]}
 function freeSpot(x,y){const m=M();let g=0;while(g++<40&&m.nodes.some(n=>Math.abs(n.x-x)<40&&Math.abs(n.y-y)<40)){x+=36;y+=36}return[x,y]}
@@ -745,7 +775,7 @@ function strokePath(ctx,pts,f){ctx.beginPath();const P=pts.map(f);ctx.moveTo(P[0
  if(P.length===1)ctx.lineTo(P[0][0]+.01,P[0][1]);
  for(let i=1;i<P.length-1;i++){const mx=(P[i][0]+P[i+1][0])/2,my=(P[i][1]+P[i+1][1])/2;ctx.quadraticCurveTo(P[i][0],P[i][1],mx,my)}
  if(P.length>1)ctx.lineTo(P[P.length-1][0],P[P.length-1][1]);ctx.stroke()}
-function drawInk(){const dpr=window.devicePixelRatio||1,w=view.clientWidth,h=view.clientHeight;if(!w)return;
+function drawInk(){const dpr=window.devicePixelRatio||1,w=view.clientWidth,h=view.clientHeight;if(!w||!M())return;
  if(ic.width!==Math.round(w*dpr)||ic.height!==Math.round(h*dpr)){ic.width=Math.round(w*dpr);ic.height=Math.round(h*dpr)}
  const c=ic.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);if(!ink.length)return;
  const v=M().v;c.lineCap='round';c.lineJoin='round';c.lineWidth=2.8;c.globalAlpha=busy?.4:1;
@@ -779,7 +809,7 @@ $('mmZin').onclick=()=>zoomAt(view.clientWidth/2,view.clientHeight/2,M().v.k*1.2
 $('mmZout').onclick=()=>zoomAt(view.clientWidth/2,view.clientHeight/2,M().v.k/1.25);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')endLink()});
 window.addEventListener('resize',()=>{if(!$('pgMap').hidden)drawInk()});
-window.mmShow=()=>{requestAnimationFrame(()=>{world.querySelectorAll('textarea').forEach(fitTa);edges();applyView()})};
+window.mmShow=()=>{requestAnimationFrame(()=>{if(!M())return;world.querySelectorAll('textarea').forEach(fitTa);edges();applyView()})};
 build();
 })();
 
