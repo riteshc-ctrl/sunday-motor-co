@@ -120,9 +120,10 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 .mmbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .mmbar button,.mmbar input{font:inherit;padding:6px 12px;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px}
 .mmbar input{cursor:text;flex:1 1 140px;min-width:0}
-#mmTools{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.mmwrap{position:relative}
+#mmTools{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:5px;background:var(--paper);border:2px solid var(--wood);border-radius:999px;box-shadow:0 6px 18px #2a150840}
 #mmTools[hidden]{display:none}
-#mmTools button{display:flex;align-items:center;gap:7px;font:inherit;font-weight:600;padding:6px 14px;border:2px solid var(--wood);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer;min-height:42px}
+#mmTools button{display:flex;align-items:center;gap:7px;font:inherit;font-weight:600;padding:6px 14px;border:0;border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;min-height:42px}
 #mmTools button svg{width:20px;height:20px;flex:none}
 #mmTools button[aria-pressed=true]{background:var(--wood);color:#fff9ee}
 #mmNote{min-height:1.3em;color:var(--soft);margin:0 0 6px}
@@ -160,6 +161,7 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 #mmEmpty{display:flex;margin-top:8px;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;min-height:300px;border:2px dashed var(--line);border-radius:12px;color:var(--soft);padding:20px}
 #mmEmpty[hidden]{display:none}
 #mmEmpty b{color:var(--ink);font-size:1.1rem}
+@media (max-width:520px){#mmTools button{padding:6px 11px;font-size:0}#mmTools button svg{width:24px;height:24px}}
 @media (max-width:720px){.mmlay{grid-template-columns:minmax(0,1fr)}.mmfolders{flex-direction:row;overflow-x:auto}.mmf{flex:none}.mmf .mmfb{flex:none}.mmnl{max-height:220px}}
 #mmView{position:relative;height:min(72vh,680px);min-height:380px;overflow:hidden;border:2px solid var(--wood);border-radius:12px;background-color:var(--wall);background-image:radial-gradient(circle,var(--line) 1.3px,transparent 1.6px);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 #mmWorld{position:absolute;left:0;top:0;transform-origin:0 0;--c:var(--wood)}
@@ -413,8 +415,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
         <button type="button" id="mmZout" aria-label="Zoom out">&minus;</button>
         <button type="button" id="mmZin" aria-label="Zoom in">+</button>
        </div>
-       <div id="mmTools" role="toolbar" aria-label="Drawing tools"><button type="button" data-tool="pen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l1.6 1.6a2 2 0 0 1 0 2.8L8.6 20.8z" fill="currentColor"/></svg>Pencil</button><button type="button" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3.6l5.2 5.2a2 2 0 0 1 0 2.8L11 21H6l-3-3a2 2 0 0 1 0-2.8l9.4-9.4a2 2 0 0 1 2.8 0zM6.4 17.6L9 20.2" fill="currentColor"/></svg>Eraser</button><button type="button" data-tool="hl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5l6 6-8 8-6-6zM5.5 12.5l6 6-2.6 2.6H4.5v-3.6zM3 22h8" fill="currentColor"/></svg>Highlighter</button></div>
-       <div id="mmView"><div id="mmWorld"><svg id="mmEdges" aria-hidden="true"></svg></div></div>
+       
+       <div class="mmwrap"><div id="mmView"><div id="mmWorld"><svg id="mmEdges" aria-hidden="true"></svg></div></div><div id="mmTools" role="toolbar" aria-label="Drawing tools"><button type="button" data-tool="pen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l1.6 1.6a2 2 0 0 1 0 2.8L8.6 20.8z" fill="currentColor"/></svg>Pencil</button><button type="button" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3.6l5.2 5.2a2 2 0 0 1 0 2.8L11 21H6l-3-3a2 2 0 0 1 0-2.8l9.4-9.4a2 2 0 0 1 2.8 0zM6.4 17.6L9 20.2" fill="currentColor"/></svg>Eraser</button><button type="button" data-tool="hl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5l6 6-8 8-6-6zM5.5 12.5l6 6-2.6 2.6H4.5v-3.6zM3 22h8" fill="currentColor"/></svg>Highlighter</button></div></div>
       </div>
      </div>
      <div id="mmEmpty" hidden><b></b><span></span></div>
