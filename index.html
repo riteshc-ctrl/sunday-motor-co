@@ -162,7 +162,8 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 #mmEdges path{stroke:var(--wood);fill:none;stroke-width:3.5;stroke-linecap:round;opacity:.85}
 #mmInkC{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mmn{position:absolute;width:260px;box-sizing:border-box;background:var(--paper);border:2px solid var(--c);border-radius:12px;box-shadow:0 4px 12px #2a150826}
-.mmn textarea.ed{pointer-events:auto}
+.mmn textarea.ed,#mmView.noai .mmn textarea{pointer-events:auto}
+.mmn.flash{outline:4px solid var(--honey);outline-offset:3px}
 .mmn.mmkey{border-width:3px}
 #mmView.trash{cursor:default}
 #mmView.trash .mmh button{display:none}
@@ -668,7 +669,7 @@ const M=()=>{const f=F();return f?(f.pages.find(p=>p.id===f.cp)||f.pages[0]||nul
 const inTrash=()=>S.cur==='trash';
 const find=id=>M().nodes.find(n=>n.id===id);
 const view=$('mmView'),world=$('mmWorld'),svg=$('mmEdges'),ic=$('mmInkC'),note=$('mmNote');
-let tapEl=null,tapT=0,lastMoved=0,stripT,notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
+let ai=null,tapEl=null,tapT=0,lastMoved=0,stripT,notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
 const ptrs=new Map();
 const hasAI=()=>!!(window.claude&&typeof window.claude.use==='function');
 function say(t,acts,keep){clearTimeout(noteT);note.textContent=t||'';
@@ -736,7 +737,7 @@ function paintNode(n,el){el.style.left=n.x+'px';el.style.top=n.y+'px'}
 const ro=new ResizeObserver(()=>schedEdges());
 function mkNode(n){const el=document.createElement('div');el.className='mmn'+(n.key?' mmkey':'');el.dataset.id=n.id;
  el.innerHTML='<div class="mmh"><span class="mmgrip" role="img" aria-label="Drag to move">\u2807\u2807\u2807</span><button type="button" class="mml" aria-label="Link to another note">\u2933</button><button type="button" class="mmk" aria-label="Add a connected note">+</button><button type="button" class="mmx" aria-label="Delete note">\u2715</button></div><textarea rows="1" readonly aria-label="Note text" placeholder="Write here with your pencil, or tap to type"></textarea>';
- const ta=el.querySelector('textarea');ta.value=n.t||'';if(n.key)ta.placeholder='Key concept';
+ const ta=el.querySelector('textarea');ta.value=n.t||'';if(n.key)ta.placeholder='Key concept';if(ai===false)ta.readOnly=false;
  ta.addEventListener('input',()=>{n.t=ta.value;fitTa(ta);save();clearTimeout(stripT);stripT=setTimeout(renderStrip,300)});
  paintNode(n,el);world.appendChild(el);notes[n.id]=el;ro.observe(el);fitTa(ta);return el}
 function schedEdges(){if(rafE)return;rafE=requestAnimationFrame(()=>{rafE=0;edges()})}
@@ -793,7 +794,7 @@ view.addEventListener('click',e=>{const b=e.target.closest('.mmh button');if(!b)
 /* a note only opens its keyboard for a finger or mouse, so the pencil can write on it */
 view.addEventListener('mousedown',e=>{if(Date.now()-lastPen<500&&e.target.closest('textarea'))e.preventDefault()});
 view.addEventListener('focusin',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;if(inTrash()||Date.now()-lastPen<500){t.blur();return}t.readOnly=false;t.classList.add('ed')});
-view.addEventListener('focusout',e=>{const t=e.target;if(t.tagName==='TEXTAREA'){t.readOnly=true;t.classList.remove('ed')}});
+view.addEventListener('focusout',e=>{const t=e.target;if(t.tagName==='TEXTAREA'){t.readOnly=ai!==false;t.classList.remove('ed')}});
 /* the pencil never touches the text field, so nothing steals its strokes. A finger or mouse tap on a note opens it for typing */
 view.addEventListener('click',e=>{const el=tapEl,age=Date.now()-tapT;tapEl=null;if(!el||age>900||inTrash()||e.target.closest('button,textarea'))return;
  if(Date.now()-lastPen<700||Date.now()-lastMoved<350||D)return;typeIn(el.querySelector('textarea'))});
@@ -807,6 +808,7 @@ view.addEventListener('pointerdown',e=>{
  if(linkFrom&&nodeEl&&nodeEl.dataset.id!==linkFrom){toggleEdge(linkFrom,nodeEl.dataset.id);e.preventDefault();return}
  if(linkFrom&&!nodeEl)endLink();
  if(pen)lastPen=Date.now();
+ if(pen&&ai===false&&t.closest('textarea')&&!inTrash())return;
  if(t.closest('textarea')&&!pen){if(!inTrash())t.closest('textarea').readOnly=false;return}
  if(e.pointerType==='touch'){if(Date.now()-lastPen<1500)return;const[x,y]=rel(e);ptrs.set(e.pointerId,{x,y})}
  const[sx,sy]=rel(e),v=M().v;
@@ -815,10 +817,9 @@ view.addEventListener('pointerdown',e=>{
  if(ptrs.size===2){startPinch();return}
  if(inTrash()){D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:true,t:0};return}
  if(nodeEl&&t.closest('.mmh')){const n=find(nodeEl.dataset.id);D={type:'node',id:e.pointerId,n,el:nodeEl,sx,sy,nx:n.x,ny:n.y};e.preventDefault();return}
- if(pen&&nodeEl){
+ if(pen&&ai!==false){
   if(busy){say('Still reading your last writing. One second.');return}
-  if(ink.length&&inkNode!==nodeEl.dataset.id){clearTimeout(convT);convert();return}
-  e.preventDefault();clearTimeout(convT);if(last){last=null;say('')}inkNode=nodeEl.dataset.id;const[wx,wy]=toWorld(sx,sy);ink.push([[wx,wy]]);D={type:'ink',id:e.pointerId};drawInk();return}
+  e.preventDefault();clearTimeout(convT);if(last){last=null;say('')}const[wx,wy]=toWorld(sx,sy);ink.push([[wx,wy]]);D={type:'ink',id:e.pointerId};drawInk();return}
  tapEl=nodeEl&&!pen?nodeEl:null;tapT=Date.now();
  D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:false,t:Date.now(),onNode:!!nodeEl}});
 view.addEventListener('pointermove',e=>{
@@ -834,7 +835,9 @@ view.addEventListener('pointermove',e=>{
 function endPtr(e){ptrs.delete(e.pointerId);
  if(D&&D.type==='pinch'){if(ptrs.size<2){D=null;save()}return}
  if(!D||e.pointerId!==D.id)return;const d=D;D=null;
- if(d.type==='ink'){if(hasAI()){convT=setTimeout(convert,2200);say('Got your writing. I will read it when you pause.',null,true)}else{ink=[];inkNode=null;drawInk();if(!warned){warned=true;say('Turning handwriting into text needs Claude, so it only works on the Claude version of this page. You can still tap a note and type.')}}}
+ if(d.type==='ink'){const st=ink[ink.length-1]||[];let len=0;for(let q=1;q<st.length;q++)len+=Math.hypot(st[q][0]-st[q-1][0],st[q][1]-st[q-1][1]);
+  if(len*M().v.k<8)ink.pop();
+  if(ink.length){convT=setTimeout(convert,2200);say('Got your writing. I will read it when you pause.',null,true)}else say('');drawInk()}
  else if(d.type==='pan'){if(d.moved)lastMoved=Date.now();if(!d.onNode&&!d.moved&&e.type==='pointerup'&&Date.now()-d.t<350){
    const now=Date.now();if(now-lastTap.t<450&&Math.hypot(d.sx-lastTap.x,d.sy-lastTap.y)<30){const[x,y]=toWorld(d.sx,d.sy),[fx,fy]=freeSpot(x-130,y-20),[,el]=addNode(fx,fy,'');typeIn(el.querySelector('textarea'));lastTap={t:0,x:0,y:0}}
    else lastTap={t:now,x:d.sx,y:d.sy}}
@@ -863,6 +866,8 @@ function inkBlob(){const b=bbox(),pad=40,W=b.x1-b.x0+pad*2,H=b.y1-b.y0+pad*2,f=M
  return new Promise((ok,no)=>cv.toBlob(bl=>bl?ok(bl):no(new Error('Could not make the picture')),'image/jpeg',.92))}
 function syncInk(){drawInk()}
 const PROMPT='This picture is handwriting from a student\'s notes, written quickly with a stylus on a tablet. Transcribe exactly what is written, word for word, like a careful person reading over their shoulder. Do not paraphrase, summarize, finish sentences, or swap in words you think fit better. If a word is unclear, pick the closest word that matches the letter shapes; the topic below can help. Each handwritten line is one line of output; turn bullets or dashes into "- ". Write maths in plain text such as x^2, 3/4, <=. No explanations, no markdown. If there is no readable writing, reply with exactly NONE. Reply with the typed text only.';
+function nearest(b){const m=M();let best=null,bs=1e18;const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
+ m.nodes.forEach(n=>{const el=notes[n.id];if(!el)return;const w=el.offsetWidth,h=el.offsetHeight,dx=Math.max(n.x-b.x1,0,b.x0-(n.x+w)),dy=Math.max(n.y-b.y1,0,b.y0-(n.y+h)),sc=Math.hypot(dx,dy)*1000+Math.hypot(cx-(n.x+w/2),cy-(n.y+h/2));if(sc<bs){bs=sc;best=n}});return best}
 function promptFor(){const f=F(),k=keyNode(),kt=k?lines(k.t)[0]:'';let c='';if(f&&f.name&&!inTrash())c+='\nTopic hint: folder "'+f.name+'"';if(kt)c+=(c?', ':'\nTopic hint: ')+'key concept "'+kt+'"';return PROMPT+c}
 let last=null;
 function setNoteText(n,t){n.t=t;const el=notes[n.id];if(el){const ta=el.querySelector('textarea');ta.value=t;fitTa(ta);schedEdges()}renderStrip();save()}
@@ -875,13 +880,13 @@ async function convert(tier){tier=typeof tier==='string'?tier:'default';
   const blob=await inkBlob(),r=await sample(promptFor(),{images:[blob],modelTier:tier,cache:false});
   let txt=String(r&&r.text||'').replace(/^```[a-z]*\n?|```$/gi,'').trim();
   if(!txt||/^none\.?$/i.test(txt)){say('I could not find any words in that.',[['Try again',()=>convert(tier)],['Discard',discard]],true);return}
-  const tg=find(inkNode);
+  const bb=bbox(),tg=nearest(bb);
   if(tg&&notes[tg.id]){const before=tg.t||'',strokes=ink.map(x=>x.slice()),id=tg.id;
    setNoteText(tg,(before?before.replace(/\s+$/,'')+'\n':'')+txt);
    last={id,before,strokes};
-   ink=[];inkNode=null;save();
-   say('Written.',[['Read again',()=>{const l=last;if(!l||!find(l.id))return;setNoteText(find(l.id),l.before);ink=l.strokes;inkNode=l.id;last=null;convert('complex')}],['Undo',()=>{const l=last;if(l&&find(l.id))setNoteText(find(l.id),l.before);last=null;say('Removed.')}]],true)}
-  else{ink=[];inkNode=null;save()}}
+   ink=[];save();showNode(tg);const fe=notes[tg.id];fe.classList.add('flash');setTimeout(()=>fe.classList.remove('flash'),1500);
+   say('Written.',[['Read again',()=>{const l=last;if(!l||!find(l.id))return;setNoteText(find(l.id),l.before);ink=l.strokes;last=null;convert('complex')}],['Undo',()=>{const l=last;if(l&&find(l.id))setNoteText(find(l.id),l.before);last=null;say('Removed.')}]],true)}
+  else{const[fx,fy]=freeSpot(bb.x0,bb.y0),[nn]=addNode(fx,fy,txt);last={id:nn.id,before:'',strokes:ink.map(x=>x.slice())};ink=[];save();say('Written in a new box.')}}
  catch(err){const c=err&&err.code;
   say(c==='not_granted'?'Claude was not allowed to read your writing.':c==='rate_limited'?'Too many reads at once. Wait a few seconds.':c==='unavailable'?'Handwriting reading is not available here.':'Could not read that ('+(err&&err.message?err.message:c||'unknown error')+').',[['Try again',convert],['Discard',discard]],true)}
  finally{busy=false;drawInk()}}
@@ -890,8 +895,12 @@ $('mmZin').onclick=()=>zoomAt(view.clientWidth/2,view.clientHeight/2,M().v.k*1.2
 $('mmZout').onclick=()=>zoomAt(view.clientWidth/2,view.clientHeight/2,M().v.k/1.25);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')endLink()});
 window.addEventListener('resize',()=>{if(!$('pgMap').hidden)drawInk()});
-window.mmShow=()=>{requestAnimationFrame(()=>{if(!M())return;world.querySelectorAll('textarea').forEach(fitTa);edges();applyView()})};
-build();
+function applyAI(){view.classList.toggle('noai',ai===false);world.querySelectorAll('textarea').forEach(t=>{t.readOnly=ai!==false});
+ if(ai===false&&!warned&&!$('pgMap').hidden){warned=true;say('Claude cannot read ink here, so open this page from Claude to turn handwriting into text. Meanwhile iPad Scribble works: write right on a note.',null,true)}}
+function checkAI(){if(!hasAI()){ai=false;applyAI();return}
+ Promise.resolve().then(()=>window.claude.use('sample')).then(x=>{ai=!!x;applyAI()},()=>{ai=false;applyAI()})}
+window.mmShow=()=>{applyAI();requestAnimationFrame(()=>{if(!M())return;world.querySelectorAll('textarea').forEach(fitTa);edges();applyView()})};
+build();checkAI();
 })();
 
 /* ---------- the Appetizer: one timer that counts down from an end time ---------- */
