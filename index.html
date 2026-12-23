@@ -182,8 +182,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #panel .pick span{padding:6px 11px;font-size:.85rem;white-space:nowrap}
 #panel .slot button{padding:7px 16px;font-size:.9rem;white-space:nowrap}
 #habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}#habitSet:has(#repCustom:not([hidden])){flex-wrap:wrap}
-.timew{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.85rem;color:var(--soft);white-space:nowrap}.timew input{background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:5px 8px;font:inherit;min-width:0;width:118px}
-#itemSet{flex-wrap:wrap}
+.timew{margin-inline:auto;display:flex;align-items:center;gap:6px;font-weight:800;font-size:.85rem;color:var(--soft);white-space:nowrap}.timew input{background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:5px 8px;font:inherit;min-width:0;width:118px}
+#itemSet{flex-wrap:wrap}#itemSet:has(.timew:not([hidden])) .slot{margin-left:0}
 .phint{margin:0;color:var(--soft);font-size:.85rem;flex:1}
 #taskForm{flex-direction:column;align-items:stretch}#taskForm #taskText{flex:none;width:100%}#habits{min-width:0}
 .habit-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;align-items:start;margin-top:6px}
@@ -295,7 +295,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
       <label class="pick" style="--c:var(--med)"><input type="radio" name="diff" value="2" id="d2" checked><span>Medium</span></label>
       <label class="pick" style="--c:var(--hard)"><input type="radio" name="diff" value="3" id="d3"><span>Hard</span></label>
      </fieldset>
-     <label class="timew" id="itimeWrap" hidden>Due at <input type="time" id="itime" aria-label="Due time, optional"></label>
+     <label class="timew" id="itimeWrap" hidden>Due at <input type="time" id="itime" value="08:00" aria-label="Due time"></label>
      <span class="slot" id="itemSlot"></span>
     </div>
     <div class="prow" id="habitSet" hidden>
@@ -541,7 +541,7 @@ $('taskForm').onsubmit=e=>{e.preventDefault();
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
   $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
- else if(kind==='item'){const d=selected,k=$('ikind').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+document.querySelector('[name=diff]:checked').value,...($('itime').value?{time:$('itime').value}:{})}:{})});$('itime').value=''}
+ else if(kind==='item'){const d=selected,k=$('ikind').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+document.querySelector('[name=diff]:checked').value,...($('itime').value?{time:$('itime').value}:{})}:{})});$('itime').value='08:00'}
 ;};
 function pickDay(k){selected=k;renderCalendar();renderMode()}
 $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dataset.day);$('grid').querySelector(`[data-day="${selected}"]`).focus({preventScroll:true})}};
