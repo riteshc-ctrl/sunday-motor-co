@@ -162,7 +162,7 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 #mmEdges path{stroke:var(--wood);fill:none;stroke-width:3.5;stroke-linecap:round;opacity:.85}
 #mmInkC{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mmn{position:absolute;width:260px;box-sizing:border-box;background:var(--paper);border:2px solid var(--c);border-radius:12px;box-shadow:0 4px 12px #2a150826}
-.mmn.key{border-width:3px}
+.mmn.mmkey{border-width:3px}
 #mmView.trash{cursor:default}
 #mmView.trash .mmh button{display:none}
 #mmView.trash .mmgrip{cursor:default}
@@ -398,11 +398,12 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
       <div id="mmNote" role="status"></div>
       <div id="mmCanvas">
        <div class="mmbar">
+        <button type="button" id="mmAddB">+ Add to map</button>
         <button type="button" id="mmZout" aria-label="Zoom out">&minus;</button>
         <button type="button" id="mmZin" aria-label="Zoom in">+</button>
        </div>
        <div id="mmView"><div id="mmWorld"><svg id="mmEdges" aria-hidden="true"></svg></div><canvas id="mmInkC" aria-hidden="true"></canvas></div>
-       <p class="mmhelp">+ New Note opens a writing space with the key concept in the middle and boxes all around it. Write on a box with the Apple Pencil and Claude types it out when you pause. Drag a box by its top bar, or drag empty space to move around.</p>
+       <p class="mmhelp">+ New Note opens a writing space with the key concept in the middle. Press + Add to map, or the + on a box, to grow notes out from it. Write on a box with the Apple Pencil and Claude types it out when you pause. Drag a box by its top bar, or drag empty space to move around.</p>
       </div>
      </div>
      <div id="mmEmpty" hidden><b></b><span></span></div>
@@ -708,7 +709,7 @@ $('mmRest').onclick=()=>{const p=M();if(!p||!inTrash())return;const fr=p.from||{
  let g=S.maps.find(m=>m.id===fr.id);if(!g){g=blank(fr.id,fr.name||'Restored');S.maps.push(g)}
  S.trash.pages=S.trash.pages.filter(x=>x!==p);delete p.from;g.pages.unshift(p);g.cp=p.id;switchTo(g.id);say('Restored to '+(g.name||'its folder')+'.')};
 function renderSettings(){const f=F();if(!f)return;const t=inTrash();$('mmName').value=f.name;$('mmName').disabled=t;
- $('mmNewN').hidden=t;$('mmDel').hidden=t;$('mmRest').hidden=!(t&&M())}
+ $('mmNewN').hidden=t;$('mmDel').hidden=t;$('mmAddB').hidden=t;$('mmRest').hidden=!(t&&M())}
 /* a new folder only needs a name */
 function hidePend(){const p=$('mmPend');p.hidden=true;p.textContent=''}
 function showPend(){const p=$('mmPend');p.textContent='';p.hidden=false;
@@ -733,7 +734,7 @@ const fitTa=ta=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'
 const typeIn=ta=>{ta.readOnly=false;ta.focus()};
 function paintNode(n,el){el.style.left=n.x+'px';el.style.top=n.y+'px'}
 const ro=new ResizeObserver(()=>schedEdges());
-function mkNode(n){const el=document.createElement('div');el.className='mmn'+(n.key?' key':'');el.dataset.id=n.id;
+function mkNode(n){const el=document.createElement('div');el.className='mmn'+(n.key?' mmkey':'');el.dataset.id=n.id;
  el.innerHTML='<div class="mmh"><span class="mmgrip" role="img" aria-label="Drag to move">\u2807\u2807\u2807</span><button type="button" class="mml" aria-label="Link to another note">\u2933</button><button type="button" class="mmk" aria-label="Add a connected note">+</button><button type="button" class="mmx" aria-label="Delete note">\u2715</button></div><textarea rows="1" readonly aria-label="Note text" placeholder="Write here with your pencil, or tap to type"></textarea>';
  const ta=el.querySelector('textarea');ta.value=n.t||'';if(n.key)ta.placeholder='Key concept';
  ta.addEventListener('input',()=>{n.t=ta.value;fitTa(ta);save();clearTimeout(stripT);stripT=setTimeout(renderStrip,300)});
@@ -758,14 +759,24 @@ function build(){world.querySelectorAll('.mmn').forEach(e=>{ro.unobserve(e);e.re
 function addNode(x,y,t,from){const n={id:uid(),x:Math.round(x),y:Math.round(y),t:t||''};
  M().nodes.push(n);if(from)M().edges.push([from.id,n.id]);const el=mkNode(n);edges();renderStrip();save();return[n,el]}
 function freeSpot(x,y){const m=M();let g=0;while(g++<40&&m.nodes.some(n=>Math.abs(n.x-x)<40&&Math.abs(n.y-y)<40)){x+=36;y+=36}return[x,y]}
-/* + New Note: a fresh writing space with the key concept in the middle and boxes all around it */
+/* + New Note: a fresh writing space with just the key concept in the middle; more notes grow out of it */
+const RING=[[520,0],[260,346],[-260,346],[-520,0],[-260,-346],[260,-346]];
+function ringSpot(par,i){const[dx,dy]=RING[i%6],f=1+Math.floor(i/6)*.7;return[par.x+dx*f,par.y+dy*f]}
+function keyNode(){const m=M();return m&&(m.nodes.find(n=>n.key)||m.nodes[0])}
+function fitAll(){const m=M();if(!m||!m.nodes.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ m.nodes.forEach(n=>{const el=notes[n.id];x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+(el?el.offsetWidth:260));y1=Math.max(y1,n.y+(el?el.offsetHeight:240))});
+ const W=view.clientWidth,H=view.clientHeight,k=clamp(Math.min((W-50)/(x1-x0),(H-50)/(y1-y0)),.25,1);
+ m.v={k,x:(W-(x1-x0)*k)/2-x0*k,y:(H-(y1-y0)*k)/2-y0*k};applyView();save()}
+/* a new box that lands off screen zooms the map out just enough to show everything */
+function showNode(n){const el=notes[n.id],v=M().v;if(!el)return;const x=n.x*v.k+v.x,y=n.y*v.k+v.y,w=el.offsetWidth*v.k,h=el.offsetHeight*v.k;
+ if(x<0||y<0||x+w>view.clientWidth||y+h>view.clientHeight)fitAll()}
+function addToMap(){const m=M(),k=keyNode();if(!m||!k||inTrash())return;
+ const i=m.edges.filter(e=>e[0]===k.id).length,[x,y]=ringSpot(k,i),[fx,fy]=freeSpot(x,y),[n,el]=addNode(fx,fy,'',k);showNode(n);typeIn(el.querySelector('textarea'))}
+$('mmAddB').onclick=addToMap;
 function newPage(){const f=F();if(!f||inTrash())return;
- const mk=(x,y,key)=>({id:uid(),x,y,t:'',key:key?1:undefined}),c=mk(-130,-115,true),
-  sat=[[520,0],[260,346],[-260,346],[-520,0],[-260,-346],[260,-346]].map(([dx,dy])=>mk(-130+dx,-115+dy));
- const p={id:uid(),t:Date.now(),v:{x:0,y:0,k:1},nodes:[c,...sat],edges:sat.map(n=>[c.id,n.id])};
+ const c={id:uid(),x:-130,y:-115,t:'',key:1},p={id:uid(),t:Date.now(),v:{x:0,y:0,k:1},nodes:[c],edges:[]};
  f.pages.unshift(p);f.cp=p.id;ink=[];inkNode=null;clearTimeout(convT);endLink();build();
- const W=view.clientWidth||700,H=view.clientHeight||600,x0=-650,x1=650+0,y0=-461,y1=461,k=clamp(Math.min((W-40)/(x1-x0),(H-40)/(y1-y0)),.25,1);
- p.v={k,x:(W-(x1-x0)*k)/2-x0*k,y:(H-(y1-y0)*k)/2-y0*k};applyView();save();
+ p.v={k:1,x:(view.clientWidth||700)/2,y:(view.clientHeight||600)/2-40};applyView();save();
  typeIn(notes[c.id].querySelector('textarea'))}
 $('mmNewN').onclick=newPage;
 function endLink(){if(linkFrom&&notes[linkFrom])notes[linkFrom].classList.remove('link');linkFrom=null}
@@ -777,7 +788,7 @@ function delNode(id){const m=M(),n=find(id);if(!n)return;const gone=m.edges.filt
  say('Note deleted.',[['Undo',()=>{m.nodes.push(n);gone.forEach(e=>m.edges.push(e));if(M()===m){mkNode(n);edges()}renderStrip();save()}]])}
 view.addEventListener('click',e=>{const b=e.target.closest('.mmh button');if(!b)return;const el=b.closest('.mmn'),n=find(el.dataset.id);if(!n)return;
  if(b.classList.contains('mml')){if(linkFrom===n.id){endLink()}else{endLink();linkFrom=n.id;el.classList.add('link');say('Now tap the note to link it to. Tap the link button again to cancel.')}}
- else if(b.classList.contains('mmk')){const sib=M().edges.filter(x=>x[0]===n.id).length;const[,c]=addNode(n.x+el.offsetWidth+70,n.y+sib*150,'',n);typeIn(c.querySelector('textarea'))}
+ else if(b.classList.contains('mmk')){const sib=M().edges.filter(x=>x[0]===n.id).length,[x,y]=n.key?ringSpot(n,sib):[n.x+el.offsetWidth+70,n.y+sib*150],[fx,fy]=freeSpot(x,y),[c,ce]=addNode(fx,fy,'',n);showNode(c);typeIn(ce.querySelector('textarea'))}
  else if(b.classList.contains('mmx'))delNode(n.id)});
 /* a note only opens its keyboard for a finger or mouse, so the pencil can write on it */
 view.addEventListener('mousedown',e=>{if(Date.now()-lastPen<500&&e.target.closest('textarea'))e.preventDefault()});
