@@ -248,7 +248,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .md details{border-top:2px dashed var(--line);margin-top:10px;padding-top:8px}.md summary{cursor:pointer;font-weight:800;color:var(--berry)}
 .tcopy{align-self:flex-start;padding:3px 12px;font-size:.8rem}
 .stot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-#agenda{margin-bottom:12px}#agenda .mh{margin:12px 0 2px;font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2;color:var(--berry)}#agenda .mh:first-child{margin-top:6px}#agenda .mnone{margin:2px 0 4px;color:var(--soft)}#agenda ul{margin:0}#agenda li:last-child{border-bottom:0}.dt{flex:none;font-size:.85rem;font-weight:800;color:var(--soft);white-space:nowrap}
+#agenda{margin-bottom:12px}#agenda .mh{margin:12px 0 2px;font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2;color:var(--berry)}#agenda .mh:first-child{margin-top:6px}#agenda .mnone{margin:2px 0 4px;color:var(--soft)}
+.reg{border:2px solid var(--line);border-radius:14px;padding:6px 14px 8px;margin-bottom:12px}#agenda .reg .mh{display:flex;align-items:center;gap:8px;margin:6px 0 2px}.rdot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}.rn{margin-left:auto;font-family:var(--body);font-size:.8rem;font-weight:800;color:var(--soft)}#agenda ul{margin:0}#agenda li:last-child{border-bottom:0}.dt{flex:none;font-size:.85rem;font-weight:800;color:var(--soft);white-space:nowrap}
 .cal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:700px){.cal{grid-template-columns:minmax(0,1fr)}}
 .month{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -468,12 +469,10 @@ function renderHabits(){
 const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee',Reminder:'--c:var(--remind);--t:#2b1a0e'};
 const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" ${r.done?'checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b></span>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}</span>`:''}${del(r)}</li>`;
 function allTasks(open){
- const cats=[['Test','Tests','test'],['Assignment','Homework/Assignments','assign'],['Reminder','Reminders','remind']];
+ const regions=[['Test','Tests','--test'],['Assignment','Tasks','--assign'],['Reminder','Reminders','--remind']];
  const kind=r=>r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder';
- let h='<h4 class="mh">All Tasks</h4>';
- if(!open.length)return h+'<p class="mnone">No tasks yet. Add one above.</p>';
- const ordered=cats.flatMap(([k])=>open.filter(r=>kind(r)===k));
- return h+`<ul>${ordered.map(r=>remRow(r,true)).join('')}</ul>`;
+ return regions.map(([k,title,c])=>{const list=open.filter(r=>kind(r)===k);
+  return `<div class="reg" style="--c:var(${c})"><h4 class="mh"><i class="rdot"></i>${title}<span class="rn">${list.length}</span></h4>${list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">Nothing here yet.</p>`}</div>`}).join('');
 }
 function renderAgenda(rems){
  const t=today(),tm=shift(t,1),y=shift(t,-1),open=rems.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date));
