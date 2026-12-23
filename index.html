@@ -133,15 +133,21 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 .mmf svg{width:26px;height:22px;color:var(--fc);flex:none}
 .mmf .cnt{color:var(--soft);font-weight:400;margin-left:auto;padding-left:6px}
 .mmf .mmfa{border:0;background:none;color:var(--fc);font:inherit;font-size:1.5rem;font-weight:700;line-height:1;min-width:42px;min-height:44px;cursor:pointer}
-.mmpend{border-color:var(--fc);padding-left:8px;gap:8px}
-.mmpend input{flex:1;min-width:0;font:inherit;font-weight:600;border:0;background:none;color:var(--ink);outline:none;min-height:44px}
+.mmnewp{border:2px solid var(--wood);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--honey) 10%,var(--paper))}
+.mmnewp[hidden]{display:none}
+.mmpr{display:flex;align-items:center;gap:8px}
+.mmpr svg{width:26px;height:22px;flex:none;color:var(--line)}
+.mmpr input{flex:1;min-width:0;font:inherit;font-weight:600;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:6px 8px;min-height:40px;outline:none}
+.mmpl{color:var(--soft);font-size:.9rem}
+.mmpb{display:flex;gap:8px}
+.mmpb button{flex:1;font:inherit;font-weight:600;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);min-height:40px;cursor:pointer}
+.mmpb .mmok:not(:disabled){background:var(--wood);color:#fff9ee}
+.mmpb button:disabled{opacity:.45;cursor:default}
 #mmNewF{width:100%;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-weight:600;padding:8px 12px;min-height:42px;cursor:pointer;text-align:left}
 #mmEmpty{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;min-height:300px;border:2px dashed var(--line);border-radius:12px;color:var(--soft);padding:20px}
 #mmEmpty[hidden]{display:none}
 #mmEmpty b{color:var(--ink);font-size:1.1rem}
 @media (max-width:720px){.mmlay{grid-template-columns:minmax(0,1fr)}.mmfolders{flex-direction:row;overflow-x:auto}.mmf{flex:none}.mmf .mmfb{flex:none}}
-#mmStore{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden;background:var(--line);margin:4px 2px}
-#mmStore span{flex:1 1 0;min-width:8px;background:var(--fc)}
 .mmsw{display:flex;gap:8px;align-items:center}
 .mmsw button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;background:var(--fc);border:3px solid var(--paper);box-shadow:0 0 0 2px transparent}
 .mmsw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
@@ -365,17 +371,16 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <div id="pgMap" hidden>
    <div class="mmlay">
     <aside class="mmside">
+     <button type="button" id="mmNewF">+ New Folder</button>
+     <div id="mmPend" class="mmnewp" hidden></div>
      <div class="mmsh">Folders</div>
      <div class="mmfolders" id="mmFolders" role="tablist" aria-label="Folders"></div>
-     <div id="mmStore" role="img" aria-label="Notes in each folder"></div>
-     <button type="button" id="mmNewF">+ New Folder</button>
     </aside>
     <div class="mmmain">
      <div id="mmEmpty" hidden><b>No folders yet</b><span>Make a folder on the left, then add notes to it.</span></div>
      <div id="mmBody">
       <div class="mmbar">
        <input type="text" id="mmName" maxlength="30" aria-label="Folder name">
-       <span class="mmsw" id="mmSw"></span>
        <button type="button" id="mmDel">Delete folder</button>
       </div>
       <div class="mmbar">
@@ -642,7 +647,7 @@ addEventListener('pagehide',flush);document.addEventListener('visibilitychange',
 const M=()=>S.maps.find(m=>m.id===S.cur)||S.maps[0]||null;
 const find=id=>M().nodes.find(n=>n.id===id);
 const view=$('mmView'),world=$('mmWorld'),svg=$('mmEdges'),ic=$('mmInkC'),note=$('mmNote');
-let pendF=false,notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
+let notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
 const ptrs=new Map();
 const hasAI=()=>!!(window.claude&&typeof window.claude.use==='function');
 function say(t,acts,keep){clearTimeout(noteT);note.textContent=t||'';
@@ -662,22 +667,23 @@ function renderStrip(){const box=$('mmFolders');box.textContent='';
   b.querySelector('.nm').textContent=m.name||'Untitled';b.querySelector('.cnt').textContent=m.nodes.length;
   const a=document.createElement('button');a.type='button';a.className='mmfa';a.textContent='+';a.setAttribute('aria-label','New note in '+(m.name||'folder'));a.dataset.add=m.id;b.dataset.pick=m.id;
   f.append(b,a);box.appendChild(f)});
- if(pendF){const f=document.createElement('div');f.className='mmf mmpend';f.style.setProperty('--fc',COL[S.maps.length%COL.length]);f.innerHTML=FOLDER+'<input type="text" maxlength="30" placeholder="Folder name" aria-label="New folder name">';
-  const inp=f.querySelector('input');let done=false;
-  const fin=ok=>{if(done)return;done=true;pendF=false;const nm=inp.value.trim();
-   if(ok&&nm){const m=blank(uid(),nm,S.maps.length%COL.length,false);S.maps.push(m);switchTo(m.id)}else renderStrip()};
-  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true);
-  box.appendChild(f);inp.focus()}
- const st=$('mmStore');st.textContent='';S.maps.forEach(m=>{const s=document.createElement('span');s.style.setProperty('--fc',COL[m.ci]);s.style.flexGrow=String(Math.max(m.nodes.length,.3));s.title=(m.name||'Untitled')+': '+m.nodes.length;st.appendChild(s)})}
-function renderSettings(){const m=M();if(!m)return;$('mmName').value=m.name;const sw=$('mmSw');sw.textContent='';
- COL.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--fc',c);b.setAttribute('aria-label',CN[i]);b.setAttribute('aria-pressed',String(m.ci===i));b.dataset.ci=i;sw.appendChild(b)});
- world.style.setProperty('--c',COL[m.ci])}
-$('mmSw').onclick=e=>{const b=e.target.closest('[data-ci]');if(!b)return;M().ci=+b.dataset.ci;renderSettings();renderStrip();edges();save()};
-$('mmNewF').onclick=()=>{if(pendF)return;pendF=true;renderStrip()};
+ }
+function renderSettings(){const m=M();if(!m)return;$('mmName').value=m.name;world.style.setProperty('--c',COL[m.ci])}
+/* a new folder needs a name and a color before it exists */
+function hidePend(){const p=$('mmPend');p.hidden=true;p.textContent=''}
+function showPend(){const p=$('mmPend');p.textContent='';p.hidden=false;let ci=-1;
+ p.innerHTML='<div class="mmpr">'+FOLDER+'<input type="text" maxlength="30" placeholder="Folder name" aria-label="New folder name"></div><div class="mmpl">Pick a color</div><div class="mmsw"></div><div class="mmpb"><button type="button" class="mmok" disabled>Create</button><button type="button" class="mmno">Cancel</button></div>';
+ const inp=p.querySelector('input'),sw=p.querySelector('.mmsw'),ok=p.querySelector('.mmok'),ic0=p.querySelector('svg');
+ const sync=()=>{ok.disabled=!(inp.value.trim()&&ci>=0);ic0.style.color=ci>=0?COL[ci]:'var(--line)'};
+ COL.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--fc',c);b.setAttribute('aria-label',CN[i]);b.setAttribute('aria-pressed','false');b.onclick=()=>{ci=i;sw.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));sync()};sw.appendChild(b)});
+ const go=()=>{const nm=inp.value.trim();if(!nm||ci<0)return;const m=blank(uid(),nm,ci,false);S.maps.push(m);hidePend();switchTo(m.id)};
+ inp.oninput=sync;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape')hidePend()};
+ ok.onclick=go;p.querySelector('.mmno').onclick=hidePend;sync();inp.focus()}
+$('mmNewF').onclick=()=>{if($('mmPend').hidden)showPend();else $('mmPend').querySelector('input').focus()};
 $('mmFolders').onclick=e=>{const a=e.target.closest('[data-add]'),p=e.target.closest('[data-pick]');
  if(a){if(a.dataset.add!==S.cur)switchTo(a.dataset.add);newNote()}
  else if(p&&p.dataset.pick!==S.cur)switchTo(p.dataset.pick)};
-function switchTo(id){ink=[];inkNode=null;clearTimeout(convT);endLink();S.cur=id;pendF=false;build();save()}
+function switchTo(id){ink=[];inkNode=null;clearTimeout(convT);endLink();S.cur=id;build();save()}
 $('mmName').oninput=()=>{M().name=$('mmName').value;renderStrip();save()};
 let delT;$('mmDel').onclick=()=>{const b=$('mmDel');
  if(b.dataset.sure){clearTimeout(delT);b.textContent='Delete folder';delete b.dataset.sure;
