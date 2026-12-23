@@ -411,8 +411,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
       <div id="mmNote" role="status"></div>
       <div id="mmCanvas">
        <div class="mmbar">
-        <button type="button" id="mmAddB">+ Add to map</button>
-        <button type="button" id="mmZout" aria-label="Zoom out">&minus;</button>
+                <button type="button" id="mmZout" aria-label="Zoom out">&minus;</button>
         <button type="button" id="mmZin" aria-label="Zoom in">+</button>
        </div>
        
@@ -721,7 +720,7 @@ $('mmRest').onclick=()=>{const p=M();if(!p||!inTrash())return;const fr=p.from||{
  let g=S.maps.find(m=>m.id===fr.id);if(!g){g=blank(fr.id,fr.name||'Restored');S.maps.push(g)}
  S.trash.pages=S.trash.pages.filter(x=>x!==p);delete p.from;g.pages.unshift(p);g.cp=p.id;switchTo(g.id);say('Restored to '+(g.name||'its folder')+'.')};
 function renderSettings(){const f=F();if(!f)return;const t=inTrash();$('mmName').value=f.name;$('mmName').disabled=t;
- $('mmTools').hidden=t;$('mmNewN').hidden=t;$('mmDel').hidden=t;$('mmAddB').hidden=t;$('mmRest').hidden=!(t&&M())}
+ $('mmTools').hidden=t;$('mmNewN').hidden=t;$('mmDel').hidden=t;$('mmRest').hidden=!(t&&M())}
 /* a new folder only needs a name */
 function hidePend(){const p=$('mmPend');p.hidden=true;p.textContent=''}
 function showPend(){const p=$('mmPend');p.textContent='';p.hidden=false;
@@ -801,7 +800,6 @@ function showNode(n){const el=notes[n.id],v=M().v;if(!el)return;const x=n.x*v.k+
  if(x<0||y<0||x+w>view.clientWidth||y+h>view.clientHeight)fitAll()}
 function addToMap(){const m=M(),k=keyNode();if(!m||!k||inTrash())return;
  const i=m.edges.filter(e=>e[0]===k.id).length,[x,y]=ringSpot(k,i),[fx,fy]=freeSpot(x,y),[n,el]=addNode(fx,fy,'',k);showNode(n);typeIn(el.querySelector('textarea'))}
-$('mmAddB').onclick=addToMap;
 function newPage(){const f=F();if(!f||inTrash())return;
  const c={id:uid(),x:-130,y:-115,t:'',key:1},p={id:uid(),t:Date.now(),v:{x:0,y:0,k:1},nodes:[c],edges:[]};
  f.pages.unshift(p);f.cp=p.id;endLink();build();
