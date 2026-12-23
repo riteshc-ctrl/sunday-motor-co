@@ -814,7 +814,7 @@ view.addEventListener('pointerdown',e=>{
  if(pen&&nodeEl){
   if(busy){say('Still reading your last writing. One second.');return}
   if(ink.length&&inkNode!==nodeEl.dataset.id){clearTimeout(convT);convert();return}
-  e.preventDefault();clearTimeout(convT);inkNode=nodeEl.dataset.id;const[wx,wy]=toWorld(sx,sy);ink.push([[wx,wy]]);D={type:'ink',id:e.pointerId};drawInk();return}
+  e.preventDefault();clearTimeout(convT);if(last){last=null;say('')}inkNode=nodeEl.dataset.id;const[wx,wy]=toWorld(sx,sy);ink.push([[wx,wy]]);D={type:'ink',id:e.pointerId};drawInk();return}
  D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:false,t:Date.now()}});
 view.addEventListener('pointermove',e=>{
  if(ptrs.has(e.pointerId)){const[x,y]=rel(e);ptrs.set(e.pointerId,{x,y})}
@@ -822,14 +822,14 @@ view.addEventListener('pointermove',e=>{
  if(D.type==='pinch'){const p=[...ptrs.values()];if(p.length<2)return;const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,k=clamp(D.k0*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/D.d0,.25,2.5);
   v.k=k;v.x=mx-D.w[0]*k;v.y=my-D.w[1]*k;applyView();return}
  if(e.pointerId!==D.id)return;
- if(D.type==='ink'){const s=ink[ink.length-1];(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy),l=s[s.length-1];if(Math.hypot(wx-l[0],wy-l[1])*v.k>1.2)s.push([wx,wy])});drawInk();return}
+ if(D.type==='ink'){const s=ink[ink.length-1];(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy),l=s[s.length-1];if(Math.hypot(wx-l[0],wy-l[1])*v.k>1.2)s.push([wx,wy])});drawInk();return}
  const[sx,sy]=rel(e);
  if(D.type==='pan'){if(Math.hypot(sx-D.sx,sy-D.sy)>5)D.moved=true;v.x=D.vx+sx-D.sx;v.y=D.vy+sy-D.sy;applyView()}
  else if(D.type==='node'){D.n.x=Math.round(D.nx+(sx-D.sx)/v.k);D.n.y=Math.round(D.ny+(sy-D.sy)/v.k);paintNode(D.n,D.el);schedEdges()}});
 function endPtr(e){ptrs.delete(e.pointerId);
  if(D&&D.type==='pinch'){if(ptrs.size<2){D=null;save()}return}
  if(!D||e.pointerId!==D.id)return;const d=D;D=null;
- if(d.type==='ink'){if(hasAI())convT=setTimeout(convert,1500);else{ink=[];inkNode=null;drawInk();if(!warned){warned=true;say('Turning handwriting into text needs Claude, so it only works on the Claude version of this page. You can still tap a note and type.')}}}
+ if(d.type==='ink'){if(hasAI())convT=setTimeout(convert,2200);else{ink=[];inkNode=null;drawInk();if(!warned){warned=true;say('Turning handwriting into text needs Claude, so it only works on the Claude version of this page. You can still tap a note and type.')}}}
  else if(d.type==='pan'){if(!d.moved&&e.type==='pointerup'&&Date.now()-d.t<350){
    const now=Date.now();if(now-lastTap.t<450&&Math.hypot(d.sx-lastTap.x,d.sy-lastTap.y)<30){const[x,y]=toWorld(d.sx,d.sy),[fx,fy]=freeSpot(x-130,y-20),[,el]=addNode(fx,fy,'');typeIn(el.querySelector('textarea'));lastTap={t:0,x:0,y:0}}
    else lastTap={t:now,x:d.sx,y:d.sy}}
@@ -857,19 +857,26 @@ function inkBlob(){const b=bbox(),pad=40,W=b.x1-b.x0+pad*2,H=b.y1-b.y0+pad*2,f=M
  ink.forEach(s=>strokePath(c,s,p=>[(p[0]-b.x0+pad)*f,(p[1]-b.y0+pad)*f]));
  return new Promise((ok,no)=>cv.toBlob(bl=>bl?ok(bl):no(new Error('Could not make the picture')),'image/jpeg',.92))}
 function syncInk(){drawInk()}
-const PROMPT='This picture is quick handwriting from a student\'s notes, written with a stylus. Type out exactly what it says. Keep the writer\'s own words and fix only obvious spelling slips. Put each line of writing on its own line, and turn bullets or dashes into "- ". Write maths in plain text such as x^2, 3/4, <=. Do not explain, add ideas, or use markdown. If there is no readable writing, reply with exactly NONE. Reply with the typed text only.';
+const PROMPT='This picture is handwriting from a student\'s notes, written quickly with a stylus on a tablet. Transcribe exactly what is written, word for word, like a careful person reading over their shoulder. Do not paraphrase, summarize, finish sentences, or swap in words you think fit better. If a word is unclear, pick the closest word that matches the letter shapes; the topic below can help. Each handwritten line is one line of output; turn bullets or dashes into "- ". Write maths in plain text such as x^2, 3/4, <=. No explanations, no markdown. If there is no readable writing, reply with exactly NONE. Reply with the typed text only.';
+function promptFor(){const f=F(),k=keyNode(),kt=k?lines(k.t)[0]:'';let c='';if(f&&f.name&&!inTrash())c+='\nTopic hint: folder "'+f.name+'"';if(kt)c+=(c?', ':'\nTopic hint: ')+'key concept "'+kt+'"';return PROMPT+c}
+let last=null;
+function setNoteText(n,t){n.t=t;const el=notes[n.id];if(el){const ta=el.querySelector('textarea');ta.value=t;fitTa(ta);schedEdges()}renderStrip();save()}
 const discard=()=>{ink=[];inkNode=null;drawInk()};
-async function convert(){
+async function convert(tier){tier=typeof tier==='string'?tier:'default';
  clearTimeout(convT);if(busy||!ink.length)return;
  busy=true;drawInk();say('Reading your handwriting\u2026',null,true);
  try{const sample=hasAI()?await window.claude.use('sample'):null;if(!sample)throw{code:'unavailable'};
   const lim=sample.limits?await sample.limits():null;if(lim&&!lim.images)throw{code:'unavailable'};
-  const blob=await inkBlob(),r=await sample(PROMPT,{images:[blob],modelTier:'quick',cache:false});
+  const blob=await inkBlob(),r=await sample(promptFor(),{images:[blob],modelTier:tier,cache:false});
   let txt=String(r&&r.text||'').replace(/^```[a-z]*\n?|```$/gi,'').trim();
-  if(!txt||/^none\.?$/i.test(txt)){say('I could not find any words in that.',[['Try again',convert],['Discard',discard]],true);return}
+  if(!txt||/^none\.?$/i.test(txt)){say('I could not find any words in that.',[['Try again',()=>convert(tier)],['Discard',discard]],true);return}
   const tg=find(inkNode);
-  if(tg&&notes[tg.id]){tg.t=(tg.t?tg.t.replace(/\s+$/,'')+'\n':'')+txt;const ta=notes[tg.id].querySelector('textarea');ta.value=tg.t;fitTa(ta);schedEdges();renderStrip()}
-  ink=[];inkNode=null;save();say('Written. Tap the note to fix any word.')}
+  if(tg&&notes[tg.id]){const before=tg.t||'',strokes=ink.map(x=>x.slice()),id=tg.id;
+   setNoteText(tg,(before?before.replace(/\s+$/,'')+'\n':'')+txt);
+   last={id,before,strokes};
+   ink=[];inkNode=null;save();
+   say('Written.',[['Read again',()=>{const l=last;if(!l||!find(l.id))return;setNoteText(find(l.id),l.before);ink=l.strokes;inkNode=l.id;last=null;convert('complex')}],['Undo',()=>{const l=last;if(l&&find(l.id))setNoteText(find(l.id),l.before);last=null;say('Removed.')}]],true)}
+  else{ink=[];inkNode=null;save()}}
  catch(err){const c=err&&err.code;
   say(c==='not_granted'?'Claude was not allowed to read your writing.':c==='rate_limited'?'Too many reads at once. Wait a few seconds.':c==='unavailable'?'Handwriting reading is not available here.':'Could not read that ('+(err&&err.message?err.message:c||'unknown error')+').',[['Try again',convert],['Discard',discard]],true)}
  finally{busy=false;drawInk()}}
