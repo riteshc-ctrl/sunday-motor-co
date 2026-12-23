@@ -120,6 +120,11 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 .mmbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .mmbar button,.mmbar input{font:inherit;padding:6px 12px;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px}
 .mmbar input{cursor:text;flex:1 1 140px;min-width:0}
+#mmTools{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+#mmTools[hidden]{display:none}
+#mmTools button{display:flex;align-items:center;gap:7px;font:inherit;font-weight:600;padding:6px 14px;border:2px solid var(--wood);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer;min-height:42px}
+#mmTools button svg{width:20px;height:20px;flex:none}
+#mmTools button[aria-pressed=true]{background:var(--wood);color:#fff9ee}
 #mmNote{min-height:1.3em;color:var(--soft);margin:0 0 6px}
 #mmNote button{margin-left:8px;min-height:30px;padding:2px 10px}
 .mmlay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start;margin-top:8px}
@@ -408,6 +413,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
         <button type="button" id="mmZout" aria-label="Zoom out">&minus;</button>
         <button type="button" id="mmZin" aria-label="Zoom in">+</button>
        </div>
+       <div id="mmTools" role="toolbar" aria-label="Drawing tools"><button type="button" data-tool="pen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l1.6 1.6a2 2 0 0 1 0 2.8L8.6 20.8z" fill="currentColor"/></svg>Pencil</button><button type="button" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3.6l5.2 5.2a2 2 0 0 1 0 2.8L11 21H6l-3-3a2 2 0 0 1 0-2.8l9.4-9.4a2 2 0 0 1 2.8 0zM6.4 17.6L9 20.2" fill="currentColor"/></svg>Eraser</button><button type="button" data-tool="hl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5l6 6-8 8-6-6zM5.5 12.5l6 6-2.6 2.6H4.5v-3.6zM3 22h8" fill="currentColor"/></svg>Highlighter</button></div>
        <div id="mmView"><div id="mmWorld"><svg id="mmEdges" aria-hidden="true"></svg></div></div>
       </div>
      </div>
@@ -713,7 +719,7 @@ $('mmRest').onclick=()=>{const p=M();if(!p||!inTrash())return;const fr=p.from||{
  let g=S.maps.find(m=>m.id===fr.id);if(!g){g=blank(fr.id,fr.name||'Restored');S.maps.push(g)}
  S.trash.pages=S.trash.pages.filter(x=>x!==p);delete p.from;g.pages.unshift(p);g.cp=p.id;switchTo(g.id);say('Restored to '+(g.name||'its folder')+'.')};
 function renderSettings(){const f=F();if(!f)return;const t=inTrash();$('mmName').value=f.name;$('mmName').disabled=t;
- $('mmNewN').hidden=t;$('mmDel').hidden=t;$('mmAddB').hidden=t;$('mmRest').hidden=!(t&&M())}
+ $('mmTools').hidden=t;$('mmNewN').hidden=t;$('mmDel').hidden=t;$('mmAddB').hidden=t;$('mmRest').hidden=!(t&&M())}
 /* a new folder only needs a name */
 function hidePend(){const p=$('mmPend');p.hidden=true;p.textContent=''}
 function showPend(){const p=$('mmPend');p.textContent='';p.hidden=false;
@@ -739,8 +745,16 @@ const HH=40,bwOf=n=>n.key?3:2;
 /* each box is a fixed size you can stretch with the corner handle, and it holds its own pencil ink */
 function drawNodeInk(n){const el=notes[n.id];if(!el)return;const cv=el.querySelector('.mmink'),c=cv.getContext('2d'),S=cv._s||2;
  c.setTransform(S,0,0,S,0,0);c.clearRect(0,0,cv.width,cv.height);const st=n.ink||[];el.classList.toggle('hasink',st.length>0);if(!st.length)return;
- c.lineCap='round';c.lineJoin='round';c.lineWidth=2.6;c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#3b2418';
- st.forEach(s=>strokePath(c,s,p=>p))}
+ c.lineCap='round';c.lineJoin='round';
+ c.save();c.lineWidth=16;c.lineCap='butt';c.strokeStyle='rgba(255,208,40,.5)';c.globalCompositeOperation='multiply';st.forEach(s=>{if(!Array.isArray(s))strokePath(c,s.p,p=>p)});c.restore();
+ c.lineWidth=2.6;c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#3b2418';
+ st.forEach(s=>{if(Array.isArray(s))strokePath(c,s,p=>p)})}
+const sp=s=>Array.isArray(s)?s:s.p;
+function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/L)):0;return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
+function eraseAt(n,lx,ly){const a=n.ink||[],r=14,keep=a.filter(s=>{const P=sp(s),R=r+(Array.isArray(s)?0:8);if(P.length===1)return Math.hypot(lx-P[0][0],ly-P[0][1])>R;for(let i=1;i<P.length;i++)if(segD(lx,ly,P[i-1],P[i])<=R)return false;return true});
+ if(keep.length!==a.length){n.ink=keep;drawNodeInk(n);return true}return false}
+let tool='pen';
+$('mmTools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;tool=b.dataset.tool;$('mmTools').querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
 function sizeNode(n,el){n.w=clamp(Math.round(n.w||260),210,1600);n.h=clamp(Math.round(n.h||240),140,1600);el.style.width=n.w+'px';el.style.height=n.h+'px';
  const b=bwOf(n),cw=n.w-2*b,ch=n.h-2*b-HH,cv=el.querySelector('.mmink'),S=Math.max(1,Math.min(3,(window.devicePixelRatio||1)*1.5,4000/Math.max(cw,ch,1)));
  cv._s=S;cv.width=Math.round(cw*S);cv.height=Math.round(ch*S);cv.style.width=cw+'px';cv.style.height=ch+'px';drawNodeInk(n)}
@@ -831,7 +845,9 @@ view.addEventListener('pointerdown',e=>{
  if(nodeEl&&t.closest('.mmh')){const n=find(nodeEl.dataset.id);D={type:'node',id:e.pointerId,n,el:nodeEl,sx,sy,nx:n.x,ny:n.y};e.preventDefault();return}
  if(nodeEl&&t.closest('.mmrz')){const n=find(nodeEl.dataset.id);D={type:'resize',id:e.pointerId,n,el:nodeEl,sx,sy,w0:n.w,h0:n.h};e.preventDefault();return}
  if(pen&&nodeEl){const n=find(nodeEl.dataset.id),[wx,wy]=toWorld(sx,sy),b=bwOf(n);e.preventDefault();
-  (n.ink=n.ink||[]).push([[wx-n.x-b,wy-n.y-b-HH]]);D={type:'ink',id:e.pointerId,n};drawNodeInk(n);return}
+  const lx=wx-n.x-b,ly=wy-n.y-b-HH;
+  if(tool==='erase'){D={type:'erase',id:e.pointerId,n,ch:eraseAt(n,lx,ly)};return}
+  (n.ink=n.ink||[]).push(tool==='hl'?{h:1,p:[[lx,ly]]}:[[lx,ly]]);D={type:'ink',id:e.pointerId,n};drawNodeInk(n);return}
  tapEl=nodeEl&&!pen?nodeEl:null;tapT=Date.now();
  D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:false,t:Date.now(),onNode:!!nodeEl}});
 view.addEventListener('pointermove',e=>{
@@ -840,7 +856,8 @@ view.addEventListener('pointermove',e=>{
  if(D.type==='pinch'){const p=[...ptrs.values()];if(p.length<2)return;const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,k=clamp(D.k0*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/D.d0,.25,2.5);
   v.k=k;v.x=mx-D.w[0]*k;v.y=my-D.w[1]*k;applyView();return}
  if(e.pointerId!==D.id)return;
- if(D.type==='ink'){const n=D.n,s=n.ink[n.ink.length-1],b=bwOf(n);(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy),lx=wx-n.x-b,ly=wy-n.y-b-HH,l=s[s.length-1];if(Math.hypot(lx-l[0],ly-l[1])*v.k>1.2)s.push([lx,ly])});drawNodeInk(n);return}
+ if(D.type==='ink'){const n=D.n,s=sp(n.ink[n.ink.length-1]),b=bwOf(n);(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy),lx=wx-n.x-b,ly=wy-n.y-b-HH,l=s[s.length-1];if(Math.hypot(lx-l[0],ly-l[1])*v.k>1.2)s.push([lx,ly])});drawNodeInk(n);return}
+ if(D.type==='erase'){const n=D.n,b=bwOf(n);(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy);if(eraseAt(n,wx-n.x-b,wy-n.y-b-HH))D.ch=true});return}
  if(D.type==='resize'){const[sx,sy]=rel(e);D.n.w=D.w0+(sx-D.sx)/v.k;D.n.h=D.h0+(sy-D.sy)/v.k;sizeNode(D.n,D.el);schedEdges();return}
  const[sx,sy]=rel(e);
  if(D.type==='pan'){if(Math.hypot(sx-D.sx,sy-D.sy)>5)D.moved=true;v.x=D.vx+sx-D.sx;v.y=D.vy+sy-D.sy;applyView()}
@@ -848,7 +865,7 @@ view.addEventListener('pointermove',e=>{
 function endPtr(e){ptrs.delete(e.pointerId);
  if(D&&D.type==='pinch'){if(ptrs.size<2){D=null;save()}return}
  if(!D||e.pointerId!==D.id)return;const d=D;D=null;
- if(d.type==='ink'||d.type==='resize'){save();if(d.type==='resize')renderStrip()}
+ if(d.type==='ink'||d.type==='resize'||d.type==='erase'){save();if(d.type==='resize')renderStrip()}
  else if(d.type==='pan'){if(d.moved)lastMoved=Date.now();if(!d.onNode&&!d.moved&&e.type==='pointerup'&&Date.now()-d.t<350){
    const now=Date.now();if(now-lastTap.t<450&&Math.hypot(d.sx-lastTap.x,d.sy-lastTap.y)<30){const[x,y]=toWorld(d.sx,d.sy),[fx,fy]=freeSpot(x-130,y-20),[,el]=addNode(fx,fy,'');typeIn(el.querySelector('textarea'));lastTap={t:0,x:0,y:0}}
    else lastTap={t:now,x:d.sx,y:d.sy}}
