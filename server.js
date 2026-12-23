@@ -67,6 +67,11 @@ async function summarize(uid,s,dayStart,tz){
  };
 }
 
+/* ---------- handwriting settings (the key lives only in the server's environment) ---------- */
+const INK_KEY=process.env.ANTHROPIC_API_KEY||'',INK_MODEL=process.env.INK_MODEL||'claude-sonnet-5-5',INK_MODEL_CAREFUL=process.env.INK_MODEL_CAREFUL||'',
+ INK_DAILY=+process.env.INK_DAILY||200,INK_URL=process.env.INK_API_URL||'https://api.anthropic.com/v1/messages',inkUse=new Map();
+const INK_PROMPT='This picture is handwriting from a student\'s notes, written quickly with a stylus on a tablet. Transcribe exactly what is written, word for word, like a careful person reading over their shoulder. Do not paraphrase, summarize, finish sentences, or swap in words you think fit better. If a word is unclear, pick the closest word that matches the letter shapes; the topic below can help. Each handwritten line is one line of output; turn bullets or dashes into "- ". Write maths in plain text such as x^2, 3/4, <=. No explanations, no markdown. If there is no readable writing, reply with exactly NONE. Reply with the typed text only.';
+
 /* ---------- API ---------- */
 async function api(req,res,url){
  const m=req.method,p=url.pathname;
@@ -163,6 +168,25 @@ async function api(req,res,url){
    if(m==='PATCH'){const b=await jbody(req,4*1024);await pool.query('UPDATE sessions SET song=$3 WHERE user_id=$1 AND id=$2',[uid,id,JSON.stringify(cleanSong(b.song))]);return send(res,200,{ok:true})}
    if(m==='DELETE'){await pool.query('DELETE FROM sessions WHERE user_id=$1 AND id=$2',[uid,id]);return send(res,200,{ok:true})}
   }
+ }
+ /* handwriting: the browser sends a picture of the writing, the server asks Claude to read it */
+ if(p==='/api/ink/status'&&m==='GET')return send(res,200,{enabled:!!INK_KEY});
+ if(p==='/api/ink'&&m==='POST'){
+  if(!INK_KEY)return fail(res,503,'Handwriting reading is not switched on for this website yet.');
+  const day=new Date().toISOString().slice(0,10),k=uid+':'+day,used=inkUse.get(k)||0;
+  if(used>=INK_DAILY)return fail(res,429,'Daily handwriting limit reached. Try again tomorrow.');
+  const b=await jbody(req,3*1024*1024),img=str(b.image,2.6e6),hint=str(b.hint,300).replace(/[\r\n]+/g,' ');
+  if(img.length<100||!/^[A-Za-z0-9+/=]+$/.test(img))return fail(res,400,'Bad picture.');
+  if(inkUse.size>5000)inkUse.clear();
+  inkUse.set(k,used+1);
+  try{
+   const r=await fetch(INK_URL,{method:'POST',headers:{'content-type':'application/json','x-api-key':INK_KEY,'anthropic-version':'2023-06-01'},
+    body:JSON.stringify({model:b.careful&&INK_MODEL_CAREFUL?INK_MODEL_CAREFUL:INK_MODEL,max_tokens:700,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img}},{type:'text',text:INK_PROMPT+(hint?'\n'+hint:'')}]}]}),
+    signal:AbortSignal.timeout(60000)});
+   if(!r.ok){console.error('ink: upstream status',r.status);inkUse.set(k,used);return fail(res,502,'The reader did not answer. Try again.')}
+   const j=await r.json(),text=(j.content||[]).filter(x=>x&&x.type==='text').map(x=>x.text).join('');
+   return send(res,200,{text});
+  }catch(e){console.error('ink: failed',e&&e.name);inkUse.set(k,used);return fail(res,502,'The reader did not answer. Try again.')}
  }
  return fail(res,404,'Not found.');
 }

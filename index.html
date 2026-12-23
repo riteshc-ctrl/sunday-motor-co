@@ -669,7 +669,7 @@ const M=()=>{const f=F();return f?(f.pages.find(p=>p.id===f.cp)||f.pages[0]||nul
 const inTrash=()=>S.cur==='trash';
 const find=id=>M().nodes.find(n=>n.id===id);
 const view=$('mmView'),world=$('mmWorld'),svg=$('mmEdges'),ic=$('mmInkC'),note=$('mmNote');
-let ai=null,tapEl=null,tapT=0,lastMoved=0,stripT,notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
+let ai=null,aiMode='claude',tapEl=null,tapT=0,lastMoved=0,stripT,notes={},noteT,ink=[],inkNode=null,busy=false,convT=null,linkFrom=null,lastPen=0,lastTap={t:0,x:0,y:0},D=null,rafE=0,warned=false;
 const ptrs=new Map();
 const hasAI=()=>!!(window.claude&&typeof window.claude.use==='function');
 function say(t,acts,keep){clearTimeout(noteT);note.textContent=t||'';
@@ -868,17 +868,24 @@ function syncInk(){drawInk()}
 const PROMPT='This picture is handwriting from a student\'s notes, written quickly with a stylus on a tablet. Transcribe exactly what is written, word for word, like a careful person reading over their shoulder. Do not paraphrase, summarize, finish sentences, or swap in words you think fit better. If a word is unclear, pick the closest word that matches the letter shapes; the topic below can help. Each handwritten line is one line of output; turn bullets or dashes into "- ". Write maths in plain text such as x^2, 3/4, <=. No explanations, no markdown. If there is no readable writing, reply with exactly NONE. Reply with the typed text only.';
 function nearest(b){const m=M();let best=null,bs=1e18;const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
  m.nodes.forEach(n=>{const el=notes[n.id];if(!el)return;const w=el.offsetWidth,h=el.offsetHeight,dx=Math.max(n.x-b.x1,0,b.x0-(n.x+w)),dy=Math.max(n.y-b.y1,0,b.y0-(n.y+h)),sc=Math.hypot(dx,dy)*1000+Math.hypot(cx-(n.x+w/2),cy-(n.y+h/2));if(sc<bs){bs=sc;best=n}});return best}
-function promptFor(){const f=F(),k=keyNode(),kt=k?lines(k.t)[0]:'';let c='';if(f&&f.name&&!inTrash())c+='\nTopic hint: folder "'+f.name+'"';if(kt)c+=(c?', ':'\nTopic hint: ')+'key concept "'+kt+'"';return PROMPT+c}
+function hintFor(){const f=F(),k=keyNode(),kt=k?lines(k.t)[0]:'';let c='';if(f&&f.name&&!inTrash())c+='Topic hint: folder "'+f.name+'"';if(kt)c+=(c?', ':'Topic hint: ')+'key concept "'+kt+'"';return c}
+const promptFor=()=>PROMPT+(hintFor()?'\n'+hintFor():'');
+/* on the website the picture goes to the site's own server, which asks Claude to read it */
+async function readViaApi(blob,hint,careful){const buf=new Uint8Array(await blob.arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=0x8000)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+ const r=await fetch('/api/ink',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','x-requested-with':'smc'},body:JSON.stringify({image:btoa(bin),hint,careful:!!careful})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===429?'rate_limited':r.status===401?'signin':r.status===503?'unavailable':'api',message:j.error||('error '+r.status)};return j.text}
 let last=null;
 function setNoteText(n,t){n.t=t;const el=notes[n.id];if(el){const ta=el.querySelector('textarea');ta.value=t;fitTa(ta);schedEdges()}renderStrip();save()}
 const discard=()=>{ink=[];inkNode=null;drawInk()};
 async function convert(tier){tier=typeof tier==='string'?tier:'default';
  clearTimeout(convT);if(busy||!ink.length)return;
  busy=true;drawInk();say('Reading your handwriting\u2026',null,true);
- try{const sample=hasAI()?await window.claude.use('sample'):null;if(!sample)throw{code:'unavailable'};
-  const lim=sample.limits?await sample.limits():null;if(lim&&!lim.images)throw{code:'unavailable'};
-  const blob=await inkBlob(),r=await sample(promptFor(),{images:[blob],modelTier:tier,cache:false});
-  let txt=String(r&&r.text||'').replace(/^```[a-z]*\n?|```$/gi,'').trim();
+ try{const blob=await inkBlob();let raw;
+  if(aiMode==='api')raw=await readViaApi(blob,hintFor(),tier==='complex');
+  else{const sample=hasAI()?await window.claude.use('sample'):null;if(!sample)throw{code:'unavailable'};
+   const lim=sample.limits?await sample.limits():null;if(lim&&!lim.images)throw{code:'unavailable'};
+   const r=await sample(promptFor(),{images:[blob],modelTier:tier,cache:false});raw=r&&r.text}
+  let txt=String(raw||'').replace(/^```[a-z]*\n?|```$/gi,'').trim();
   if(!txt||/^none\.?$/i.test(txt)){say('I could not find any words in that.',[['Try again',()=>convert(tier)],['Discard',discard]],true);return}
   const bb=bbox(),tg=nearest(bb);
   if(tg&&notes[tg.id]){const before=tg.t||'',strokes=ink.map(x=>x.slice()),id=tg.id;
@@ -888,7 +895,7 @@ async function convert(tier){tier=typeof tier==='string'?tier:'default';
    say('Written.',[['Read again',()=>{const l=last;if(!l||!find(l.id))return;setNoteText(find(l.id),l.before);ink=l.strokes;last=null;convert('complex')}],['Undo',()=>{const l=last;if(l&&find(l.id))setNoteText(find(l.id),l.before);last=null;say('Removed.')}]],true)}
   else{const[fx,fy]=freeSpot(bb.x0,bb.y0),[nn]=addNode(fx,fy,txt);last={id:nn.id,before:'',strokes:ink.map(x=>x.slice())};ink=[];save();say('Written in a new box.')}}
  catch(err){const c=err&&err.code;
-  say(c==='not_granted'?'Claude was not allowed to read your writing.':c==='rate_limited'?'Too many reads at once. Wait a few seconds.':c==='unavailable'?'Handwriting reading is not available here.':'Could not read that ('+(err&&err.message?err.message:c||'unknown error')+').',[['Try again',convert],['Discard',discard]],true)}
+  say(c==='not_granted'?'Claude was not allowed to read your writing.':c==='rate_limited'?'Too many reads for now. Wait a bit, then try again.':c==='signin'?'Sign in again to read handwriting.':c==='unavailable'?'Handwriting reading is not available here.':'Could not read that ('+(err&&err.message?err.message:c||'unknown error')+').',[['Try again',convert],['Discard',discard]],true)}
  finally{busy=false;drawInk()}}
 /* ----- zoom ----- */
 $('mmZin').onclick=()=>zoomAt(view.clientWidth/2,view.clientHeight/2,M().v.k*1.25);
@@ -896,9 +903,11 @@ $('mmZout').onclick=()=>zoomAt(view.clientWidth/2,view.clientHeight/2,M().v.k/1.
 document.addEventListener('keydown',e=>{if(e.key==='Escape')endLink()});
 window.addEventListener('resize',()=>{if(!$('pgMap').hidden)drawInk()});
 function applyAI(){view.classList.toggle('noai',ai===false);world.querySelectorAll('textarea').forEach(t=>{t.readOnly=ai!==false});
- if(ai===false&&!warned&&!$('pgMap').hidden){warned=true;say('Claude cannot read ink here, so open this page from Claude to turn handwriting into text. Meanwhile iPad Scribble works: write right on a note.',null,true)}}
-function checkAI(){if(!hasAI()){ai=false;applyAI();return}
- Promise.resolve().then(()=>window.claude.use('sample')).then(x=>{ai=!!x;applyAI()},()=>{ai=false;applyAI()})}
+ if(ai===false&&!warned&&!$('pgMap').hidden){warned=true;say(window.SMC_API?'Handwriting reading is not switched on for this website yet. Meanwhile iPad Scribble works: write right on a note.':'Claude cannot read ink here, so open this page from Claude to turn handwriting into text. Meanwhile iPad Scribble works: write right on a note.',null,true)}}
+function checkAI(){
+ if(hasAI()){aiMode='claude';Promise.resolve().then(()=>window.claude.use('sample')).then(x=>{ai=!!x;applyAI()},()=>{ai=false;applyAI()});return}
+ if(window.SMC_API){aiMode='api';fetch('/api/ink/status',{credentials:'same-origin'}).then(r=>r.json()).then(j=>{ai=!!j.enabled;applyAI()}).catch(()=>{ai=false;applyAI()});return}
+ ai=false;applyAI()}
 window.mmShow=()=>{applyAI();requestAnimationFrame(()=>{if(!M())return;world.querySelectorAll('textarea').forEach(fitTa);edges();applyView()})};
 build();checkAI();
 })();
