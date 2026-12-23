@@ -126,10 +126,13 @@ section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 .mmside{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .mmsh{font-weight:700;color:var(--soft);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 4px}
 .mmfolders{display:flex;flex-direction:column;gap:6px;min-height:20px}
-.mmf{display:flex;align-items:center;border:2px solid transparent;border-radius:12px;background:none;--fc:#888}
+.mmf{display:flex;align-items:center;border:2px solid transparent;border-left:7px solid var(--fc);border-radius:12px;background:none;--fc:#888}
 .mmf[aria-selected=true]{border-color:var(--fc);background:color-mix(in srgb,var(--fc) 15%,var(--paper))}
 .mmf .mmfb{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;padding:4px 4px 4px 8px;min-height:44px;cursor:pointer;text-align:left}
+.mmf .mmtx{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
 .mmf .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mmf .mmg{display:block;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.mmf .mmg i{display:block;height:100%;background:var(--fc);width:var(--w,0%);border-radius:4px}
 .mmf svg{width:26px;height:22px;color:var(--fc);flex:none}
 .mmf .cnt{color:var(--soft);font-weight:400;margin-left:auto;padding-left:6px}
 .mmf .mmfa{border:0;background:none;color:var(--fc);font:inherit;font-size:1.5rem;font-weight:700;line-height:1;min-width:42px;min-height:44px;cursor:pointer}
@@ -662,8 +665,9 @@ function zoomAt(sx,sy,k2){const v=M().v;k2=clamp(k2,.25,2.5);v.x=sx-(sx-v.x)/v.k
 /* ----- folders ----- */
 const FOLDER='<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 4a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="currentColor"/></svg>';
 function renderStrip(){const box=$('mmFolders');box.textContent='';
+ const mx=Math.max(1,...S.maps.map(m=>m.nodes.length));
  S.maps.forEach(m=>{const f=document.createElement('div');f.className='mmf';f.dataset.id=m.id;f.setAttribute('role','tab');f.setAttribute('aria-selected',String(m.id===S.cur));f.style.setProperty('--fc',COL[m.ci]);
-  const b=document.createElement('button');b.type='button';b.className='mmfb';b.innerHTML=FOLDER+'<span class="nm"></span><span class="cnt"></span>';
+  const b=document.createElement('button');b.type='button';b.className='mmfb';b.innerHTML=FOLDER+'<span class="mmtx"><span class="nm"></span><span class="mmg"><i></i></span></span><span class="cnt"></span>';b.querySelector('.mmg i').style.setProperty('--w',(m.nodes.length/mx*100)+'%');
   b.querySelector('.nm').textContent=m.name||'Untitled';b.querySelector('.cnt').textContent=m.nodes.length;
   const a=document.createElement('button');a.type='button';a.className='mmfa';a.textContent='+';a.setAttribute('aria-label','New note in '+(m.name||'folder'));a.dataset.add=m.id;b.dataset.pick=m.id;
   f.append(b,a);box.appendChild(f)});
