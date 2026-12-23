@@ -399,6 +399,7 @@ async function loadTasks(){
  const DIFF={1:'Easy',2:'Medium',3:'Hard'};
  list.forEach(i=>{const li=document.createElement('li'),cb=document.createElement('input'),sp=document.createElement('span');cb.type='checkbox';cb.setAttribute('aria-label','Done: '+i.text);sp.textContent=i.text;li.append(cb,sp);
   if(i.diff){const sm=document.createElement('small');sm.textContent=DIFF[i.diff]||'';li.append(sm)}
+  if(i.time){const m=/^(\d{1,2}):(\d{2})$/.exec(i.time);if(m){const h=+m[1],st=document.createElement('small');st.textContent='due '+(h%12||12)+':'+m[2]+' '+(h<12?'AM':'PM');li.append(st)}}
   cb.onchange=async()=>{cb.disabled=true;doneN++;paintProg();li.classList.add('gone');
    try{await call('POST','/api/history',{kind:i.diff?'task':'reminder',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});await call('DELETE','/api/items/'+encodeURIComponent(i.id))}catch(e){}
    setTimeout(()=>li.remove(),600)};
