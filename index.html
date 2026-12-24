@@ -362,6 +362,54 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .side{display:flex;flex-direction:column;gap:10px;min-width:0}
 #note{text-align:center;color:var(--soft);font-size:.85rem;margin:0}
 @media (prefers-reduced-motion:no-preference){.steam{animation:steam 2.6s ease-in-out infinite}@keyframes steam{50%{opacity:.25;transform:translateY(-1.5px)}}}
+/* ---------- finish: depth, legible dark mode, touch sizes, phone layout ---------- */
+:root{--woodt:#7a4a2c;--lift:0 1px 2px #2a150814,0 10px 28px #2a15081f;--soft-lift:0 1px 2px #2a150812,0 3px 10px #2a150814}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--woodt:#d9a777;--lift:0 1px 2px #0006,0 12px 30px #0007;--soft-lift:0 1px 2px #0005,0 3px 10px #0004}}
+:root[data-theme="dark"]{--woodt:#d9a777;--lift:0 1px 2px #0006,0 12px 30px #0007;--soft-lift:0 1px 2px #0005,0 3px 10px #0004}
+body{margin:0;background:radial-gradient(1100px 560px at 50% 0,color-mix(in srgb,var(--paper) 42%,var(--wall)),transparent) no-repeat var(--wall);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.awning{filter:drop-shadow(0 4px 5px #2a150833)}
+h1{font-size:clamp(2.1rem,5vw,2.7rem);letter-spacing:-.01em}
+header .hand{margin-top:4px;text-wrap:balance}
+.ticket{border-radius:8px 8px 18px 18px;box-shadow:var(--lift)}
+section.ticket{padding:22px}
+.board{border-radius:16px;box-shadow:inset 0 2px 14px #0005,var(--soft-lift)}
+button,.pick span,input,select{transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s,filter .16s,transform .12s}
+button:active:not(:disabled),.pick:active span{transform:scale(.96)}
+@media (hover:hover){.add:hover,.brew:not(:disabled):hover{filter:brightness(1.08)}#pickRow button:not([aria-selected=true]):hover,.month button:hover,.pick:hover input:not(:checked)+span{border-color:var(--woodt)}.day:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--honey) 18%,transparent)}}
+.add,#pickRow button[aria-selected=true]{box-shadow:0 3px 10px color-mix(in srgb,var(--berry) 32%,transparent)}
+input::placeholder,textarea::placeholder{color:var(--soft);opacity:.85}
+#taskText{padding:13px 15px;border-radius:14px;font-size:1.05rem}
+input[type=text]:focus,input[type=number]:focus,input[type=time]:focus,select:focus{border-color:var(--berry)}
+.reg{padding:10px 16px;border-width:1.5px;border-radius:16px;box-shadow:var(--soft-lift);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,var(--paper)),var(--paper) 55%)}
+#agenda li,#habits li{border-bottom-width:1.5px}
+li input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0;width:24px;height:24px;border:2px solid var(--c,var(--berry));border-radius:8px;background:var(--paper);cursor:pointer;transition:background-color .15s}
+li input[type=checkbox]:checked{background:var(--c,var(--berry)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.x{min-width:32px;min-height:32px}
+.day{border-radius:12px}
+.grid{gap:5px}
+.month button{width:42px;height:42px;padding:0}
+#ckTime{letter-spacing:-.01em}
+.dial .read{letter-spacing:-.01em}
+.hbody #habits{flex:1}
+/* brown words and icons need a lighter brown on the dark page */
+#pickRow button:not([aria-selected=true]),.wheel div,.sec,.mmf svg,.mmpr svg,.mmgrip{color:var(--woodt)!important}
+#mmWorld{--c:var(--woodt)}
+#mmEdges path{stroke:var(--woodt)}
+.mmside{border-width:1.5px;border-radius:16px;box-shadow:var(--soft-lift);padding:12px}
+.mmn{border-radius:14px;box-shadow:var(--lift)}
+.mmh{border-radius:0;background:color-mix(in srgb,var(--woodt) 16%,var(--paper))}
+.mmwrap #mmView{border-radius:18px;box-shadow:inset 0 2px 12px #2a15081a}
+#mmMode,#mmTools{box-shadow:var(--lift)}
+@media (max-width:560px){
+ section.ticket{padding:16px 14px}
+ #pickRow{flex-wrap:nowrap}#pickRow button{flex:1 1 auto;padding:10px 6px;white-space:nowrap}
+ #agenda li{flex-wrap:wrap;gap:4px 10px}#agenda li .what{flex:1 1 calc(100% - 90px)}#agenda li .x{order:1}#agenda li .tag,#agenda li .dt{order:2}
+ #agenda li .what~.tag{margin-left:34px}#agenda li .what+.dt{margin-left:34px}
+ #habitSet{flex-wrap:wrap;gap:10px}#habitSet input#habitMin{flex:1 1 130px}
+ .hbody{gap:8px}.wheelwrap{width:74px}
+ #habits li{flex-wrap:wrap}#habits li .what{flex:1 1 calc(100% - 76px)}#habits li>svg{order:0}#habits li .x{order:1}#habits li .play,#habits li .brew{order:2}
+}
+@media (prefers-reduced-motion:reduce){button,.pick span,input,select{transition:none}button:active:not(:disabled),.pick:active span{transform:none}}
 </style>
 
 <div class="awning" aria-hidden="true"></div>
