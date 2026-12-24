@@ -118,8 +118,8 @@ header .hand{color:var(--soft)}
 section{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px}
 /* mind map */
 [hidden]{display:none!important}
-#pgMap{margin-top:-28px}
-.mmside{margin-top:20px}
+form{margin:0}
+#pgMap{margin-top:-10px}
 .mmbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .mmbar button,.mmbar input{font:inherit;padding:6px 12px;border:2px solid var(--wood);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px}
 .mmbar input{cursor:text;flex:1 1 140px;min-width:0}
@@ -412,6 +412,14 @@ li input[type=checkbox]:checked{background:var(--c,var(--berry)) url("data:image
  #habits li{flex-wrap:wrap}#habits li .what{flex:1 1 calc(100% - 76px)}#habits li>svg{order:0}#habits li .x{order:1}#habits li .play,#habits li .brew{order:2}
 }
 @media (prefers-reduced-motion:reduce){button,.pick span,input,select{transition:none}button:active:not(:disabled),.pick:active span{transform:none}}
+.mmmain{position:relative;min-width:0}
+#mmTop{margin:0 0 8px;min-height:52px;flex-wrap:nowrap}
+#mmMode{margin:0 auto 0 max(0px,calc(50% - 235px));flex:none}
+.mmbar button.ic{flex:none}.mmbar .lbl i{font-style:normal}
+/* messages float over the map, so they never push it down */
+#mmNote{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6;margin:0;min-height:0;width:max-content;max-width:calc(100% - 24px);padding:8px 16px;border-radius:999px;background:var(--paper);color:var(--ink);border:2px solid var(--woodt);box-shadow:var(--lift);font-weight:600}
+#mmNote:empty{display:none}
+@media (max-width:1000px){#mmMode{margin-left:0}#mmMode button{padding-inline:11px}.mmbar .lbl i,.mmbar button.ic.arm svg{display:none}}
 </style>
 
 <div class="awning" aria-hidden="true"></div>
@@ -476,14 +484,11 @@ li input[type=checkbox]:checked{background:var(--c,var(--berry)) url("data:image
      <div id="mmNote" role="status"></div>
      <div id="mmBody">
       <div class="mmbar" id="mmTop">
+       <div id="mmMode" role="group" aria-label="How you write"><button type="button" data-m="pencil" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l1.6 1.6a2 2 0 0 1 0 2.8L8.6 20.8z" fill="currentColor"/></svg>Pencil mode</button><button type="button" data-m="keyboard" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm2 2.5v1.8h1.8V8.5zm3.4 0v1.8h1.8V8.5zm3.4 0v1.8h1.8V8.5zm3.4 0v1.8h1.8V8.5zM5 11.6v1.8h1.8v-1.8zm3.4 0v1.8h1.8v-1.8zm3.4 0v1.8h1.8v-1.8zm3.4 0v1.8h1.8v-1.8zM7 14.7v1.6h10v-1.6z" fill="currentColor"/></svg>Keyboard mode</button></div>
        <button type="button" id="mmNewN" class="ic" aria-label="New note" title="New note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v6.3a6.5 6.5 0 0 0-8.4 8.7H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5zM18 14v3h-3v2h3v3h2v-3h3v-2h-3v-3z" fill="currentColor"/></svg></button>
-       <button type="button" id="mmDel" class="ic" aria-label="Delete note" title="Delete note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6l1 2h5v2H3V4h5zM5 8h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" fill="currentColor"/></svg><span class="lbl">Tap again to delete</span></button>
+       <button type="button" id="mmDel" class="ic" aria-label="Delete note" title="Delete note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6l1 2h5v2H3V4h5zM5 8h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" fill="currentColor"/></svg><span class="lbl">Tap again<i> to delete</i></span></button>
       </div>
       <div id="mmCanvas">
-       <div class="mmbar">
-        <div id="mmMode" role="group" aria-label="How you write"><button type="button" data-m="pencil" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l1.6 1.6a2 2 0 0 1 0 2.8L8.6 20.8z" fill="currentColor"/></svg>Pencil mode</button><button type="button" data-m="keyboard" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm2 2.5v1.8h1.8V8.5zm3.4 0v1.8h1.8V8.5zm3.4 0v1.8h1.8V8.5zm3.4 0v1.8h1.8V8.5zM5 11.6v1.8h1.8v-1.8zm3.4 0v1.8h1.8v-1.8zm3.4 0v1.8h1.8v-1.8zm3.4 0v1.8h1.8v-1.8zM7 14.7v1.6h10v-1.6z" fill="currentColor"/></svg>Keyboard mode</button></div>
-       </div>
-       
        <div class="mmwrap"><div id="mmView"><div id="mmWorld"><svg id="mmEdges" aria-hidden="true"></svg></div></div><div id="mmTools" role="toolbar" aria-label="Drawing tools"><button type="button" data-tool="pen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l1.6 1.6a2 2 0 0 1 0 2.8L8.6 20.8z" fill="currentColor"/></svg>Pencil</button><button type="button" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3.6l5.2 5.2a2 2 0 0 1 0 2.8L11 21H6l-3-3a2 2 0 0 1 0-2.8l9.4-9.4a2 2 0 0 1 2.8 0zM6.4 17.6L9 20.2" fill="currentColor"/></svg>Eraser</button><button type="button" data-tool="hl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5l6 6-8 8-6-6zM5.5 12.5l6 6-2.6 2.6H4.5v-3.6zM3 22h8" fill="currentColor"/></svg>Highlighter</button></div></div>
       </div>
      </div>
@@ -794,7 +799,7 @@ function deletePage(id){const f=F(),i=f.pages.findIndex(p=>p.id===id);if(i<0)ret
 function openPage(id){const f=F();if(!f||!f.pages.some(p=>p.id===id))return;f.cp=id;endLink();build();save()}
 $('mmNotes').onclick=e=>{const d=e.target.closest('[data-del]'),b=e.target.closest('[data-note]');if(d){const id=d.dataset.del;if(pendNote===id)deletePage(id);else{pendNote=id;clearTimeout(noteT2);noteT2=setTimeout(()=>{pendNote=null;renderStrip()},3500);renderStrip()}}else if(b){pendNote=null;openPage(b.dataset.note)}};
 function renderSettings(){const f=F();if(!f)return;const t=inTrash(),p=M();
- $('mmNewN').hidden=t;clearTimeout(armT);$('mmDel').hidden=t||!p;$('mmDel').classList.remove('arm');delete $('mmDel').dataset.sure;syncMode()}
+ $('mmNewN').hidden=t;clearTimeout(armT);$('mmDel').hidden=t||!p;$('mmMode').hidden=!p;$('mmDel').classList.remove('arm');delete $('mmDel').dataset.sure;syncMode()}
 /* a new folder only needs a name */
 function hidePend(){const p=$('mmPend');p.hidden=true;p.textContent=''}
 function showPend(){const p=$('mmPend');p.textContent='';p.hidden=false;
