@@ -414,12 +414,15 @@ li input[type=checkbox]:checked{background:var(--c,var(--berry)) url("data:image
 @media (prefers-reduced-motion:reduce){button,.pick span,input,select{transition:none}button:active:not(:disabled),.pick:active span{transform:none}}
 .mmmain{position:relative;min-width:0}
 #mmTop{margin:0 0 8px;min-height:52px;flex-wrap:nowrap}
-#mmMode{margin:0 auto 0 max(0px,calc(50% - 235px));flex:none}
+#mmTop{position:relative}
+#mmMode{position:absolute;left:50%;top:0;transform:translateX(-50%);margin:0;width:max-content}
 .mmbar button.ic{flex:none}.mmbar .lbl i{font-style:normal}
 /* messages float over the map, so they never push it down */
 #mmNote{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6;margin:0;min-height:0;width:max-content;max-width:calc(100% - 24px);padding:8px 16px;border-radius:999px;background:var(--paper);color:var(--ink);border:2px solid var(--woodt);box-shadow:var(--lift);font-weight:600}
 #mmNote:empty{display:none}
-@media (max-width:1000px){#mmMode{margin-left:0}#mmMode button{padding-inline:11px}.mmbar .lbl i,.mmbar button.ic.arm svg{display:none}}
+.mmbar .lbl i,.mmbar button.ic.arm svg{display:none}
+@media (max-width:1000px){#mmMode button{padding-inline:7px;gap:4px;font-size:.85rem}.mmbar button.ic.arm{padding:0 10px}.mmbar button.ic{width:42px;height:42px;min-height:42px}#mmNewN:has(+#mmDel.arm){display:none}}
+@media (max-width:805px){#mmMode button{padding:6px 12px;font-size:0}#mmMode button svg{width:24px;height:24px}}
 </style>
 
 <div class="awning" aria-hidden="true"></div>
