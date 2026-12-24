@@ -373,7 +373,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <h2 id="hT">Today's Order</h2>
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
-   <div class="pickrow" id="pickRow" role="tablist" aria-label="What to add"><button type="button" role="tab" data-mode="item" aria-selected="true">Tasks</button><button type="button" role="tab" data-mode="habit" aria-selected="false">Habits</button><button type="button" role="tab" data-mode="map" aria-selected="false">Mind map</button></div>
+   <div class="pickrow" id="pickRow" role="tablist" aria-label="What to add"><button type="button" role="tab" data-mode="item" aria-selected="true">Tasks</button><button type="button" role="tab" data-mode="habit" aria-selected="false">Habits</button><button type="button" role="tab" data-mode="map" aria-selected="false">Mind Map</button></div>
    <div id="panel">
     <div class="prow" id="itemSet" hidden>
      <div class="dd" id="ikindDd"><input type="hidden" id="ikind" value="Test">
@@ -613,7 +613,7 @@ let mode='item';
 function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 const MODES={item:{ph:'Paste or type what you need to get done\u2026',aria:'New item',btn:'Add item',slot:'itemSlot',set:'itemSet'},
  habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'},
- map:{ph:'',aria:'Mind map',btn:'Add',slot:'itemSlot',set:'mapSet'}};
+ map:{ph:'',aria:'Mind Map',btn:'Add',slot:'itemSlot',set:'mapSet'}};
 function syncItem(){const a=mode==='item'&&$('ikind').value==='Assignment';$('diffSet').hidden=!a;$('itimeWrap').hidden=!a}
 function renderMode(){
  const M=MODES[mode];
