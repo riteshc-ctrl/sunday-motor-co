@@ -816,7 +816,7 @@ function delNode(id){const m=M(),n=find(id);if(!n||n.key)return;const gone=m.edg
  m.nodes=m.nodes.filter(x=>x.id!==id);m.edges=m.edges.filter(e=>e[0]!==id&&e[1]!==id);
  const el=notes[id];if(el){ro.unobserve(el);el.remove();delete notes[id]}edges();renderStrip();save();
  say('Note deleted.',[['Undo',()=>{m.nodes.push(n);gone.forEach(e=>m.edges.push(e));if(M()===m){mkNode(n);edges()}renderStrip();save()}]])}
-view.addEventListener('click',e=>{const b=e.target.closest('.mmh button');if(!b)return;const el=b.closest('.mmn'),n=find(el.dataset.id);if(!n)return;
+view.addEventListener('click',e=>{const b=e.target.closest('.mmh button');if(!b)return;if(e.isTrusted&&Date.now()-penFired<800)return;const el=b.closest('.mmn'),n=find(el.dataset.id);if(!n)return;
  if(b.classList.contains('mml')){if(linkFrom===n.id){endLink()}else{endLink();linkFrom=n.id;el.classList.add('link');say('Now tap the note to link it to. Tap the link button again to cancel.')}}
  else if(b.classList.contains('mmk')){const sib=M().edges.filter(x=>x[0]===n.id).length,[x,y]=n.key?ringSpot(n,sib):[n.x+el.offsetWidth+70,n.y+sib*150],[fx,fy]=freeSpot(x,y),[c,ce]=addNode(fx,fy,'',n);showNode(c);typeIn(ce.querySelector('textarea'))}
  else if(b.classList.contains('mmu')){if(n.ink&&n.ink.length){n.ink.pop();drawNodeInk(n);save()}}
@@ -828,7 +828,10 @@ view.addEventListener('focusout',e=>{const t=e.target;if(t.tagName==='TEXTAREA')
 /* the pencil never touches the text field, so nothing steals its strokes. A finger or mouse tap on a note opens it for typing */
 view.addEventListener('click',e=>{const el=tapEl,age=Date.now()-tapT;tapEl=null;if(!el||age>900||inTrash()||e.target.closest('button,textarea'))return;
  if(Date.now()-lastPen<700||Date.now()-lastMoved<350||D)return;typeIn(el.querySelector('textarea'))});
-view.addEventListener('touchstart',e=>{const t=e.changedTouches&&e.changedTouches[0];if(t&&t.touchType==='stylus')e.preventDefault()},{passive:false});
+view.addEventListener('touchstart',e=>{const t=e.changedTouches&&e.changedTouches[0];if(t&&t.touchType==='stylus'&&!(e.target.closest&&e.target.closest('button')))e.preventDefault()},{passive:false});
+/* the pencil taps the + and X buttons directly; the click that may follow is ignored so nothing happens twice */
+let penFired=0;
+view.addEventListener('pointerup',e=>{if(e.pointerType!=='pen'||D)return;const b=e.target.closest&&e.target.closest('.mmh button');if(!b||inTrash())return;penFired=Date.now();b.click()});
 /* ----- pointers: pencil writes on a note, drags a note by its bar, or moves the map ----- */
 function startPinch(){const p=[...ptrs.values()];if(p.length<2)return;const v=M().v,mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2;
  D={type:'pinch',d0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,k0:v.k,w:toWorld(mx,my)}}
