@@ -604,7 +604,7 @@ function renderMode(){
  const M=MODES[mode];
  document.querySelectorAll('#pickRow [data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===mode)));
  for(const k in MODES)$(MODES[k].set).hidden=k!==mode;
- $('pgItem').hidden=mode!=='item';$('pgHabit').hidden=mode!=='habit';$('pgMap').hidden=mode!=='map';$('taskText').hidden=mode==='map';$('panel').hidden=mode==='map';
+ $('pgItem').hidden=mode!=='item';$('pgHabit').hidden=mode!=='habit';$('pgMap').hidden=mode!=='map';$('taskText').hidden=mode==='map';$('panel').hidden=mode==='map';$('note').hidden=mode==='map';
  $(M.slot).appendChild($('actRow'));$('addBtn').textContent=M.btn;syncItem();
  $('taskText').placeholder=M.ph;$('taskText').setAttribute('aria-label',M.aria);$('taskText').required=mode!=='map';
  syncRepeat();
