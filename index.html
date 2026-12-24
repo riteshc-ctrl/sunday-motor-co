@@ -71,7 +71,7 @@ header .hand{color:var(--soft)}
 @keyframes blink{50%{opacity:.35}}
 .tm .box{display:flex;flex-direction:column;gap:8px;align-items:center;flex:1 1 120px;min-width:0}
 .ctl,.setrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
-.ctl{flex-wrap:nowrap;width:100%}.ctl button{flex:1 1 0;min-width:0;padding:6px 4px;white-space:nowrap}
+.tm{flex-direction:column}.tm .box{flex:none;width:100%}.ctl{flex-wrap:nowrap;width:100%;max-width:290px;margin-inline:auto}.ctl button{flex:1 1 0;min-width:0;padding:6px 4px;white-space:nowrap}
 .ctl button,.setrow button{border-color:#f1ede055;padding:4px 12px}
 .ctl .brew,.setrow .brew{border-color:var(--honey)}
 .setrow label{display:flex;gap:4px;align-items:center;font-weight:800;font-size:.85rem}
@@ -277,7 +277,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #panel .slot button{padding:7px 16px;font-size:.9rem;white-space:nowrap}
 #habitSet select{min-width:0;flex:0 1 auto;max-width:150px}#habitSet input#habitMin{flex:1 1 60px;width:auto;min-width:60px}#habitSet:has(#repCustom:not([hidden])){flex-wrap:wrap}
 .timew{margin-inline:0;display:flex;align-items:center;gap:6px;font-weight:800;font-size:.85rem;color:var(--soft);white-space:nowrap}.timew input{background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:5px 8px;font:inherit;min-width:0;width:118px}
-#itemSet{flex-wrap:wrap;gap:8px 18px}#itemSet fieldset{gap:8px}#itemSet:has(.timew:not([hidden])) .slot{margin-left:0}
+#itemSet{flex-wrap:wrap;gap:10px 30px}#itemSet fieldset{gap:10px}#itemSet:has(.timew:not([hidden])) .slot{margin-left:0}
 .phint{margin:0;color:var(--soft);font-size:.85rem;flex:1}
 #taskForm{flex-direction:column;align-items:stretch}#taskForm #taskText{flex:none;width:100%}#habits{min-width:0}
 .habit-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;align-items:start;margin-top:6px}
