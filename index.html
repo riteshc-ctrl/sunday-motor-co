@@ -673,7 +673,9 @@ document.querySelector('main').addEventListener('click',e=>{
 const migrate=()=>all('task').forEach(t=>{const tw=t.link&&items[t.link];
  if(tw&&tw.type==='rem'){put({...tw,diff:t.diff});drop(t.id)}
  else put({id:t.id,type:'rem',text:t.text,kind:'Assignment',date:t.day||today(),done:!!t.done,diff:t.diff})});
-const sweep=()=>{migrate();all('rem').filter(i=>i.done).forEach(i=>drop(i.id))};
+/* tests and reminders whose day has gone by are checked off on their own; homework stays until you finish it */
+const autoCheck=()=>all('rem').filter(i=>!i.done&&i.kind!=='Assignment'&&i.date&&i.date<today()).forEach(i=>{logDone({kind:i.kind==='Test'?'task':'reminder',text:i.text,ref:i.id,detail:{label:i.kind,auto:true}});drop(i.id)});
+const sweep=()=>{migrate();autoCheck();all('rem').filter(i=>i.done).forEach(i=>drop(i.id))};
 
 
 /* ---------- Mind map (folders of notes) ---------- */
@@ -1032,7 +1034,7 @@ function paintClock(){
 paintClock();
 
 sweep();render();connect();
-setInterval(()=>{if(today()!==seenDay){seenDay=today();selected=seenDay;view=date(seenDay);render();renderMode()}},30000);
+setInterval(()=>{if(today()!==seenDay){seenDay=today();selected=seenDay;view=date(seenDay);sweep();render();renderMode()}},30000);
 </script>
 
 </body></html>
