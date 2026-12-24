@@ -168,7 +168,7 @@ async function api(req,res,url){
 }
 
 /* ---------- static pages ---------- */
-const PAGES={'/':'index.html','/index.html':'index.html','/login.html':'login.html','/session.html':'session.html','/profile.html':'profile.html','/thumb.png':'thumb.png'};
+const PAGES={'/':'index.html','/index.html':'index.html','/login.html':'login.html','/thumb.png':'thumb.png'};
 const TYPES={'.html':'text/html; charset=utf-8','.png':'image/png'};
 const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(self), microphone=()'};
 const server=http.createServer(async(req,res)=>{

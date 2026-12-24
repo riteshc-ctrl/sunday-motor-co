@@ -358,7 +358,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 
 <div class="awning" aria-hidden="true"></div>
 <main>
-<header><h1>Sunday Motor Co.</h1><p class="hand" id="hello"></p><p id="acct" hidden><b id="acctName"></b> · <a href="profile.html">Profile</a> · <button type="button" id="logout">Log out</button></p></header>
+<header><h1>Sunday Motor Co.</h1><p class="hand" id="hello"></p><p id="acct" hidden><b id="acctName"></b> · <button type="button" id="logout">Log out</button></p></header>
 
 <div class="layout"><div class="main-col">
 
@@ -415,14 +415,13 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
      <div class="mmnl" id="mmNotes"></div>
     </aside>
     <div class="mmmain">
+     <div id="mmNote" role="status"></div>
      <div id="mmBody">
       <div class="mmbar" id="mmTop">
        <input type="text" id="mmName" maxlength="60" placeholder="Name this note" aria-label="Note name">
        <button type="button" id="mmNewN">+ New Note</button>
-       <button type="button" id="mmRest" hidden>Restore note</button>
        <button type="button" id="mmDel">Delete note</button>
       </div>
-      <div id="mmNote" role="status"></div>
       <div id="mmCanvas">
        <div class="mmbar">
         <div id="mmMode" role="group" aria-label="How you write"><button type="button" data-m="pencil" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l1.6 1.6a2 2 0 0 1 0 2.8L8.6 20.8z" fill="currentColor"/></svg>Pencil mode</button><button type="button" data-m="keyboard" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm2 2.5v1.8h1.8V8.5zm3.4 0v1.8h1.8V8.5zm3.4 0v1.8h1.8V8.5zm3.4 0v1.8h1.8V8.5zM5 11.6v1.8h1.8v-1.8zm3.4 0v1.8h1.8v-1.8zm3.4 0v1.8h1.8v-1.8zm3.4 0v1.8h1.8v-1.8zM7 14.7v1.6h10v-1.6z" fill="currentColor"/></svg>Keyboard mode</button></div>
@@ -684,7 +683,7 @@ if(!(S&&Array.isArray(S.maps)&&S.maps.every(m=>m&&typeof m.id==='string'&&(Array
 S.maps.forEach(f=>{if(!Array.isArray(f.pages)){f.pages=f.nodes.length?[{id:uid(),t:Date.now(),v:f.v,nodes:f.nodes,edges:f.edges}]:[];delete f.nodes;delete f.edges;delete f.v}
  delete f.ci;f.cp=f.cp||null;if(f.name==='My first map')f.name='Notes'});
 if(!S.trash||!Array.isArray(S.trash.pages)||!S.trash.pages.every(okPage))S.trash={pages:[]};
-S.trash.id='trash';S.trash.name='Recently Deleted';
+S.trash={id:'trash',name:'',pages:[]};if(S.cur==='trash')S.cur=null;
 /* the folder that used to be made for you is dropped if nothing in it was touched */
 if(S.maps.length===1&&S.maps[0].name==='Notes'&&(S.maps[0].pages.length===0||(S.maps[0].pages.length===1&&S.maps[0].pages[0].edges.length===0&&S.maps[0].pages[0].nodes.length<=1&&/^(Welcome|Main idea)\n/.test((S.maps[0].pages[0].nodes[0]||{}).t||''))))S.maps=[];
 if(S.cur!=='trash'&&!S.maps.some(m=>m.id===S.cur))S.cur=S.maps[0]?S.maps[0].id:null;
@@ -722,7 +721,6 @@ function folderRow(m,icon){const f=document.createElement('div');f.className='mm
  return f}
 function renderStrip(){const box=$('mmFolders');box.textContent='';
  S.maps.forEach(m=>box.appendChild(folderRow(m,FOLDER)));
- const sep=document.createElement('div');sep.className='mmsep';box.appendChild(sep);box.appendChild(folderRow(S.trash,BIN));
  const cur=F(),nl=$('mmNotes'),nh=$('mmNH');nl.textContent='';nh.hidden=!cur;
  if(cur){nh.textContent=inTrash()?'Deleted notes':'Notes in '+(cur.name||'Untitled');
   if(!cur.pages.length){const d=document.createElement('div');d.className='none';d.textContent=inTrash()?'Nothing deleted.':'No notes yet. Press + New Note.';nl.appendChild(d)}
@@ -733,16 +731,13 @@ function renderStrip(){const box=$('mmFolders');box.textContent='';
    if(!inTrash()){const d=document.createElement('button');d.type='button';d.className='mmnd';d.dataset.del=p.id;d.textContent='\u2715';d.setAttribute('aria-label','Move this note to Recently Deleted');r.appendChild(d)}
    nl.appendChild(r)})}}
 function trashPage(id){const f=F(),i=f.pages.findIndex(p=>p.id===id);if(i<0)return;const p=f.pages[i];
- f.pages.splice(i,1);if(f.cp===id)f.cp=null;p.from={id:f.id,name:f.name};S.trash.pages.unshift(p);build();save();
- say('Moved to Recently Deleted.',[['Undo',()=>{const j=S.trash.pages.indexOf(p);if(j<0)return;S.trash.pages.splice(j,1);delete p.from;const g=S.maps.find(m=>m.id===f.id);if(!g)return;g.pages.splice(Math.min(i,g.pages.length),0,p);g.cp=p.id;switchTo(g.id)}]])}
+ f.pages.splice(i,1);if(f.cp===id)f.cp=null;build();save();
+ say('Note deleted.',[['Undo',()=>{const g=S.maps.find(m=>m.id===f.id);if(!g)return;g.pages.splice(Math.min(i,g.pages.length),0,p);g.cp=p.id;switchTo(g.id)}]])}
 function openPage(id){const f=F();if(!f||!f.pages.some(p=>p.id===id))return;f.cp=id;endLink();build();save()}
 $('mmNotes').onclick=e=>{const d=e.target.closest('[data-del]'),b=e.target.closest('[data-note]');if(d)trashPage(d.dataset.del);else if(b)openPage(b.dataset.note)};
-$('mmRest').onclick=()=>{const p=M();if(!p||!inTrash())return;const fr=p.from||{id:uid(),name:'Restored'};
- let g=S.maps.find(m=>m.id===fr.id);if(!g){g=blank(fr.id,fr.name||'Restored');S.maps.push(g)}
- S.trash.pages=S.trash.pages.filter(x=>x!==p);delete p.from;g.pages.unshift(p);g.cp=p.id;switchTo(g.id);say('Restored to '+(g.name||'its folder')+'.')};
 function renderSettings(){const f=F();if(!f)return;const t=inTrash(),p=M();
  $('mmName').hidden=!p;$('mmName').value=p?(p.title||''):'';$('mmName').disabled=t;
- $('mmNewN').hidden=t;$('mmDel').hidden=t||!p;$('mmRest').hidden=!(t&&M());syncMode()}
+ $('mmNewN').hidden=t;$('mmDel').hidden=t||!p;syncMode()}
 /* a new folder only needs a name */
 function hidePend(){const p=$('mmPend');p.hidden=true;p.textContent=''}
 function showPend(){const p=$('mmPend');p.textContent='';p.hidden=false;
@@ -767,10 +762,9 @@ function renameFolder(id){const m=S.maps.find(x=>x.id===id),row=document.querySe
  row.querySelector('.mmfb').hidden=true;row.querySelectorAll('.mmfa').forEach(b=>b.hidden=true);row.insertBefore(inp,row.firstChild);inp.focus();inp.select();
  let done=false;const fin=ok=>{if(done)return;done=true;if(ok&&inp.value.trim()){m.name=inp.value.trim();save()}renderStrip();renderSettings()};
  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true)}
-function deleteFolder(id){const f=S.maps.find(m=>m.id===id);if(!f)return;pendDel=null;clearTimeout(delT);
- f.pages.forEach(p=>{p.from={id:f.id,name:f.name}});S.trash.pages=[...f.pages,...S.trash.pages];const had=f.pages.length,was=S.cur===id;
- S.maps=S.maps.filter(m=>m.id!==id);if(was)switchTo(S.maps[0]?S.maps[0].id:null);else{build();save()}
- say(had?'Folder deleted. Its notes are in Recently Deleted.':'Folder deleted.')}
+function deleteFolder(id){const i=S.maps.findIndex(m=>m.id===id);if(i<0)return;const f=S.maps[i];pendDel=null;clearTimeout(delT);const was=S.cur===id;
+ S.maps.splice(i,1);if(was)switchTo(S.maps[0]?S.maps[0].id:null);else{build();save()}
+ say('Folder deleted.',[['Undo',()=>{S.maps.splice(Math.min(i,S.maps.length),0,f);switchTo(f.id)}]])}
 /* ----- notes and links ----- */
 const fitTa=()=>{};
 const HH=40,bwOf=n=>n.key?3:2;
@@ -827,7 +821,7 @@ function edges(){const m=M();if(!m){svg.textContent='';return}let h='';
 function build(){world.querySelectorAll('.mmn').forEach(e=>{ro.unobserve(e);e.remove()});notes={};svg.textContent='';
  const f=F(),p=M(),t=inTrash();
  $('mmBody').hidden=!f;$('mmCanvas').hidden=!p;$('mmEmpty').hidden=!!p;view.classList.toggle('trash',t);
- const em=!f?['No folders yet','Make a folder on the left, then press + New Note.']:t?['Nothing in Recently Deleted','Notes you delete, and notes from deleted folders, wait here.']:['No notes in this folder','Press + New Note to start a writing space.'];
+ const em=!f?['No folders yet','Make a folder on the left, then press + New Note.']:t?['','']:['No notes in this folder','Press + New Note to start a writing space.'];
  $('mmEmpty').querySelector('b').textContent=em[0];$('mmEmpty').querySelector('span').textContent=em[1];
  renderStrip();if(f)renderSettings();if(!p)return
  p.nodes.forEach(mkNode);applyView();edges()}
