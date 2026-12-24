@@ -752,12 +752,28 @@ function drawNodeInk(n){const el=notes[n.id];if(!el)return;const cv=el.querySele
  c.lineCap='round';c.lineJoin='round';
  c.save();c.lineWidth=16;c.lineCap='butt';c.strokeStyle='rgba(255,208,40,.5)';c.globalCompositeOperation='multiply';st.forEach(s=>{if(!Array.isArray(s))strokePath(c,s.p,p=>p)});c.restore();
  c.lineWidth=2.6;c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#3b2418';
- st.forEach(s=>{if(Array.isArray(s))strokePath(c,s,p=>p)})}
+ st.forEach(s=>{if(Array.isArray(s))inkPath(c,s)})}
+/* pencil ink gets thicker where you press harder and thinner where you press lightly */
+const pw=p=>p==null?2.6:1.3+p*2.6;
+function inkPath(c,P){if(!P.length)return;const f=c.fillStyle;
+ if(P.length===1){c.beginPath();c.fillStyle=c.strokeStyle;c.arc(P[0][0],P[0][1],pw(P[0][2])/2+.2,0,7);c.fill();c.fillStyle=f;return}
+ if(P.length===2){c.lineWidth=(pw(P[0][2])+pw(P[1][2]))/2;c.beginPath();c.moveTo(P[0][0],P[0][1]);c.lineTo(P[1][0],P[1][1]);c.stroke();return}
+ const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ c.lineWidth=pw(P[0][2]);c.beginPath();c.moveTo(P[0][0],P[0][1]);const m=mid(P[0],P[1]);c.lineTo(m[0],m[1]);c.stroke();
+ for(let i=1;i<P.length-1;i++){const a=mid(P[i-1],P[i]),b=mid(P[i],P[i+1]);c.lineWidth=pw(P[i][2]);c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(P[i][0],P[i][1],b[0],b[1]);c.stroke()}
+ const e=mid(P[P.length-2],P[P.length-1]),L=P[P.length-1];c.lineWidth=pw(L[2]);c.beginPath();c.moveTo(e[0],e[1]);c.lineTo(L[0],L[1]);c.stroke()}
 const sp=s=>Array.isArray(s)?s:s.p;
 function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/L)):0;return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
 function eraseAt(n,lx,ly){const a=n.ink||[],r=14,keep=a.filter(s=>{const P=sp(s),R=r+(Array.isArray(s)?0:8);if(P.length===1)return Math.hypot(lx-P[0][0],ly-P[0][1])>R;for(let i=1;i<P.length;i++)if(segD(lx,ly,P[i-1],P[i])<=R)return false;return true});
  if(keep.length!==a.length){n.ink=keep;drawNodeInk(n);return true}return false}
 let tool='pen';
+const prs=e=>e.pressure>0?Math.min(1,e.pressure):.5;
+/* a line you draw close to straight across or straight up and down is snapped true */
+function axisSnap(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];if(Math.abs(dy)<Math.abs(dx)*.1)return[b[0],a[1]];if(Math.abs(dx)<Math.abs(dy)*.1)return[a[0],b[1]];return[b[0],b[1]]}
+/* hold the pencil still at the end of a stroke and it turns into a straight line, like Apple Notes */
+function armHold(){if(!D||D.type!=='ink')return;clearTimeout(D.ht);const d=D;d.ht=setTimeout(()=>{if(D!==d||d.snapped)return;const n=d.n,st=n.ink[n.ink.length-1];if(!st)return;const P=sp(st);if(P.length<3)return;
+  const a=P[0],e=P[P.length-1];if(Math.hypot(e[0]-a[0],e[1]-a[1])<24)return;const q=axisSnap(a,e),hl=!Array.isArray(st),pr=a[2];
+  P.length=0;P.push(hl?[a[0],a[1]]:[a[0],a[1],pr],hl?q:[q[0],q[1],pr]);d.snapped=true;drawNodeInk(n)},480)}
 $('mmTools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;tool=b.dataset.tool;$('mmTools').querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
 function sizeNode(n,el){n.w=clamp(Math.round(n.w||260),210,1600);n.h=clamp(Math.round(n.h||240),140,1600);el.style.width=n.w+'px';el.style.height=n.h+'px';
  const b=bwOf(n),cw=n.w-2*b,ch=n.h-2*b-HH,cv=el.querySelector('.mmink'),S=Math.max(1,Math.min(3,(window.devicePixelRatio||1)*1.5,4000/Math.max(cw,ch,1)));
@@ -855,7 +871,7 @@ view.addEventListener('pointerdown',e=>{
  if(pen&&nodeEl){const n=find(nodeEl.dataset.id),[wx,wy]=toWorld(sx,sy),b=bwOf(n);e.preventDefault();
   const lx=wx-n.x-b,ly=wy-n.y-b-HH;
   if(tool==='erase'){D={type:'erase',id:e.pointerId,n,ch:eraseAt(n,lx,ly)};return}
-  (n.ink=n.ink||[]).push(tool==='hl'?{h:1,p:[[lx,ly]]}:[[lx,ly]]);D={type:'ink',id:e.pointerId,n};drawNodeInk(n);return}
+  const pt=tool==='hl'?[lx,ly]:[lx,ly,prs(e)];(n.ink=n.ink||[]).push(tool==='hl'?{h:1,p:[pt]}:[pt]);D={type:'ink',id:e.pointerId,n,pr:pt[2]};armHold();drawNodeInk(n);return}
  tapEl=nodeEl&&!pen?nodeEl:null;tapT=Date.now();
  D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:false,t:Date.now(),onNode:!!nodeEl}});
 view.addEventListener('pointermove',e=>{
@@ -864,7 +880,13 @@ view.addEventListener('pointermove',e=>{
  if(D.type==='pinch'){const p=[...ptrs.values()];if(p.length<2)return;const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,k=clamp(D.k0*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/D.d0,.25,2.5);
   v.k=k;v.x=mx-D.w[0]*k;v.y=my-D.w[1]*k;applyView();return}
  if(e.pointerId!==D.id)return;
- if(D.type==='ink'){const n=D.n,s=sp(n.ink[n.ink.length-1]),b=bwOf(n);(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy),lx=wx-n.x-b,ly=wy-n.y-b-HH,l=s[s.length-1];if(Math.hypot(lx-l[0],ly-l[1])*v.k>1.2)s.push([lx,ly])});drawNodeInk(n);return}
+ if(D.type==='ink'){const n=D.n,st=n.ink[n.ink.length-1],s=sp(st),b=bwOf(n),hl=!Array.isArray(st);(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy);let lx=wx-n.x-b,ly=wy-n.y-b-HH;
+   if(D.snapped){const q=axisSnap(s[0],[lx,ly]);s[1]=hl?q:[q[0],q[1],s[0][2]];return}
+   const l=s[s.length-1];if(Math.hypot(lx-l[0],ly-l[1])*v.k<=1.2)return;
+   /* a light average takes the shake out of the line */
+   const x=l[0]+(lx-l[0])*.6,y=l[1]+(ly-l[1])*.6;
+   if(hl)s.push([x,y]);else{D.pr=D.pr+(prs(ev)-D.pr)*.5;s.push([x,y,Math.round(D.pr*100)/100])}});
+  armHold();drawNodeInk(n);return}
  if(D.type==='erase'){const n=D.n,b=bwOf(n);(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy);if(eraseAt(n,wx-n.x-b,wy-n.y-b-HH))D.ch=true});return}
  if(D.type==='resize'){const[sx,sy]=rel(e);D.n.w=D.w0+(sx-D.sx)/v.k;D.n.h=D.h0+(sy-D.sy)/v.k;sizeNode(D.n,D.el);schedEdges();return}
  const[sx,sy]=rel(e);
@@ -873,6 +895,7 @@ view.addEventListener('pointermove',e=>{
 function endPtr(e){ptrs.delete(e.pointerId);
  if(D&&D.type==='pinch'){if(ptrs.size<2){D=null;save()}return}
  if(!D||e.pointerId!==D.id)return;const d=D;D=null;
+ if(d.type==='ink')clearTimeout(d.ht);
  if(d.type==='ink'||d.type==='resize'||d.type==='erase'){save();if(d.type==='resize')renderStrip()}
  else if(d.type==='pan'){if(d.moved)lastMoved=Date.now();if(!d.onNode&&!d.moved&&e.type==='pointerup'&&Date.now()-d.t<350){
    const now=Date.now();if(now-lastTap.t<450&&Math.hypot(d.sx-lastTap.x,d.sy-lastTap.y)<30){const[x,y]=toWorld(d.sx,d.sy),[fx,fy]=freeSpot(x-130,y-20),[,el]=addNode(fx,fy,'');typeIn(el.querySelector('textarea'));lastTap={t:0,x:0,y:0}}
