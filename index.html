@@ -834,9 +834,12 @@ function deleteFolder(id){const i=S.maps.findIndex(m=>m.id===id);if(i<0)return;c
 /* ----- notes and links ----- */
 const fitTa=()=>{};
 const HH=40,bwOf=n=>n.key?3:2;
+/* a note with more text than fits scrolls by itself, and its ink scrolls with the words */
+const taOf=n=>{const el=notes[n.id];return el&&el.querySelector('textarea')},scr=n=>{const t=taOf(n);return t?t.scrollTop:0};
+const longNote=el=>{const t=el&&el.querySelector('textarea');return t&&t.scrollHeight>t.clientHeight+2?t:null};
 /* each box is a fixed size you can stretch with the corner handle, and it holds its own pencil ink */
 function drawNodeInk(n){const el=notes[n.id];if(!el)return;const cv=el.querySelector('.mmink'),c=cv.getContext('2d'),S=cv._s||2;
- c.setTransform(S,0,0,S,0,0);c.clearRect(0,0,cv.width,cv.height);const st=n.ink||[];el.classList.toggle('hasink',st.length>0);if(!st.length)return;
+ c.setTransform(S,0,0,S,0,0);c.clearRect(0,0,cv.width,cv.height);const st=n.ink||[];el.classList.toggle('hasink',st.length>0);if(!st.length)return;c.translate(0,-scr(n));
  c.lineCap='round';c.lineJoin='round';
  c.save();c.lineWidth=16;c.lineCap='butt';c.strokeStyle='rgba(255,208,40,.5)';c.globalCompositeOperation='multiply';st.forEach(s=>{if(!Array.isArray(s))strokePath(c,s.p,p=>p)});c.restore();
  c.lineWidth=2.6;c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#3b2418';
@@ -872,6 +875,7 @@ const ro=new ResizeObserver(()=>schedEdges());
 function mkNode(n){const el=document.createElement('div');el.className='mmn'+(n.key?' mmkey':'');el.dataset.id=n.id;
  el.innerHTML='<div class="mmh"><span class="mmgrip" role="img" aria-label="Move this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.6 3.6h-2.6v5.9h5.9V8.4l3.6 3.6-3.6 3.6V13h-5.9v5.9h2.6L12 22.5l-3.6-3.6H11V13H5.1v2.6L1.5 12l3.6-3.6V11H11V5.1H8.4z" fill="currentColor"/></svg></span><button type="button" class="mmk" aria-label="Add a connected note">+</button>'+(n.key?'':'<button type="button" class="mmx" aria-label="Delete note">\u2715</button>')+'</div><div class="mmbody"><textarea readonly aria-label="Note text" placeholder="Write here with your pencil, or tap to type"></textarea><canvas class="mmink" aria-hidden="true"></canvas></div><span class="mmrz" role="img" aria-label="Drag to resize"></span>';
  const ta=el.querySelector('textarea');ta.value=n.t||'';if(n.key)ta.placeholder='Key concept';if(inputMode==='keyboard')ta.readOnly=false;
+ ta.addEventListener('scroll',()=>drawNodeInk(n));
  ta.addEventListener('input',()=>{n.t=ta.value;fitTa(ta);save();clearTimeout(stripT);stripT=setTimeout(renderStrip,300)});
  paintNode(n,el);world.appendChild(el);notes[n.id]=el;sizeNode(n,el);ro.observe(el);return el}
 function schedEdges(){if(rafE)return;rafE=requestAnimationFrame(()=>{rafE=0;edges()})}
@@ -957,28 +961,30 @@ view.addEventListener('pointerdown',e=>{
  if(nodeEl&&t.closest('.mmh')){const n=find(nodeEl.dataset.id);D={type:'node',id:e.pointerId,n,el:nodeEl,sx,sy,nx:n.x,ny:n.y};e.preventDefault();return}
  if(nodeEl&&t.closest('.mmrz')){const n=find(nodeEl.dataset.id);D={type:'resize',id:e.pointerId,n,el:nodeEl,sx,sy,w0:n.w,h0:n.h};e.preventDefault();return}
  if(pen&&nodeEl&&inputMode==='pencil'){const n=find(nodeEl.dataset.id),[wx,wy]=toWorld(sx,sy),b=bwOf(n);e.preventDefault();
-  const lx=wx-n.x-b,ly=wy-n.y-b-HH;
+  const lx=wx-n.x-b,ly=wy-n.y-b-HH+scr(n);
   if(tool==='erase'){D={type:'erase',id:e.pointerId,n,ch:eraseAt(n,lx,ly)};return}
   const pt=tool==='hl'?[lx,ly]:[lx,ly,prs(e)];(n.ink=n.ink||[]).push(tool==='hl'?{h:1,p:[pt]}:[pt]);D={type:'ink',id:e.pointerId,n,pr:pt[2]};armHold();drawNodeInk(n);return}
  tapEl=nodeEl&&!pen?nodeEl:null;tapT=Date.now();
- D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:false,t:Date.now(),onNode:!!nodeEl}});
+ /* on a long note a finger drag scrolls the note, not the map */
+ const lt=e.pointerType==='touch'?longNote(nodeEl):null;
+ D={type:'pan',id:e.pointerId,sx,sy,vx:v.x,vy:v.y,moved:false,t:Date.now(),onNode:!!nodeEl,ta:lt,st:lt?lt.scrollTop:0}});
 view.addEventListener('pointermove',e=>{
  if(ptrs.has(e.pointerId)){const[x,y]=rel(e);ptrs.set(e.pointerId,{x,y})}
  if(!D)return;const v=M().v;
  if(D.type==='pinch'){const p=[...ptrs.values()];if(p.length<2)return;const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,k=clamp(D.k0*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/D.d0,.25,2.5);
   v.k=k;v.x=mx-D.w[0]*k;v.y=my-D.w[1]*k;applyView();return}
  if(e.pointerId!==D.id)return;
- if(D.type==='ink'){const n=D.n,st=n.ink[n.ink.length-1],s=sp(st),b=bwOf(n),hl=!Array.isArray(st);(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy);let lx=wx-n.x-b,ly=wy-n.y-b-HH;
+ if(D.type==='ink'){const n=D.n,st=n.ink[n.ink.length-1],s=sp(st),b=bwOf(n),hl=!Array.isArray(st);(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy);let lx=wx-n.x-b,ly=wy-n.y-b-HH+scr(n);
    if(D.snapped){const q=axisSnap(s[0],[lx,ly]);s[1]=hl?q:[q[0],q[1],s[0][2]];return}
    const l=s[s.length-1];if(Math.hypot(lx-l[0],ly-l[1])*v.k<=1.2)return;
    /* a light average takes the shake out of the line */
    const x=l[0]+(lx-l[0])*.6,y=l[1]+(ly-l[1])*.6;
    if(hl)s.push([x,y]);else{D.pr=D.pr+(prs(ev)-D.pr)*.5;s.push([x,y,Math.round(D.pr*100)/100])}});
   armHold();drawNodeInk(n);return}
- if(D.type==='erase'){const n=D.n,b=bwOf(n);(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy);if(eraseAt(n,wx-n.x-b,wy-n.y-b-HH))D.ch=true});return}
+ if(D.type==='erase'){const n=D.n,b=bwOf(n);(()=>{const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];return cs.length?cs:[e]})().forEach(ev=>{const[sx,sy]=rel(ev),[wx,wy]=toWorld(sx,sy);if(eraseAt(n,wx-n.x-b,wy-n.y-b-HH+scr(n)))D.ch=true});return}
  if(D.type==='resize'){const[sx,sy]=rel(e);D.n.w=D.w0+(sx-D.sx)/v.k;D.n.h=D.h0+(sy-D.sy)/v.k;sizeNode(D.n,D.el);schedEdges();return}
  const[sx,sy]=rel(e);
- if(D.type==='pan'){if(Math.hypot(sx-D.sx,sy-D.sy)>5)D.moved=true;v.x=D.vx+sx-D.sx;v.y=D.vy+sy-D.sy;applyView()}
+ if(D.type==='pan'){if(Math.hypot(sx-D.sx,sy-D.sy)>5)D.moved=true;if(D.ta){D.ta.scrollTop=D.st-(sy-D.sy)/v.k;return}v.x=D.vx+sx-D.sx;v.y=D.vy+sy-D.sy;applyView()}
  else if(D.type==='node'){D.n.x=Math.round(D.nx+(sx-D.sx)/v.k);D.n.y=Math.round(D.ny+(sy-D.sy)/v.k);paintNode(D.n,D.el);schedEdges()}});
 function endPtr(e){ptrs.delete(e.pointerId);
  if(D&&D.type==='pinch'){if(ptrs.size<2){D=null;save()}return}
@@ -993,7 +999,9 @@ function endPtr(e){ptrs.delete(e.pointerId);
 view.addEventListener('pointerup',endPtr);view.addEventListener('pointercancel',endPtr);
 view.addEventListener('wheel',e=>{e.preventDefault();const v=M().v;
  if(e.ctrlKey||e.metaKey){const[sx,sy]=rel(e);zoomAt(sx,sy,v.k*Math.exp(-e.deltaY*.01))}
- else{v.x-=e.deltaX;v.y-=e.deltaY;applyView();save()}},{passive:false});
+ else{const u=e.deltaMode===1?20:e.deltaMode===2?view.clientHeight:1,lt=longNote(e.target.closest&&e.target.closest('.mmn'));
+  if(lt&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)){lt.scrollTop+=e.deltaY*u/v.k;return}
+  v.x-=e.deltaX*u;v.y-=e.deltaY*u;applyView();save()}},{passive:false});
 /* ----- handwriting: read by Claude, typed into the note ----- */
 function strokePath(ctx,pts,f){ctx.beginPath();const P=pts.map(f);ctx.moveTo(P[0][0],P[0][1]);
  if(P.length===1)ctx.lineTo(P[0][0]+.01,P[0][1]);
