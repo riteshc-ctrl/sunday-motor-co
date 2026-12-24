@@ -711,7 +711,7 @@ function renderStrip(){const box=$('mmFolders');box.textContent='';
   const open=M();
   cur.pages.forEach(p=>{const[t,pv]=pageTitle(p),r=document.createElement('div');r.className='mmnr';r.setAttribute('aria-current',String(p===open));
    const b=document.createElement('button');b.type='button';b.className='mmnm';b.dataset.note=p.id;
-   const bt=document.createElement('b');bt.textContent=t;b.appendChild(bt);if(pv){const sp=document.createElement('span');sp.textContent=pv;b.appendChild(sp)}r.appendChild(b);
+   const bt=document.createElement('b');bt.textContent=t;b.appendChild(bt);r.appendChild(b);
    if(!inTrash()){const d=document.createElement('button');d.type='button';d.className='mmnd';d.dataset.del=p.id;d.textContent='\u2715';d.setAttribute('aria-label','Move this note to Recently Deleted');r.appendChild(d)}
    nl.appendChild(r)})}}
 function trashPage(id){const f=F(),i=f.pages.findIndex(p=>p.id===id);if(i<0)return;const p=f.pages[i];
