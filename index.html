@@ -389,15 +389,14 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .mmbar .lbl i,.mmbar button.ic.arm svg{display:none}
 @media (max-width:1000px){#mmMode button{padding-inline:7px;gap:4px;font-size:.85rem}.mmbar button.ic.arm{padding:0 10px}.mmbar button.ic{width:42px;height:42px;min-height:42px}#mmNewN:has(+#mmDel.arm){display:none}}
 @media (max-width:805px){#mmMode button{padding:6px 12px;font-size:0}#mmMode button svg{width:24px;height:24px}}
-/* sessions */
 :root{--habit:#2f6fb0}
-#sessBar{display:flex;gap:6px;margin-left:auto}
-#pickRow #sessStart{background:var(--berry);border-color:var(--berry);color:var(--paper)!important;padding-inline:22px;display:flex;gap:10px;justify-content:center}
-#pickRow #sessStart.stop{background:transparent;color:var(--berry)!important}
-#pickRow #sessCancel{border-color:transparent;padding-inline:14px}
-#sessLive{font-variant-numeric:tabular-nums}
-#sessStart:disabled{opacity:.5;cursor:default}
 .hbody #habits{flex:1}
+.calspot{min-width:0}
+.chk1{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.chk1 .what{flex:1;min-width:0}
+#agenda .chk1 input{width:22px;height:22px;margin:0}
+#agenda li.done .what b,#habits li.done .what b{text-decoration:line-through;opacity:.55;color:inherit}
+.splay{border-color:var(--woodt)!important;color:var(--woodt);white-space:nowrap}
 /* Habits is a box like Tests, Tasks and Reminders, with its wheel on the right */
 .lists{min-width:0}
 #pgHabit{margin:0 0 12px}
@@ -406,23 +405,17 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #pgHabit .wheelwrap{width:84px;border-left:2px dashed var(--line);padding-left:10px;box-sizing:content-box}
 #pgHabit .wheelwrap::before{left:10px;border-color:var(--habit)}
 #habits li:last-child{border-bottom:0}
-.calspot{min-width:0}
-.chk1{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
-.chk1 .what{flex:1;min-width:0}
-#agenda .chk1 input,#habits .chk1 input{width:22px;height:22px;margin:0}
-.chk1:has(input:disabled){cursor:default}
-#agenda li.done .what b,#habits li.done .what b{text-decoration:line-through;opacity:.55;color:inherit}
-#agenda li span.x{width:26px}
-.splay{border-color:var(--woodt)!important;color:var(--woodt);white-space:nowrap}
-#sessTimer .dial{width:min(300px,100%)}#sessTimer .read{font-size:3.3rem}#sessTimer .side-timer{padding:20px 16px}
-@media (min-width:761px){body.insess .menu-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}}
-/* the new-item row uses the whole width of the card */
+#habits li{flex-wrap:wrap}#habits li .what{flex:1 1 110px}
+.hb{display:flex;align-items:center;gap:6px;margin-left:auto}
 #itemSet:has(.timew:not([hidden])){gap:10px 8px;justify-content:space-between}
 #itemSet #diffSet{gap:5px}#itemSet #diffSet .pick span{padding:5px 11px;font-size:.84rem}
 #itemSet .timew{margin:0}#itemSet .timew input{width:130px}
-@media (max-width:560px){#pickRow{flex-wrap:wrap!important}#sessBar{flex:1 1 100%}#pickRow #sessStart{flex:1}#pickRow #sessCancel{flex:0 0 auto}body:has(#pgMap:not([hidden])) #sessBar{display:none}}
-@media (max-width:760px){body.insess .calspot{order:-1}}
-@media (max-width:560px){#agenda li .chk1,#habits li .chk1{flex:1 1 calc(100% - 60px)}body:is(.insess,.choosing) #agenda li .chk1~.tag{margin-left:32px}body:is(.insess,.choosing) #agenda li .chk1+.dt{margin-left:32px}#habits li .splay{order:2;margin-left:32px}}
+/* the timer sits to the right of the Food Clock */
+.side-col .side-timer{border-radius:12px;border-width:8px;padding:20px 16px;justify-content:center}
+.side-timer .dial{width:min(260px,100%)}.side-timer .read{font-size:2.9rem}.side-timer .setrow{flex-wrap:nowrap}
+@media (max-width:1000px) and (min-width:761px),(max-width:560px){#agenda li{flex-wrap:wrap;gap:4px 10px}#agenda li .chk1{flex:1 1 calc(100% - 60px)}#agenda li .x{order:1}#agenda li .tag,#agenda li .dt{order:2}#agenda li .chk1~.tag,#agenda li .chk1+.dt{margin-left:32px}#agenda li .tag+.dt{margin-left:0}}
+@media (min-width:761px){.side-col{align-items:stretch}}
+@media (max-width:560px){#habits .hb .x,#habits .hb .brew,#habits .hb .splay{order:0;margin:0}#habits .hb{gap:3px}#habits .hb button{padding:4px 8px;font-size:.8rem}#habits .hb .x{padding:2px}#pgHabit .hbody{gap:8px}#pgHabit .wheelwrap{width:62px;padding-left:8px}#pgHabit .wheelwrap::before{left:8px}#pgHabit .wheel{font-size:.85rem}}
 </style>
 
 <div class="awning" aria-hidden="true"></div>
@@ -435,7 +428,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <h2 id="hT">Today's Order</h2>
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
-   <div class="pickrow" id="pickRow" role="tablist" aria-label="Pages"><button type="button" role="tab" data-mode="session" aria-selected="true">Home</button><button type="button" role="tab" data-mode="map" aria-selected="false">Mind Map</button><span id="sessBar"><button type="button" id="sessCancel" hidden>Cancel</button><button type="button" id="sessStart"><span id="sessLbl">Start Session</span><b id="sessLive" hidden></b></button></span></div>
+   <div class="pickrow" id="pickRow" role="tablist" aria-label="Pages"><button type="button" role="tab" data-mode="session" aria-selected="true">Home</button><button type="button" role="tab" data-mode="map" aria-selected="false">Mind Map</button></div>
    <div id="panel">
     <div class="prow" id="itemSet" hidden>
      <div class="dd" id="ikindDd"><input type="hidden" id="ikind" value="Test">
@@ -469,12 +462,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
     <h4 class="mh" id="hHabits"><i class="rdot"></i>Habits<span class="rn" id="hN"></span></h4>
     <div class="hbody"><ul id="habits" aria-labelledby="hHabits"></ul><div class="wheelwrap"><div class="wheel" id="wheel" role="listbox" aria-label="How often habits repeat" tabindex="0"><div role="option" data-b="1">1 day</div><div role="option" data-b="3">3 days</div><div role="option" data-b="7">1 week</div></div></div></div>
    </div></div>
-<div class="calspot"><div id="sessTimer" hidden>
-<section class="board side-timer" id="p-timer" aria-label="Timer">
- <div id="sTimer"><div id="timers"></div></div>
-</section>
- </div>
- <div class="cal" id="calBox">
+<div class="calspot"><div class="cal" id="calBox">
   <div class="side">
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
    <div class="grid" id="grid"></div>
@@ -525,6 +513,9 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <p id="ckDate"></p>
  </div>
  <div id="qotd"><span class="lbl">Quote of the Day</span><blockquote id="qText"></blockquote><cite id="qBy"></cite></div>
+</section>
+<section class="board side-timer" id="p-timer" aria-label="Timer">
+ <div id="sTimer"><div id="timers"></div></div>
 </section>
 </div>
 </div>
@@ -591,20 +582,7 @@ async function connect(){
  }catch(e){}
 }
 
-/* a session turns this same page into the place to check things off, with the timer where the calendar was.
-   Start Session lets you choose; Begin hides everything you did not choose and starts the clock.
-   sess.done keeps what was checked, so it stays crossed out until the session ends */
-const SK='smc-sess-v2';
-let sess=null,choosing=false,phaseAt=0;const picked=new Set();
-try{const o=JSON.parse(localStorage.getItem(SK));if(o&&Array.isArray(o.list)){sess={done:{}};o.list.forEach(e=>{if(e&&e.done&&e.it&&e.it.id)sess.done[e.it.id]=e.it})}else if(o&&o.done&&typeof o.done==='object')sess={done:o.done,pick:Array.isArray(o.pick)?o.pick:null,start:+o.start||0}}catch(e){}
-const saveSess=()=>{try{sess?localStorage.setItem(SK,JSON.stringify(sess)):localStorage.removeItem(SK)}catch(e){}};
-const inSess=id=>!sess||!sess.pick||sess.pick.includes(id)||!!sess.done[id];
-/* something added while choosing or during a session joins it */
-const joinSess=id=>{if(choosing)picked.add(id);if(sess&&sess.pick){sess.pick.push(id);saveSess()}return id};
-/* the box beside a row: pick it while choosing, finish it during the session, no box otherwise */
-const boxed=(id,what,on,wait)=>choosing?`<label class="chk1"><input type="checkbox" data-pk="${esc(id)}" data-f="p${esc(id)}"${picked.has(id)?' checked':''}>${what}</label>`
- :sess?`<label class="chk1"><input type="checkbox" data-sc="${esc(id)}" data-f="s${esc(id)}"${on?' checked':''}${wait?' disabled title="Run the timer first"':''}>${what}</label>`:what;
-const studyName=t=>{const n=t.trim().replace(/^study(ing)?\s+for\s+/i,'').replace(/\s*\btests?$/i,'').trim();return !n?'Study for Test':/\b(quiz|exam|final|midterm)s?$/i.test(n)?'Study for '+n:'Study for '+n+' Test'};
+try{localStorage.removeItem('smc-sess-v2')}catch(e){}
 
 /* ---------- views ---------- */
 const all=t=>Object.values(items).filter(i=>i.type===t);
@@ -623,7 +601,8 @@ function cycle(h){
 /* a habit with a timer stays locked until its timer has run all the way down this cycle */
 const unlocked=h=>!h.dur||!!(h.timed&&h.timed>=cycle(h).from);
 const cup=full=>`<svg viewBox="0 0 34 32" aria-hidden="true">${full?'<path class="steam" d="M11 9q-3-3 0-6M18 9q-3-3 0-6" fill="none" stroke="#a8825c" stroke-width="1.6" stroke-linecap="round"/>':''}<path d="M5 13h20v7a10 9 0 0 1-20 0z" fill="${full?'#e2a84b':'none'}" stroke="${full?'#e2a84b':'#c2ae92'}" stroke-width="2"/><path d="M25 15h2a4 4 0 0 1 0 8h-3" fill="none" stroke="${full?'#e2a84b':'#c2ae92'}" stroke-width="2"/></svg>`;
-const visibleHabits=()=>all('habit').filter(h=>!cycle(h).done||(sess&&sess.done[h.id])).sort((a,b)=>a.id.localeCompare(b.id));
+const justDone=new Set();
+const visibleHabits=()=>all('habit').filter(h=>!cycle(h).done||justDone.has(h.id)).sort((a,b)=>a.id.localeCompare(b.id));
 let hb=1;try{hb=+localStorage.getItem('smc-hb')||1}catch(e){}
 const inBucket=h=>{const n=+h.len||1;return hb===1?n<=1:hb===3?n>=2&&n<=3:n>=4};
 const BUCKETS=[1,3,7];
@@ -634,25 +613,24 @@ $('wheel').addEventListener('scroll',()=>{clearTimeout(wTimer);wTimer=setTimeout
 $('wheel').addEventListener('click',e=>{const o=e.target.closest('[data-b]');if(o){const i=BUCKETS.indexOf(+o.dataset.b);setWheel(i,true);pickBucket(i)}});
 $('wheel').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=BUCKETS.indexOf(hb)+(e.key==='ArrowDown'?1:-1);if(i>=0&&i<3){setWheel(i,true);pickBucket(i)}}});
 function renderHabits(){
- $('hN').textContent=visibleHabits().filter(h=>(sess&&sess.pick?inSess(h.id):inBucket(h))&&!cycle(h).done).length;
- $('habits').innerHTML=visibleHabits().filter(h=>sess&&sess.pick?inSess(h.id):inBucket(h)).sort((a,b)=>a.id.localeCompare(b.id)).map(h=>{
+ $('hN').textContent=visibleHabits().filter(h=>inBucket(h)&&!cycle(h).done).length;
+ $('habits').innerHTML=visibleHabits().filter(inBucket).sort((a,b)=>a.id.localeCompare(b.id)).map(h=>{
   const c=cycle(h),id=esc(h.id),wait=!c.done&&!unlocked(h),what=`<span class="what"><b>${esc(h.text)}</b></span>`;
-  return `<li class="${c.done?'done':''}">${choosing?boxed(h.id,what):cup(c.done)+what}${h.dur?(sess&&!c.done?`<button type="button" class="splay" data-play="${id}" aria-label="Start ${+h.dur} minute timer for ${esc(h.text)}">&#9654; ${+h.dur} min</button>`:`<span class="dt">${+h.dur} min</span>`):''}${sess?`<button type="button" class="brew${c.done?' on':wait?' locked':''}" data-hd="${id}" data-f="s${id}"${wait?' disabled title="Run the timer first"':''}>${c.done?'Undo':'Done'}</button>`:del(h)}</li>`;
+  return `<li class="${c.done?'done':''}">${cup(c.done)}${what}<span class="hb">${h.dur?`<button type="button" class="splay" data-play="${id}" aria-label="Start ${+h.dur} minute timer for ${esc(h.text)}">&#9654; ${+h.dur} min</button>`:''}<button type="button" class="brew${c.done?' on':wait?' locked':''}" data-hd="${id}" data-f="h${id}"${wait?' disabled title="Run the timer first"':''}>${c.done?'Undo':'Done'}</button>${del(h)}</span></li>`;
  }).join('')||(all('habit').filter(inBucket).length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No '+({1:'1 day',3:'3 day',7:'1 week'})[hb]+' habits yet. Add one above.</li>');
 }
 
 const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee',Reminder:'--c:var(--remind);--t:#2b1a0e'};
 const fmtT=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';const h=+m[1];return (h%12||12)+':'+m[2]+' '+(h<12?'AM':'PM')};
-const remRow=(r,dt)=>{const on=!!(sess&&sess.done[r.id]),name=sess&&r.kind==='Test'?studyName(r.text):r.text;
- return `<li class="${on?'done':''}">${boxed(r.id,`<span class="what"><b>${esc(name)}</b></span>`,on)}${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}${r.time?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${sess?'':del(r)}</li>`};
+const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><label class="chk1"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b></span></label>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}${r.time?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${del(r)}</li>`;
 function allTasks(open){
  const regions=[['Test','Tests','--test'],['Assignment','Tasks','--assign'],['Reminder','Reminders','--remind']];
  const kind=r=>r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder';
- return regions.map(([k,title,c])=>{const list=open.filter(r=>kind(r)===k&&inSess(r.id));if(sess&&sess.pick&&!list.length)return '';
-  return `<div class="reg" style="--c:var(${c})"><h4 class="mh"><i class="rdot"></i>${title}<span class="rn">${list.filter(r=>!(sess&&sess.done[r.id])).length}</span></h4>${list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">Nothing here yet.</p>`}</div>`}).join('');
+ return regions.map(([k,title,c])=>{const list=open.filter(r=>kind(r)===k);
+  return `<div class="reg" style="--c:var(${c})"><h4 class="mh"><i class="rdot"></i>${title}<span class="rn">${list.length}</span></h4>${list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">Nothing here yet.</p>`}</div>`}).join('');
 }
 function renderAgenda(rems){
- const t=today(),tm=shift(t,1),y=shift(t,-1),open=[...rems.filter(r=>!r.done),...(sess?Object.values(sess.done).filter(i=>i.type==='rem'&&i.kind!=='Test'&&!items[i.id]):[])].sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99'));
+ const t=today(),tm=shift(t,1),y=shift(t,-1),open=rems.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99'));
  const missed=open.filter(r=>r.date<t),tom=open.filter(r=>r.date===tm),later=open.filter(r=>r.date>tm);
  const sec=(title,list,none)=>`<h4 class="mh">${title}</h4>`+(list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">${none}</p>`);
  $('agenda').innerHTML=allTasks(open);
@@ -674,7 +652,7 @@ function render(){
  const f=document.activeElement?.dataset?.f;
  const hr=new Date().getHours();
  $('hello').textContent=`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}. It's ${fmt(today(),{weekday:'long',month:'long',day:'numeric'})}.`;
- renderHabits();renderCalendar();hideHabits();
+ renderHabits();renderCalendar();
  if(f)document.querySelector(`[data-f="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
 }
 
@@ -685,16 +663,13 @@ const MODES={item:{ph:'Paste or type what you need to get done\u2026',aria:'New 
  habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'},
  map:{ph:'',aria:'Mind Map',btn:'Add',slot:'itemSlot',set:'mapSet'}};
 function syncItem(){const a=mode==='item'&&$('ikind').value==='Assignment';$('diffSet').hidden=!a;$('itimeWrap').hidden=!a}
-const hideHabits=()=>{const part=!!(sess&&sess.pick);$('pgHabit').hidden=mode==='map'||(part&&!visibleHabits().some(h=>inSess(h.id)));document.querySelector('.wheelwrap').hidden=part};
 function renderMode(){
  const M=MODES[mode],map=mode==='map';
  document.querySelectorAll('#pickRow [data-mode]').forEach(b=>b.setAttribute('aria-selected',String((b.dataset.mode==='map')===map)));
  for(const k in MODES)$(MODES[k].set).hidden=k!==mode;
  if(!map)$(M.set).prepend($('ikindDd'));
- $('sessCancel').hidden=!choosing;$('sessLbl').textContent=sess?'End Session':choosing?'Begin':'Start Session';$('sessStart').disabled=choosing&&!picked.size;$('sessStart').classList.toggle('stop',!!sess);
- $('pgItem').hidden=map;hideHabits();$('pgMap').hidden=!map;$('sessTimer').hidden=!sess;$('calBox').hidden=!!sess;
+ $('pgItem').hidden=$('pgHabit').hidden=map;$('pgMap').hidden=!map;
  $('taskText').hidden=$('panel').hidden=map;$('note').hidden=map;
- document.body.classList.toggle('insess',!map&&!!sess);document.body.classList.toggle('choosing',!map&&choosing);
  $(M.slot).appendChild($('actRow'));$('addBtn').textContent=M.btn;syncItem();
  $('taskText').placeholder=M.ph;$('taskText').setAttribute('aria-label',M.aria);$('taskText').required=!map;
  syncRepeat();
@@ -703,22 +678,6 @@ function renderMode(){
 }
 const addMode=()=>$('ikind').value==='Habit'?'habit':'item';
 $('pickRow').addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode==='map'?'map':addMode();renderMode()}});
-$('sessCancel').onclick=()=>{choosing=false;picked.clear();render();renderMode()};
-$('sessStart').onclick=()=>{if(Date.now()-phaseAt<500)return;/* a double tap only counts once */phaseAt=Date.now();if(mode==='map')mode=addMode();
- if(sess){sess=null;setTimer(0,tms[0].total)}
- else if(!choosing){choosing=true;picked.clear();/* reminders and daily habits are picked for you */all('rem').filter(r=>!r.done&&r.kind!=='Test'&&r.kind!=='Assignment').forEach(r=>picked.add(r.id));all('habit').filter(h=>(+h.len||1)===1&&!cycle(h).done).forEach(h=>picked.add(h.id));selected=today();view=date(selected)}
- else{if(!picked.size)return;choosing=false;sess={done:{},pick:[...picked],start:Date.now()};picked.clear()}
- saveSess();render();renderMode();paintTimers();scrollTo(0,0)};
-function sessCheck(id,on){if(!sess)return;const i=items[id]||sess.done[id];if(!i)return;
- if(i.type==='habit'){if(on&&!unlocked(i)){render();return}
-  if(on){sess.done[id]={...i};logDone({kind:'habit',text:i.text,ref:id,detail:{every:i.len}})}else delete sess.done[id];
-  saveSess();put({...i,start:i.start||key(new Date(parseInt(id.slice(0,-5),36))),doneOn:on?today():'',hide:false,stamps:[]})}
- else if(on){sess.done[id]={...i};saveSess();
-  /* studying for a test does not remove the test; it leaves by itself once its day has passed */
-  if(i.kind==='Test')render();
-  else{logDone({kind:i.diff?'task':'reminder',text:i.text,ref:id,detail:{diff:i.diff,label:i.kind}});drop(id);if(i.link&&items[i.link])drop(i.link)}}
- else{delete sess.done[id];saveSess();i.kind==='Test'?render():put({...i,done:false})}
- if(!on&&API&&i.kind!=='Test')call('POST','/api/history/undo',{ref:id}).catch(()=>{})}
 const KNAMES={Test:'Test',Assignment:'Homework/Assignment',Reminder:'Reminder',Habit:'Habit'};
 function paintKind(){const o=$('ikindMenu').querySelector(`[data-v="${$('ikind').value}"]`),b=$('ikindBtn');b.textContent=KNAMES[$('ikind').value]+' \u25be';b.style.cssText=o.getAttribute('style')}
 function closeKind(){$('ikindMenu').hidden=true;$('ikindBtn').setAttribute('aria-expanded','false')}
@@ -733,20 +692,27 @@ $('taskForm').onsubmit=e=>{e.preventDefault();
  $('taskText').value='';const kind=mode;
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
-  $('habitMin').value='';put({id:joinSess(uid()),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
- else if(kind==='item'){const d=selected,k=$('ikind').value;view=date(d);put({id:joinSess(uid()),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+document.querySelector('[name=diff]:checked').value,...($('itime').value?{time:$('itime').value}:{})}:{})});$('itime').value='08:00'}
- if(choosing)$('sessStart').disabled=!picked.size;};
+  $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
+ else if(kind==='item'){const d=selected,k=$('ikind').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+document.querySelector('[name=diff]:checked').value,...($('itime').value?{time:$('itime').value}:{})}:{})});$('itime').value='08:00'}
+};
 function pickDay(k){selected=k;renderCalendar();renderMode()}
 $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dataset.day);$('grid').querySelector(`[data-day="${selected}"]`).focus({preventScroll:true})}};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCalendar()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCalendar()};
-document.querySelector('main').addEventListener('change',e=>{const d=e.target.dataset;
- if(d.pk){e.target.checked?picked.add(d.pk):picked.delete(d.pk);$('sessStart').disabled=!picked.size}
- if(d.sc)sessCheck(d.sc,e.target.checked)});
+document.querySelector('main').addEventListener('change',e=>{
+ const i=items[e.target.dataset.check];if(!i)return;
+ /* finished things show crossed out for a moment, then clear themselves */
+ e.target.closest('li').classList.add('done');e.target.disabled=true;
+ logDone({kind:i.type==='rem'&&!i.diff?'reminder':'task',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});
+ setTimeout(()=>{if(items[i.id])drop(i.id);if(i.link&&items[i.link])drop(i.link)},700);
+});
 document.querySelector('main').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const {del:d,play,hd}=b.dataset;
- if(hd){const h=items[hd];if(h)sessCheck(hd,!cycle(h).done);return}
- if(d&&items[d]){picked.delete(d);if(choosing)$('sessStart').disabled=!picked.size;const l=items[d].link;drop(d);if(l&&items[l])drop(l);return}
+ if(hd&&items[hd]){const h=items[hd],was=cycle(h).done;if(!was&&!unlocked(h))return;
+  if(was){justDone.delete(hd);if(API)call('POST','/api/history/undo',{ref:hd}).catch(()=>{})}
+  else{logDone({kind:'habit',text:h.text,ref:hd,detail:{every:h.len}});justDone.add(hd);setTimeout(()=>{if(justDone.delete(hd))renderHabits()},3000)}
+  put({...h,start:h.start||key(new Date(parseInt(hd.slice(0,-5),36))),doneOn:was?'':today(),hide:false,stamps:[]});return}
+ if(d&&items[d]){const l=items[d].link;drop(d);if(l&&items[l])drop(l);return}
  if(play&&items[play]&&items[play].dur){startAppetizer(items[play].dur*60,play);return}
 });
 /* clear anything that was already ticked off */
@@ -1065,7 +1031,6 @@ $('timers').innerHTML=tms.map((t,i)=>`<div class="tm" data-i="${i}">
  <form class="setrow"><label>Min <input type="number" min="0" max="999" value="${Math.floor(t.total/60)}" aria-label="Minutes"></label><label>Sec <input type="number" min="0" max="59" value="${t.total%60}" aria-label="Seconds"></label></form></div>
 </div>`).join('');
 function paintTimers(){
- $('sessLive').hidden=!(sess&&sess.start);if(sess&&sess.start)$('sessLive').textContent=clock(Math.max(0,Math.floor((Date.now()-sess.start)/1000)));
  let first=null;
  tms.forEach((t,i)=>{
   const el=document.querySelector(`.tm[data-i="${i}"]`);if(!el)return;
@@ -1103,8 +1068,6 @@ $('timers').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches(
 $('timers').addEventListener('change',e=>{const el=e.target.closest('.tm'),v=el&&el.querySelectorAll('.setrow input');if(v)setTimer(+el.dataset.i,(+v[0].value||0)*60+(+v[1].value||0))});
 $('timers').addEventListener('submit',e=>{e.preventDefault();const el=e.target.closest('.tm'),v=el.querySelectorAll('input'),i=+el.dataset.i;
  setTimer(i,(+v[0].value||0)*60+(+v[1].value||0));runTimer(i)});
-/* the timer only lives in a session */
-if(!sess&&tms[0].end)tms[0]=mk(tms[0].total);
 setInterval(paintTimers,250);paintTimers();
 
 /* ---------- Sides tabs, and a clock that shows the exact time ---------- */
