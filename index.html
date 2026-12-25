@@ -446,7 +446,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
      <div class="dd" id="ikindDd"><input type="hidden" id="ikind" value="Test">
       <button type="button" id="ikindBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="What kind of item"></button>
       <div class="ddmenu" role="listbox" id="ikindMenu" hidden>
-       <button type="button" role="option" data-v="Test" style="--c:var(--test);--t:#fff9ee">Test</button>
+       <button type="button" role="option" data-v="Test" style="--c:var(--test);--t:#fff9ee">Event</button>
        <button type="button" role="option" data-v="Assignment" style="--c:var(--assign);--t:#fff9ee">Homework/Assignment</button>
        <button type="button" role="option" data-v="Reminder" style="--c:var(--remind);--t:#2b1a0e">Reminder</button>
        <button type="button" role="option" data-v="Habit" style="--c:var(--habit);--t:#fff">Habit</button>
@@ -478,7 +478,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <div class="side">
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
    <div class="grid" id="grid"></div>
-   <div class="key"><span style="--c:var(--test)">Test</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--remind)">Reminder</span></div>
+   <div class="key"><span style="--c:var(--test)">Event</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--remind)">Reminder</span></div>
   </div>
  </div>
 <section class="board side-timer" id="p-timer" aria-label="Timer">
@@ -634,9 +634,9 @@ function renderHabits(){
 
 const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee',Reminder:'--c:var(--remind);--t:#2b1a0e'};
 const fmtT=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';const h=+m[1];return (h%12||12)+':'+m[2]+' '+(h<12?'AM':'PM')};
-const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><label class="chk1"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b></span></label>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}${r.time?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${del(r)}</li>`;
+const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><label class="chk1"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b>${r.kind==='Test'?` is on <b>${esc(fmt(r.date))}</b>`:''}</span></label>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt&&r.kind!=='Test'?`<span class="dt">${esc(fmt(r.date))}${r.time?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${del(r)}</li>`;
 function allTasks(open){
- const regions=[['Test','Tests','--test'],['Assignment','Work','--assign'],['Reminder','Reminders','--remind']];
+ const regions=[['Test','Events','--test'],['Assignment','Work','--assign'],['Reminder','Reminders','--remind']];
  const kind=r=>r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder';
  return regions.map(([k,title,c])=>{const list=open.filter(r=>kind(r)===k);
   return `<div class="reg" style="--c:var(${c})"><h4 class="mh"><i class="rdot"></i>${title}<span class="rn">${list.length}</span></h4>${list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">Nothing here yet.</p>`}</div>`}).join('');
@@ -690,7 +690,7 @@ function renderMode(){
 }
 const addMode=()=>$('ikind').value==='Habit'?'habit':'item';
 $('pickRow').addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode==='map'?'map':addMode();renderMode()}});
-const KNAMES={Test:'Test',Assignment:'Homework/Assignment',Reminder:'Reminder',Habit:'Habit'};
+const KNAMES={Test:'Event',Assignment:'Homework/Assignment',Reminder:'Reminder',Habit:'Habit'};
 function paintKind(){const o=$('ikindMenu').querySelector(`[data-v="${$('ikind').value}"]`),b=$('ikindBtn');b.textContent=KNAMES[$('ikind').value]+' \u25be';b.style.cssText=o.getAttribute('style')}
 function closeKind(){$('ikindMenu').hidden=true;$('ikindBtn').setAttribute('aria-expanded','false')}
 $('ikindBtn').onclick=e=>{e.stopPropagation();const h=$('ikindMenu').hidden;$('ikindMenu').hidden=!h;$('ikindBtn').setAttribute('aria-expanded',String(h))};
