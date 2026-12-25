@@ -1009,6 +1009,10 @@ function strokePath(ctx,pts,f){ctx.beginPath();const P=pts.map(f);ctx.moveTo(P[0
  if(P.length>1)ctx.lineTo(P[P.length-1][0],P[P.length-1][1]);ctx.stroke()}
 /* ----- zoom ----- */
 document.addEventListener('keydown',e=>{if(e.key==='Escape')endLink()});
+/* G zooms in and H zooms out, unless you are typing somewhere */
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k!=='g'&&k!=='h')||e.ctrlKey||e.metaKey||e.altKey||$('pgMap').hidden||!M())return;
+ const a=document.activeElement;if(a&&(a.matches('input,textarea,select')||a.isContentEditable))return;
+ e.preventDefault();zoomAt(view.clientWidth/2,view.clientHeight/2,M().v.k*(k==='g'?1.15:1/1.15))});
 function syncMode(){const kb=inputMode==='keyboard',t=inTrash();view.classList.toggle('kb',kb);$('mmTools').hidden=t||kb;
  $('mmMode').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===inputMode)));
  world.querySelectorAll('textarea').forEach(ta=>{ta.readOnly=!kb||t;if(!kb)ta.classList.remove('ed')})}
