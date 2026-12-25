@@ -417,20 +417,15 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 @container (min-width:370px){.side-timer .tm{flex-direction:row;flex-wrap:nowrap;gap:18px}.side-timer .dial{width:160px}.side-timer .read{font-size:2rem}.side-timer .tm .box{flex:1;width:auto;gap:12px}.side-timer .setrow{flex-direction:column;align-items:stretch}.side-timer .setrow label{justify-content:space-between}.side-timer .setrow input{width:84px}}
 @media (max-width:1000px) and (min-width:761px),(max-width:560px){#agenda li{flex-wrap:wrap;gap:4px 10px}#agenda li .chk1{flex:1 1 calc(100% - 60px)}#agenda li .x{order:1}#agenda li .tag,#agenda li .dt{order:2}#agenda li .chk1~.tag,#agenda li .chk1+.dt{margin-left:32px}#agenda li .tag+.dt{margin-left:0}}
 @media (max-width:560px){#habits .hb .x,#habits .hb .brew,#habits .hb .splay{order:0;margin:0}#habits .hb{gap:3px}#habits .hb button{padding:4px 8px;font-size:.8rem}#habits .hb .x{padding:2px}#pgHabit .hbody{gap:8px}#pgHabit .wheelwrap{width:62px;padding-left:8px}#pgHabit .wheelwrap::before{left:8px}#pgHabit .wheel{font-size:.85rem}}
-/* black lines divide every section */
+/* black lines: one between the lists and the calendar, one between the calendar and the timer */
 :root{--rule:#241a14}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rule:#cbb79c}}
 :root[data-theme="dark"]{--rule:#cbb79c}
-#pickRow{border-bottom-color:var(--rule)}
-.menu-grid{border-top-color:var(--rule);align-items:stretch;gap:20px;padding-top:0}
-.reg{border:0;border-radius:0;padding:10px 2px 12px;margin:0}
-#agenda{margin:0}#agenda .reg,#pgHabit.reg{margin:0;border-bottom:2px solid var(--rule)}#pgHabit.reg{border-bottom:0}
-.calspot{border-left:2px solid var(--rule);padding:16px 0 4px 20px;gap:0}
-.calspot .side-timer{margin-top:18px;position:relative}
+.menu-grid{align-items:stretch;gap:20px}
+.calspot{border-left:2px solid var(--rule);padding-left:20px;gap:0}
+.calspot .side-timer{margin-top:18px}
 #calBox{padding-bottom:18px;border-bottom:2px solid var(--rule)}
-#pgHabit .wheelwrap{border-left:2px solid var(--rule)}
-#qotd{border-top:2px solid var(--rule)}
-@media (max-width:760px){.menu-grid{gap:0}.calspot{border-left:0;border-top:2px solid var(--rule);padding:16px 0 4px}}
+@media (max-width:760px){.calspot{border-left:0;border-top:2px solid var(--rule);padding:18px 0 0}}
 </style>
 
 <div class="awning" aria-hidden="true"></div>
