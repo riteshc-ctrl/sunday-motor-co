@@ -565,7 +565,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <div id="calLive" hidden><a id="calGo" class="btnlink go" target="_blank" rel="noopener noreferrer">Add to my Google Calendar</a>
    <p>If that does not work, copy this link. In Google Calendar on a computer, choose Other calendars, then From URL, and paste it.</p>
    <div class="calrow"><input type="text" id="calUrl" readonly aria-label="Your private calendar link"><button type="button" id="calCopy">Copy</button></div>
-   <p>Keep this link private. Anyone who has it can see your events, work and reminders.</p>
+   <p>Keep this link private. Anyone who has it can see your events and reminders.</p>
    <button type="button" id="calOff">Turn off sync</button></div>
   <p id="calMsg" role="status"></p></div>
  <h3 id="calNowH">Add one right now</h3><ul id="calNow"></ul>
@@ -797,12 +797,12 @@ $('gcal').onclick=async()=>{if(!API){openSync();return}
 $('gset').onclick=()=>openSync();$('gset').hidden=!API;
 const calMsg=m=>{$('calMsg').textContent=m||''};
 function paintSync(tok){$('calOn').hidden=!!tok;$('calLive').hidden=!tok;
- $('calTxt').textContent=tok?'Sync is on. Google checks for changes by itself, usually every few hours and sometimes up to a day.':'Turn this on and your events, work and reminders show up in Google Calendar by themselves, including changes and deletions.';
+ $('calTxt').textContent=tok?'Sync is on. Google checks for changes by itself, usually every few hours and sometimes up to a day.':'Turn this on and your events and reminders show up in Google Calendar by themselves, including changes and deletions.';
  if(tok){const u=location.origin+'/cal/'+tok+'.ics';$('calUrl').value=u;$('calGo').href=feedUrl(tok)}}
-async function openSync(){calMsg('');const L=all('rem').filter(r=>!r.done&&r.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
+async function openSync(){calMsg('');const L=all('rem').filter(r=>r.kind!=='Assignment'&&!r.done&&r.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
  const z=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,''),d8=k=>k.replace(/-/g,'');
  const line=(txt,when,dates)=>`<li><span class="what"><b>${esc(txt)}</b> ${esc(when)}</span><a class="btnlink" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=${encodeURIComponent(txt)}&amp;dates=${dates}">Add</a></li>`;
- $('calNow').innerHTML=L.map(r=>line((r.kind==='Assignment'?'Due: ':'')+r.text,fmt(r.date)+(r.time?' at '+fmtT(r.time):''),r.time&&r.at?z(r.at)+'/'+z(r.at+(r.kind==='Test'?60:30)*60000):d8(r.date)+'/'+d8(shift(r.date,1)))).join('')||'<li class="empty">Nothing to add yet.</li>';
+ $('calNow').innerHTML=L.map(r=>line(r.text,fmt(r.date)+(r.time?' at '+fmtT(r.time):''),r.time&&r.at?z(r.at)+'/'+z(r.at+(r.kind==='Test'?60:30)*60000):d8(r.date)+'/'+d8(shift(r.date,1)))).join('')||'<li class="empty">Nothing to add yet.</li>';
  if(!API){$('calTxt').textContent='Automatic sync works on your website version. Here you can add things one at a time.';$('calOn').hidden=$('calLive').hidden=true}
  else{$('calTxt').textContent='Checking\u2026';$('calOn').hidden=$('calLive').hidden=true}
  $('calDlg').showModal();
