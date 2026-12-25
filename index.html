@@ -410,11 +410,12 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #itemSet:has(.timew:not([hidden])){gap:10px 8px;justify-content:space-between}
 #itemSet #diffSet{gap:5px}#itemSet #diffSet .pick span{padding:5px 11px;font-size:.84rem}
 #itemSet .timew{margin:0}#itemSet .timew input{width:130px}
-/* the timer sits to the right of the Food Clock */
-.side-col .side-timer{border-radius:12px;border-width:8px;padding:20px 16px;justify-content:center}
-.side-timer .dial{width:min(260px,100%)}.side-timer .read{font-size:2.9rem}.side-timer .setrow{flex-wrap:nowrap}
+/* the timer sits under the calendar: dial beside its buttons when there is room, stacked when there is not */
+.calspot{display:flex;flex-direction:column;gap:18px;container-type:inline-size}
+.calspot .side-timer{border-radius:12px;border-width:7px;padding:16px}
+.side-timer .tm{padding:0}.side-timer .dial{width:min(190px,100%)}.side-timer .read{font-size:2.3rem}.side-timer .setrow{flex-wrap:nowrap}
+@container (min-width:370px){.side-timer .tm{flex-direction:row;flex-wrap:nowrap;gap:18px}.side-timer .dial{width:160px}.side-timer .read{font-size:2rem}.side-timer .tm .box{flex:1;width:auto;gap:12px}.side-timer .setrow{flex-direction:column;align-items:stretch}.side-timer .setrow label{justify-content:space-between}.side-timer .setrow input{width:84px}}
 @media (max-width:1000px) and (min-width:761px),(max-width:560px){#agenda li{flex-wrap:wrap;gap:4px 10px}#agenda li .chk1{flex:1 1 calc(100% - 60px)}#agenda li .x{order:1}#agenda li .tag,#agenda li .dt{order:2}#agenda li .chk1~.tag,#agenda li .chk1+.dt{margin-left:32px}#agenda li .tag+.dt{margin-left:0}}
-@media (min-width:761px){.side-col{align-items:stretch}}
 @media (max-width:560px){#habits .hb .x,#habits .hb .brew,#habits .hb .splay{order:0;margin:0}#habits .hb{gap:3px}#habits .hb button{padding:4px 8px;font-size:.8rem}#habits .hb .x{padding:2px}#pgHabit .hbody{gap:8px}#pgHabit .wheelwrap{width:62px;padding-left:8px}#pgHabit .wheelwrap::before{left:8px}#pgHabit .wheel{font-size:.85rem}}
 </style>
 
@@ -469,6 +470,9 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    <div class="key"><span style="--c:var(--test)">Test</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--remind)">Reminder</span></div>
   </div>
  </div>
+<section class="board side-timer" id="p-timer" aria-label="Timer">
+ <div id="sTimer"><div id="timers"></div></div>
+</section>
   </div></div>
   </div>
   <div id="pgMap" hidden>
@@ -513,9 +517,6 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <p id="ckDate"></p>
  </div>
  <div id="qotd"><span class="lbl">Quote of the Day</span><blockquote id="qText"></blockquote><cite id="qBy"></cite></div>
-</section>
-<section class="board side-timer" id="p-timer" aria-label="Timer">
- <div id="sTimer"><div id="timers"></div></div>
 </section>
 </div>
 </div>
