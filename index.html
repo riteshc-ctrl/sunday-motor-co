@@ -425,6 +425,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .calspot{border-left:2px solid var(--rule);padding-left:20px;gap:0}
 .calspot .side-timer{margin-top:18px}
 #calBox{padding-bottom:18px;border-bottom:2px solid var(--rule)}
+/* the line under the calendar runs left until it meets the one beside the lists */
+@media (min-width:761px){#calBox{margin-left:-20px;padding-left:20px}}
 @media (max-width:760px){.calspot{border-left:0;border-top:2px solid var(--rule);padding:18px 0 0}}
 </style>
 
