@@ -391,14 +391,12 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 @media (max-width:805px){#mmMode button{padding:6px 12px;font-size:0}#mmMode button svg{width:24px;height:24px}}
 /* sessions */
 :root{--habit:#2f6fb0}
-.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#sessBar{display:flex;gap:8px;flex:none}
-#itemSet .timew{margin-right:-16px}
+#sessBar{display:flex;gap:6px;margin-left:auto}
+#pickRow #sessStart{background:var(--berry);border-color:var(--berry);color:var(--paper)!important;padding-inline:22px;display:flex;gap:10px;justify-content:center}
+#pickRow #sessStart.stop{background:transparent;color:var(--berry)!important}
+#pickRow #sessCancel{border-color:transparent;padding-inline:14px}
+#sessLive{font-variant-numeric:tabular-nums}
 #sessStart:disabled{opacity:.5;cursor:default}
-#sessCancel{background:var(--paper)}
-#sessLive{margin:0 0 10px;text-align:center;font-weight:800;color:var(--honey)}#sessLive b{font-variant-numeric:tabular-nums}
-#sessStart{padding:9px 24px}
-#sessStart.stop{background:var(--paper);border-color:var(--berry);color:var(--berry)}
 .habit-grid{grid-template-columns:minmax(0,1fr)}
 .hbody #habits{flex:1}
 #pgHabit{margin-top:8px}
@@ -410,9 +408,16 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #agenda li.done .what b,#habits li.done .what b{text-decoration:line-through;opacity:.55;color:inherit}
 #agenda li span.x{width:26px}
 .splay{border-color:var(--woodt)!important;color:var(--woodt);white-space:nowrap}
-#sessTimer .dial{width:min(210px,100%)}#sessTimer .read{font-size:2.4rem}
+#sessTimer .dial{width:min(300px,100%)}#sessTimer .read{font-size:3.3rem}#sessTimer .side-timer{padding:20px 16px}
+@media (min-width:761px){body.insess .menu-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}}
+/* the new-item row uses the whole width of the card */
+#itemSet:has(.timew:not([hidden])){gap:10px}
+#itemSet #diffSet:not([hidden]){flex:3 1 auto;gap:6px}#itemSet #diffSet .pick{flex:1}#itemSet #diffSet .pick span{text-align:center}
+#itemSet .timew:not([hidden]){flex:1 1 auto;margin:0}#itemSet .timew input{flex:1 1 118px}
+@media (min-width:1001px){#itemSet:has(.timew:not([hidden])){gap:20px}#itemSet #diffSet:not([hidden]){gap:10px}}
 #sessTimer .setrow{flex-wrap:nowrap}
 @media (max-width:1000px){body:is(.insess,.choosing) #agenda li{flex-wrap:wrap;gap:4px 10px}body:is(.insess,.choosing) #agenda li .chk1{flex:1 1 calc(100% - 60px)}body:is(.insess,.choosing) #agenda li .x{order:1}body:is(.insess,.choosing) #agenda li .tag,body:is(.insess,.choosing) #agenda li .dt{order:2}body:is(.insess,.choosing) #agenda li .chk1~.tag,body:is(.insess,.choosing) #agenda li .chk1+.dt{margin-left:32px}}
+@media (max-width:560px){#pickRow{flex-wrap:wrap!important}#sessBar{flex:1 1 100%}#pickRow #sessStart{flex:1}#pickRow #sessCancel{flex:0 0 auto}body:has(#pgMap:not([hidden])) #sessBar{display:none}}
 @media (max-width:760px){body.insess .calspot{order:-1}}
 @media (max-width:560px){#agenda li .chk1,#habits li .chk1{flex:1 1 calc(100% - 60px)}body:is(.insess,.choosing) #agenda li .chk1~.tag{margin-left:32px}body:is(.insess,.choosing) #agenda li .chk1+.dt{margin-left:32px}#habits li .splay{order:2;margin-left:32px}}
 </style>
@@ -424,10 +429,10 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 <div class="layout"><div class="main-col">
 
  <section class="ticket" id="p-tasks" aria-labelledby="hT">
-  <div class="hrow"><h2 id="hT">Today's Order</h2><div id="sessBar"><button type="button" id="sessStart" class="add">Start Session</button><button type="button" id="sessCancel" hidden>Cancel</button></div></div>
+  <h2 id="hT">Today's Order</h2>
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
-   <div class="pickrow" id="pickRow" role="tablist" aria-label="Pages"><button type="button" role="tab" data-mode="session" aria-selected="true">Home</button><button type="button" role="tab" data-mode="map" aria-selected="false">Mind Map</button></div>
+   <div class="pickrow" id="pickRow" role="tablist" aria-label="Pages"><button type="button" role="tab" data-mode="session" aria-selected="true">Home</button><button type="button" role="tab" data-mode="map" aria-selected="false">Mind Map</button><span id="sessBar"><button type="button" id="sessCancel" hidden>Cancel</button><button type="button" id="sessStart"><span id="sessLbl">Start Session</span><b id="sessLive" hidden></b></button></span></div>
    <div id="panel">
     <div class="prow" id="itemSet" hidden>
      <div class="dd" id="ikindDd"><input type="hidden" id="ikind" value="Test">
@@ -459,7 +464,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <div class="menu-grid"><div id="agenda" aria-live="polite"></div>
 <div class="calspot"><div id="sessTimer" hidden>
 <section class="board side-timer" id="p-timer" aria-label="Timer">
- <div id="sTimer"><p id="sessLive">Session time <b></b></p><div id="timers"></div></div>
+ <div id="sTimer"><div id="timers"></div></div>
 </section>
  </div>
  <div class="cal" id="calBox">
@@ -629,20 +634,20 @@ const BUCKETS=[1,3,7];
 function setWheel(i,smooth){const w=$('wheel');if(w.offsetParent)w.scrollTo({top:i*40,behavior:smooth?'smooth':'auto'})}
 function pickBucket(i){i=Math.max(0,Math.min(2,i));if(BUCKETS[i]===hb)return;hb=BUCKETS[i];try{localStorage.setItem('smc-hb',hb)}catch(e){}renderHabits()}
 let wTimer=0;
-$('wheel').addEventListener('scroll',()=>{clearTimeout(wTimer);wTimer=setTimeout(()=>pickBucket(Math.round($('wheel').scrollTop/40)),90)});
+$('wheel').addEventListener('scroll',()=>{clearTimeout(wTimer);wTimer=setTimeout(()=>{if($('wheel').offsetParent)pickBucket(Math.round($('wheel').scrollTop/40))},90)});
 $('wheel').addEventListener('click',e=>{const o=e.target.closest('[data-b]');if(o){const i=BUCKETS.indexOf(+o.dataset.b);setWheel(i,true);pickBucket(i)}});
 $('wheel').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=BUCKETS.indexOf(hb)+(e.key==='ArrowDown'?1:-1);if(i>=0&&i<3){setWheel(i,true);pickBucket(i)}}});
 function renderHabits(){
  $('habits').innerHTML=visibleHabits().filter(h=>sess&&sess.pick?inSess(h.id):inBucket(h)).sort((a,b)=>a.id.localeCompare(b.id)).map(h=>{
   const c=cycle(h),id=esc(h.id),wait=!c.done&&!unlocked(h),what=`<span class="what"><b>${esc(h.text)}</b></span>`;
-  return `<li class="${c.done?'done':''}">${sess||choosing?boxed(h.id,what,c.done,wait):cup(c.done)+what}${h.dur?(sess&&!c.done?`<button type="button" class="splay" data-play="${id}" aria-label="Start ${+h.dur} minute timer for ${esc(h.text)}">&#9654; ${+h.dur} min</button>`:`<span class="dt">${+h.dur} min</span>`):''}${del(h)}</li>`;
+  return `<li class="${c.done?'done':''}">${choosing?boxed(h.id,what):cup(c.done)+what}${h.dur?(sess&&!c.done?`<button type="button" class="splay" data-play="${id}" aria-label="Start ${+h.dur} minute timer for ${esc(h.text)}">&#9654; ${+h.dur} min</button>`:`<span class="dt">${+h.dur} min</span>`):''}${sess?`<button type="button" class="brew${c.done?' on':wait?' locked':''}" data-hd="${id}" data-f="s${id}"${wait?' disabled title="Run the timer first"':''}>${c.done?'Undo':'Done'}</button>`:del(h)}</li>`;
  }).join('')||(all('habit').filter(inBucket).length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No '+({1:'1 day',3:'3 day',7:'1 week'})[hb]+' habits yet. Add one above.</li>');
 }
 
 const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee',Reminder:'--c:var(--remind);--t:#2b1a0e'};
 const fmtT=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';const h=+m[1];return (h%12||12)+':'+m[2]+' '+(h<12?'AM':'PM')};
 const remRow=(r,dt)=>{const on=!!(sess&&sess.done[r.id]),name=sess&&r.kind==='Test'?studyName(r.text):r.text;
- return `<li class="${on?'done':''}">${boxed(r.id,`<span class="what"><b>${esc(name)}</b></span>`,on)}${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}${r.time?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${items[r.id]?del(r):'<span class="x"></span>'}</li>`};
+ return `<li class="${on?'done':''}">${boxed(r.id,`<span class="what"><b>${esc(name)}</b></span>`,on)}${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}${r.time?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${sess?'':del(r)}</li>`};
 function allTasks(open){
  const regions=[['Test','Tests','--test'],['Assignment','Tasks','--assign'],['Reminder','Reminders','--remind']];
  const kind=r=>r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder';
@@ -689,7 +694,7 @@ function renderMode(){
  document.querySelectorAll('#pickRow [data-mode]').forEach(b=>b.setAttribute('aria-selected',String((b.dataset.mode==='map')===map)));
  for(const k in MODES)$(MODES[k].set).hidden=k!==mode;
  if(!map)$(M.set).prepend($('ikindDd'));
- $('sessBar').hidden=map;$('sessCancel').hidden=!choosing;$('sessStart').textContent=sess?'End Session':choosing?'Begin':'Start Session';$('sessStart').disabled=choosing&&!picked.size;$('sessStart').classList.toggle('stop',!!sess);
+ $('sessCancel').hidden=!choosing;$('sessLbl').textContent=sess?'End Session':choosing?'Begin':'Start Session';$('sessStart').disabled=choosing&&!picked.size;$('sessStart').classList.toggle('stop',!!sess);
  $('pgItem').hidden=map;hideHabits();$('pgMap').hidden=!map;$('sessTimer').hidden=!sess;$('calBox').hidden=!!sess;
  $('taskText').hidden=$('panel').hidden=map;$('note').hidden=map;
  document.body.classList.toggle('insess',!map&&!!sess);document.body.classList.toggle('choosing',!map&&choosing);
@@ -702,11 +707,11 @@ function renderMode(){
 const addMode=()=>$('ikind').value==='Habit'?'habit':'item';
 $('pickRow').addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode==='map'?'map':addMode();renderMode()}});
 $('sessCancel').onclick=()=>{choosing=false;picked.clear();render();renderMode()};
-$('sessStart').onclick=()=>{if(Date.now()-phaseAt<500)return;/* a double tap only counts once */phaseAt=Date.now();
+$('sessStart').onclick=()=>{if(Date.now()-phaseAt<500)return;/* a double tap only counts once */phaseAt=Date.now();if(mode==='map')mode=addMode();
  if(sess){sess=null;setTimer(0,tms[0].total)}
  else if(!choosing){choosing=true;picked.clear();/* daily habits are picked for you */all('habit').filter(h=>(+h.len||1)===1&&!cycle(h).done).forEach(h=>picked.add(h.id));selected=today();view=date(selected)}
  else{if(!picked.size)return;choosing=false;sess={done:{},pick:[...picked],start:Date.now()};picked.clear()}
- saveSess();render();renderMode();scrollTo(0,0)};
+ saveSess();render();renderMode();paintTimers();scrollTo(0,0)};
 function sessCheck(id,on){if(!sess)return;const i=items[id]||sess.done[id];if(!i)return;
  if(i.type==='habit'){if(on&&!unlocked(i)){render();return}
   if(on){sess.done[id]={...i};logDone({kind:'habit',text:i.text,ref:id,detail:{every:i.len}})}else delete sess.done[id];
@@ -742,7 +747,8 @@ document.querySelector('main').addEventListener('change',e=>{const d=e.target.da
  if(d.pk){e.target.checked?picked.add(d.pk):picked.delete(d.pk);$('sessStart').disabled=!picked.size}
  if(d.sc)sessCheck(d.sc,e.target.checked)});
 document.querySelector('main').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;const {del:d,play}=b.dataset;
+ const b=e.target.closest('button');if(!b)return;const {del:d,play,hd}=b.dataset;
+ if(hd){const h=items[hd];if(h)sessCheck(hd,!cycle(h).done);return}
  if(d&&items[d]){picked.delete(d);if(choosing)$('sessStart').disabled=!picked.size;const l=items[d].link;drop(d);if(l&&items[l])drop(l);return}
  if(play&&items[play]&&items[play].dur){startAppetizer(items[play].dur*60,play);return}
 });
@@ -1058,11 +1064,11 @@ function warn15(el){ding();try{if(navigator.vibrate)navigator.vibrate([250,120,2
 function beep(){wake();try{[0,.35,.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 $('timers').innerHTML=tms.map((t,i)=>`<div class="tm" data-i="${i}">
  <div class="dial" role="timer" aria-label="Timer"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" class="track"/><circle cx="100" cy="100" r="92" class="arc" transform="rotate(-90 100 100)"/></svg><div class="read"></div></div>
- <div class="box"><div class="ctl"><button class="brew start">Start</button><button class="rs">Reset</button><button type="button" class="setbtn">Set</button></div>
+ <div class="box"><div class="ctl"><button class="brew start">Start</button><button class="rs">Reset</button></div>
  <form class="setrow"><label>Min <input type="number" min="0" max="999" value="${Math.floor(t.total/60)}" aria-label="Minutes"></label><label>Sec <input type="number" min="0" max="59" value="${t.total%60}" aria-label="Seconds"></label></form></div>
 </div>`).join('');
 function paintTimers(){
- $('sessLive').hidden=!(sess&&sess.start);if(sess&&sess.start)$('sessLive').lastElementChild.textContent=clock(Math.max(0,Math.floor((Date.now()-sess.start)/1000)));
+ $('sessLive').hidden=!(sess&&sess.start);if(sess&&sess.start)$('sessLive').textContent=clock(Math.max(0,Math.floor((Date.now()-sess.start)/1000)));
  let first=null;
  tms.forEach((t,i)=>{
   const el=document.querySelector(`.tm[data-i="${i}"]`);if(!el)return;
@@ -1094,10 +1100,10 @@ $('timers').addEventListener('click',e=>{
   else{runTimer(i);return}
   saveT();paintTimers()}
  else if(e.target.closest('.rs'))setTimer(i,t.total);
- else if(e.target.closest('.setbtn')){const v=el.querySelectorAll('.setrow input');setTimer(i,(+v[0].value||0)*60+(+v[1].value||0))}
 });
 /* Enter in the minutes or seconds box sets the time and starts the timer */
 $('timers').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.setrow input')){e.preventDefault();e.target.form.requestSubmit()}});
+$('timers').addEventListener('change',e=>{const el=e.target.closest('.tm'),v=el&&el.querySelectorAll('.setrow input');if(v)setTimer(+el.dataset.i,(+v[0].value||0)*60+(+v[1].value||0))});
 $('timers').addEventListener('submit',e=>{e.preventDefault();const el=e.target.closest('.tm'),v=el.querySelectorAll('input'),i=+el.dataset.i;
  setTimer(i,(+v[0].value||0)*60+(+v[1].value||0));runTimer(i)});
 /* the timer only lives in a session */
