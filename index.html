@@ -436,7 +436,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #calNowH{margin-top:18px;padding-top:14px;border-top:2px dashed var(--line)}.calend{display:flex;justify-content:flex-end;margin-top:12px}
 #calNow li{gap:10px}#calNow .btnlink{padding:4px 14px;flex:none}
 .dots .k-habit{background:var(--habit)}
-#gbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}#gcal{padding:11px 30px}#gset{border-color:transparent;color:var(--soft);padding:8px 12px}
+#gbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#gcal{padding:6px 18px;font-size:.9rem}#gset{border-color:transparent;color:var(--soft);padding:6px 10px;font-size:.85rem}
 #itemSet #idate{width:150px}
 @media (max-width:560px){#itemSet #idateWrap{flex:1 1 100%}#itemSet #idate{flex:1}}
 </style>
@@ -491,6 +491,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
    <div class="grid" id="grid"></div>
    <div class="key"><span style="--c:var(--test)">Event</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--remind)">Reminder</span><span style="--c:var(--habit)">Habit</span></div>
+   <div id="gbar"><button type="button" id="gcal" class="add">Google Calendar</button><button type="button" id="gset">Sync settings</button></div>
   </div>
  </div>
 <section class="board side-timer" id="p-timer" aria-label="Timer">
@@ -546,7 +547,6 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 
 
 <p id="note">Saved in this browser.</p>
-<div id="gbar"><button type="button" id="gcal" class="add">Google Calendar</button><button type="button" id="gset">Sync settings</button></div>
 </main>
 <dialog id="calDlg" aria-labelledby="calH">
  <h2 id="calH">Google Calendar</h2>
