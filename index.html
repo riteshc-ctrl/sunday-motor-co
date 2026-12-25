@@ -457,8 +457,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #agenda li.done .what::before,#habits li.done .what::before{content:'';display:block;position:absolute;z-index:1;left:32px;right:70px;margin-top:10px;margin-top:calc(.5lh - 1px);border-top:2px solid var(--ink)}
 #agenda li.done .what:first-child::before{left:0}
 /* where the difficulty and date sit on a second row, that row is crossed out as well */
-@media (max-width:1000px) and (min-width:761px),(max-width:560px){#agenda li.done .tag,#agenda li.done .dt{align-self:center}#agenda li.done .dt::before{content:'';display:block;position:absolute;z-index:1;left:32px;right:0;margin-top:8px;margin-top:calc(.5lh - 1px);border-top:2px solid var(--ink)}}
-@media (min-width:561px) and (max-width:700px){#itemSet:has(#idateWrap:not([hidden])){gap:10px 12px}#itemSet:has(#idateWrap:not([hidden])) #ikindBtn{padding-left:14px;padding-right:14px}#itemSet #idateWrap input,#itemSet #idateWrap:not([hidden])~#itimeWrap input{padding-left:8px;padding-right:6px}}
+@media (max-width:1000px) and (min-width:761px),(max-width:560px){#agenda li.done .tag,#agenda li.done .dt{align-self:center}#agenda li.done .tag::before{content:'';display:block;position:absolute;z-index:1;left:32px;right:0;margin-top:8px;margin-top:calc(.5lh - 1px);border-top:2px solid var(--ink)}}
+@media (min-width:561px) and (max-width:700px){#itemSet:has(#idateWrap:not([hidden])){gap:10px 6px}#itemSet:has(#idateWrap:not([hidden])) #ikindBtn{padding-left:14px;padding-right:14px}#itemSet #idateWrap input,#itemSet #idateWrap:not([hidden])~#itimeWrap input{padding-left:8px;padding-right:6px}}
 #habits li .what{display:block}
 @media (max-width:760px){#habitSet{flex-wrap:wrap;gap:10px}#habitSet label{white-space:nowrap}}
 @media (max-width:560px){#habits li:not(.done) .chk1{flex:1 1 130px}}
@@ -693,9 +693,9 @@ function renderHabits(){
 }
 
 const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee'};
-const fmtT=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';const h=+m[1];return (h%12||12)+':'+m[2]+' '+(h<12?'AM':'PM')};
+const fmtT=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';const h=+m[1];return (h%12||12)+':'+m[2]+'\u00a0'+(h<12?'AM':'PM')};
 const undoBtn=i=>`<button type="button" class="undo" data-undo="${esc(i.id)}" data-f="u${esc(i.id)}" aria-label="Undo ${esc(i.text)}">Undo</button>`;
-const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><label class="chk1">${r.kind==='Assignment'?`<input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}"${r.done?' checked':''} aria-label="Done: ${esc(r.text)}">`:''}<span class="what">${r.kind!=='Assignment'?'- ':''}<b>${esc(r.text)}</b>${r.kind!=='Assignment'?` is on <b>${esc(fmt(r.date))}</b>${r.time?` at <b>${esc(fmtT(r.time))}</b>`:''}`:''}</span></label>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt&&r.kind==='Assignment'?`<span class="dt">${esc(fmt(r.date))}${r.time?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${r.done?undoBtn(r):del(r)}</li>`;
+const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><label class="chk1">${r.kind==='Assignment'?`<input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}"${r.done?' checked':''} aria-label="Done: ${esc(r.text)}">`:''}<span class="what">${r.kind!=='Assignment'?'- ':''}<b>${esc(r.text)}</b>${r.kind!=='Assignment'?` is on <b>${esc(fmt(r.date))}</b>${r.time?` at <b>${esc(fmtT(r.time))}</b>`:''}`:` is due on <b>${esc(fmt(r.date))}${r.time?' '+esc(fmtT(r.time)):''}</b>`}</span></label>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${r.done?undoBtn(r):del(r)}</li>`;
 function allTasks(open){
  const regions=[['Test','Events','--test'],['Assignment','Work','--assign']];
  const kind=r=>r.kind==='Assignment'?r.kind:'Test';
