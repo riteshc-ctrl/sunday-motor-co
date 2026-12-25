@@ -706,7 +706,7 @@ $('pickRow').addEventListener('click',e=>{const m=e.target.closest('[data-mode]'
 $('sessCancel').onclick=()=>{choosing=false;picked.clear();render();renderMode()};
 $('sessStart').onclick=()=>{if(Date.now()-phaseAt<500)return;/* a double tap only counts once */phaseAt=Date.now();if(mode==='map')mode=addMode();
  if(sess){sess=null;setTimer(0,tms[0].total)}
- else if(!choosing){choosing=true;picked.clear();/* daily habits are picked for you */all('habit').filter(h=>(+h.len||1)===1&&!cycle(h).done).forEach(h=>picked.add(h.id));selected=today();view=date(selected)}
+ else if(!choosing){choosing=true;picked.clear();/* reminders and daily habits are picked for you */all('rem').filter(r=>!r.done&&r.kind!=='Test'&&r.kind!=='Assignment').forEach(r=>picked.add(r.id));all('habit').filter(h=>(+h.len||1)===1&&!cycle(h).done).forEach(h=>picked.add(h.id));selected=today();view=date(selected)}
  else{if(!picked.size)return;choosing=false;sess={done:{},pick:[...picked],start:Date.now()};picked.clear()}
  saveSess();render();renderMode();paintTimers();scrollTo(0,0)};
 function sessCheck(id,on){if(!sess)return;const i=items[id]||sess.done[id];if(!i)return;
