@@ -391,11 +391,13 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 @media (max-width:805px){#mmMode button{padding:6px 12px;font-size:0}#mmMode button svg{width:24px;height:24px}}
 /* sessions */
 :root{--habit:#2f6fb0}
-#sessBar{display:flex;gap:10px;justify-content:center}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sessBar{display:flex;gap:8px;flex:none}
+#itemSet .timew{margin-right:-16px}
 #sessStart:disabled{opacity:.5;cursor:default}
 #sessCancel{background:var(--paper)}
 #sessLive{margin:0 0 10px;text-align:center;font-weight:800;color:var(--honey)}#sessLive b{font-variant-numeric:tabular-nums}
-#sessStart{width:min(460px,100%);padding:10px 20px}
+#sessStart{padding:9px 24px}
 #sessStart.stop{background:var(--paper);border-color:var(--berry);color:var(--berry)}
 .habit-grid{grid-template-columns:minmax(0,1fr)}
 .hbody #habits{flex:1}
@@ -417,16 +419,15 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 
 <div class="awning" aria-hidden="true"></div>
 <main>
-<div id="sessBar"><button type="button" id="sessStart" class="add">Start Session</button><button type="button" id="sessCancel" hidden>Cancel</button></div>
 <header><h1>Sunday Motor Co.</h1><p class="hand" id="hello"></p><p id="acct" hidden><b id="acctName"></b> · <button type="button" id="logout">Log out</button></p></header>
 
 <div class="layout"><div class="main-col">
 
  <section class="ticket" id="p-tasks" aria-labelledby="hT">
-  <h2 id="hT">Today's Order</h2>
+  <div class="hrow"><h2 id="hT">Today's Order</h2><div id="sessBar"><button type="button" id="sessStart" class="add">Start Session</button><button type="button" id="sessCancel" hidden>Cancel</button></div></div>
   <form id="taskForm">
    <input type="text" id="taskText" maxlength="140" placeholder="Hello Sir, What do you need to do today?" aria-label="New task" required>
-   <div class="pickrow" id="pickRow" role="tablist" aria-label="Pages"><button type="button" role="tab" data-mode="session" aria-selected="true">Session</button><button type="button" role="tab" data-mode="map" aria-selected="false">Mind Map</button></div>
+   <div class="pickrow" id="pickRow" role="tablist" aria-label="Pages"><button type="button" role="tab" data-mode="session" aria-selected="true">Home</button><button type="button" role="tab" data-mode="map" aria-selected="false">Mind Map</button></div>
    <div id="panel">
     <div class="prow" id="itemSet" hidden>
      <div class="dd" id="ikindDd"><input type="hidden" id="ikind" value="Test">
@@ -703,7 +704,7 @@ $('pickRow').addEventListener('click',e=>{const m=e.target.closest('[data-mode]'
 $('sessCancel').onclick=()=>{choosing=false;picked.clear();render();renderMode()};
 $('sessStart').onclick=()=>{if(Date.now()-phaseAt<500)return;/* a double tap only counts once */phaseAt=Date.now();
  if(sess){sess=null;setTimer(0,tms[0].total)}
- else if(!choosing){choosing=true;picked.clear();selected=today();view=date(selected)}
+ else if(!choosing){choosing=true;picked.clear();/* daily habits are picked for you */all('habit').filter(h=>(+h.len||1)===1&&!cycle(h).done).forEach(h=>picked.add(h.id));selected=today();view=date(selected)}
  else{if(!picked.size)return;choosing=false;sess={done:{},pick:[...picked],start:Date.now()};picked.clear()}
  saveSess();render();renderMode();scrollTo(0,0)};
 function sessCheck(id,on){if(!sess)return;const i=items[id]||sess.done[id];if(!i)return;
