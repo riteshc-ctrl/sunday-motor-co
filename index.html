@@ -411,12 +411,9 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #sessTimer .dial{width:min(300px,100%)}#sessTimer .read{font-size:3.3rem}#sessTimer .side-timer{padding:20px 16px}
 @media (min-width:761px){body.insess .menu-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}}
 /* the new-item row uses the whole width of the card */
-#itemSet:has(.timew:not([hidden])){gap:10px}
-#itemSet #diffSet:not([hidden]){flex:3 1 auto;gap:6px}#itemSet #diffSet .pick{flex:1}#itemSet #diffSet .pick span{text-align:center}
-#itemSet .timew:not([hidden]){flex:1 1 auto;margin:0}#itemSet .timew input{flex:1 1 118px}
-@media (min-width:1001px){#itemSet:has(.timew:not([hidden])){gap:20px}#itemSet #diffSet:not([hidden]){gap:10px}}
-#sessTimer .setrow{flex-wrap:nowrap}
-@media (max-width:1000px){body:is(.insess,.choosing) #agenda li{flex-wrap:wrap;gap:4px 10px}body:is(.insess,.choosing) #agenda li .chk1{flex:1 1 calc(100% - 60px)}body:is(.insess,.choosing) #agenda li .x{order:1}body:is(.insess,.choosing) #agenda li .tag,body:is(.insess,.choosing) #agenda li .dt{order:2}body:is(.insess,.choosing) #agenda li .chk1~.tag,body:is(.insess,.choosing) #agenda li .chk1+.dt{margin-left:32px}}
+#itemSet:has(.timew:not([hidden])){gap:10px 14px;justify-content:space-between}
+#itemSet #diffSet{gap:4px}#itemSet #diffSet .pick span{padding:3px 9px;font-size:.78rem;border-width:1.5px}
+#itemSet .timew{margin:0}#itemSet .timew input{width:130px}
 @media (max-width:560px){#pickRow{flex-wrap:wrap!important}#sessBar{flex:1 1 100%}#pickRow #sessStart{flex:1}#pickRow #sessCancel{flex:0 0 auto}body:has(#pgMap:not([hidden])) #sessBar{display:none}}
 @media (max-width:760px){body.insess .calspot{order:-1}}
 @media (max-width:560px){#agenda li .chk1,#habits li .chk1{flex:1 1 calc(100% - 60px)}body:is(.insess,.choosing) #agenda li .chk1~.tag{margin-left:32px}body:is(.insess,.choosing) #agenda li .chk1+.dt{margin-left:32px}#habits li .splay{order:2;margin-left:32px}}
