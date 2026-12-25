@@ -408,7 +408,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #habits li{flex-wrap:wrap}#habits li .what{flex:1 1 110px}
 .hb{display:flex;align-items:center;gap:6px;margin-left:auto}
 #itemSet:has(.timew:not([hidden])){gap:10px 8px;justify-content:space-between}
-#itemSet #diffSet{gap:5px}#itemSet #diffSet .pick span{padding:5px 11px;font-size:.84rem}
+#itemSet #diffSet{gap:8px}#itemSet #diffSet .pick span{padding:8px 18px;font-size:.92rem}
+@media (max-width:900px) and (min-width:561px){#itemSet #diffSet{gap:5px}#itemSet #diffSet .pick span{padding:8px 13px;font-size:.88rem}#itemSet:has(#diffSet:not([hidden])) .timew input{width:118px;padding-left:8px;padding-right:6px}}
 #itemSet .timew{margin:0}#itemSet .timew input{width:130px}
 /* the timer sits under the calendar: dial beside its buttons when there is room, stacked when there is not */
 .calspot{display:flex;flex-direction:column;gap:18px;container-type:inline-size}
@@ -438,7 +439,11 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .dots .k-habit{background:var(--habit)}
 #gbar{display:flex;flex-direction:column;align-items:center;gap:0}#gcal{padding:6px 18px;font-size:.9rem}#gset{border-color:transparent;color:var(--soft);padding:6px 10px;font-size:.85rem}
 #itemSet #idate{width:150px}
-@media (max-width:560px){#itemSet #idateWrap{flex:1 1 100%}#itemSet #idate{flex:1}}
+/* events: the date and time boxes grow to fill the row, with even gaps */
+@media (min-width:561px){#itemSet:has(#idateWrap:not([hidden])){gap:10px 22px;flex-wrap:nowrap}#itemSet:has(#idateWrap:not([hidden])) #ikindBtn{padding-left:22px;padding-right:22px}
+ #itemSet #idateWrap:not([hidden]){flex:1.2 1 0;min-width:0}#itemSet #idateWrap:not([hidden])~#itimeWrap{flex:1 1 0;min-width:0}
+ #itemSet #idateWrap input,#itemSet #idateWrap:not([hidden])~#itimeWrap input{flex:1;width:auto;min-width:0;min-height:42px}}
+@media (max-width:560px){#itemSet #idateWrap{flex:1 1 100%}#itemSet #idate{flex:1}#itemSet #idateWrap:not([hidden])~#itimeWrap{flex:1}#itemSet #idateWrap:not([hidden])~#itimeWrap input{flex:1;width:auto;min-width:0}}
 /* finished: one solid line runs across, and Undo sits where the X was */
 #agenda li.done .what,#habits li.done .what{position:relative}
 #agenda li.done .what::after,#habits li.done .what::after{content:'';position:absolute;left:0;right:0;top:50%;top:calc(.5lh - 1px);border-top:2px solid var(--ink)}
@@ -469,7 +474,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
       <div class="ddmenu" role="listbox" id="ikindMenu" hidden>
        <button type="button" role="option" data-v="Test" style="--c:var(--test);--t:#fff9ee">Event</button>
        <button type="button" role="option" data-v="Assignment" style="--c:var(--assign);--t:#fff9ee">Homework/Assignment</button>
-       <button type="button" role="option" data-v="Habit" style="--c:var(--habit);--t:#2b1a0e">Habit</button>
+       <button type="button" role="option" data-v="Habit" style="--c:var(--habit);--t:#2b1a0e">Habits</button>
       </div></div>
      <fieldset id="diffSet" hidden><legend>Difficulty</legend>
       <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
@@ -729,7 +734,7 @@ function renderMode(){
 }
 const addMode=()=>$('ikind').value==='Habit'?'habit':'item';
 $('pickRow').addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode==='map'?'map':addMode();renderMode()}});
-const KNAMES={Test:'Event',Assignment:'Homework/Assignment',Habit:'Habit'};
+const KNAMES={Test:'Event',Assignment:'Homework/Assignment',Habit:'Habits'};
 function paintKind(){const o=$('ikindMenu').querySelector(`[data-v="${$('ikind').value}"]`),b=$('ikindBtn');b.textContent=KNAMES[$('ikind').value]+' \u25be';b.style.cssText=o.getAttribute('style')}
 function closeKind(){$('ikindMenu').hidden=true;$('ikindBtn').setAttribute('aria-expanded','false')}
 $('ikindBtn').onclick=e=>{e.stopPropagation();const h=$('ikindMenu').hidden;$('ikindMenu').hidden=!h;$('ikindBtn').setAttribute('aria-expanded',String(h))};
