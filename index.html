@@ -439,9 +439,9 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #gbar{display:flex;flex-direction:column;align-items:center;gap:0}#gcal{padding:6px 18px;font-size:.9rem}#gset{border-color:transparent;color:var(--soft);padding:6px 10px;font-size:.85rem}
 #itemSet #idate{width:150px}
 @media (max-width:560px){#itemSet #idateWrap{flex:1 1 100%}#itemSet #idate{flex:1}}
-/* finished: a dashed line runs across, and Undo sits where the X was */
+/* finished: one solid line runs across, and Undo sits where the X was */
 #agenda li.done .what,#habits li.done .what{position:relative}
-#agenda li.done .what::after,#habits li.done .what::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:2px dashed var(--ink)}
+#agenda li.done .what::after,#habits li.done .what::after{content:'';position:absolute;left:0;right:0;top:50%;top:calc(.5lh - 1px);border-top:2px solid var(--ink)}
 #agenda li.done .what,#habits li.done .what,li.done .tag,li.done .dt{color:var(--soft)}
 #agenda li.done .what b,#habits li.done .what b{text-decoration:none;opacity:.7;color:inherit}
 .undo{flex:none;border-color:var(--berry);color:var(--berry);padding:3px 11px!important;font-size:.82rem!important}
