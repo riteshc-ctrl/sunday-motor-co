@@ -459,7 +459,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 /* where the difficulty and date sit on a second row, that row is crossed out as well */
 @media (max-width:1000px) and (min-width:761px),(max-width:560px){#agenda li.done .tag,#agenda li.done .dt{align-self:center}#agenda li.done .dt::before{content:'';display:block;position:absolute;z-index:1;left:32px;right:0;margin-top:8px;margin-top:calc(.5lh - 1px);border-top:2px solid var(--ink)}}
 @media (min-width:561px) and (max-width:700px){#itemSet:has(#idateWrap:not([hidden])){gap:10px 12px}#itemSet:has(#idateWrap:not([hidden])) #ikindBtn{padding-left:14px;padding-right:14px}#itemSet #idateWrap input,#itemSet #idateWrap:not([hidden])~#itimeWrap input{padding-left:8px;padding-right:6px}}
-#habitSet .timew input{width:122px;min-height:40px}#habits li .what{display:block}
+#habits li .what{display:block}
 @media (max-width:760px){#habitSet{flex-wrap:wrap;gap:10px}#habitSet label{white-space:nowrap}}
 @media (max-width:560px){#habits li:not(.done) .chk1{flex:1 1 130px}}
 /* the wheel fills the box from top to bottom; the picked choice sits in the middle */
@@ -509,7 +509,6 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
     <div class="prow" id="habitSet" hidden>
      <label>Repeats <select id="repeat" aria-label="How often this repeats"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="c">Custom…</option></select></label>
      <label id="repCustom" hidden>Every <input type="number" id="repDays" min="2" max="365" value="2" aria-label="Days between repeats"> days</label>
-     <label class="timew" id="htimeWrap">At <input type="time" id="htime" value="08:00" aria-label="Time"></label>
      <input type="number" id="habitMin" min="1" max="999" placeholder="Timer minutes" aria-label="Minutes for this habit's timer (optional)"><span class="slot" id="habSlot"></span>
     </div>
     <div id="mapSet" hidden></div>
@@ -688,7 +687,7 @@ $('wheel').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='Arrow
 function renderHabits(){
  $('hN').textContent=visibleHabits().filter(h=>inBucket(h)&&!cycle(h).done).length;
  $('habits').innerHTML=visibleHabits().filter(inBucket).sort((a,b)=>a.id.localeCompare(b.id)).map(h=>{
-  const c=cycle(h),id=esc(h.id),wait=!c.done&&!unlocked(h),ht=fmtT(h.time??'08:00'),what=`<span class="what"><b>${esc(h.text)}</b>${ht?` at <b>${esc(ht)}</b>`:''}</span>`;
+  const c=cycle(h),id=esc(h.id),wait=!c.done&&!unlocked(h),what=`<span class="what"><b>${esc(h.text)}</b></span>`;
   return `<li class="${c.done?'done':''}"><label class="chk1"><input type="checkbox" data-hc="${id}" data-f="h${id}"${c.done?' checked':''}${wait?' disabled title="Run the timer first"':''} aria-label="Done: ${esc(h.text)}">${what}</label><span class="hb">${c.done?`<button type="button" class="undo" data-hd="${id}" data-f="hu${id}" aria-label="Undo ${esc(h.text)}">Undo</button>`:(h.dur?`<button type="button" class="splay" data-play="${id}" aria-label="Start ${+h.dur} minute timer for ${esc(h.text)}">&#9654; ${+h.dur} min</button>`:'')+del(h)}</span></li>`;
  }).join('')||(all('habit').filter(inBucket).length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No '+({1:'1 day',3:'3 day',7:'1 week'})[hb]+' habits yet. Add one above.</li>');
 }
@@ -770,7 +769,7 @@ $('taskForm').onsubmit=e=>{e.preventDefault();
  $('taskText').value='';const kind=mode;
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
-  $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur,time:$('htime').value});$('htime').value='08:00'}
+  $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
  else if(kind==='item'){const d=selected,k=$('ikind').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+document.querySelector('[name=diff]:checked').value}:{}),...($('itime').value?{time:$('itime').value,at:+new Date(d+'T'+$('itime').value)}:{})});freshTime()}
 };
 /* the date box and the calendar always agree on the day */
