@@ -58,17 +58,16 @@ function fold(l){let out='',n=0;for(const ch of l){const b=Buffer.byteLength(ch)
 async function calendarFeed(res,tok){
  const u=await pool.query('SELECT id FROM users WHERE cal=$1',[tok]);
  if(!u.rows[0]){res.writeHead(404,{'Content-Type':'text/plain','Cache-Control':'no-store'});return res.end('Not found')}
- const r=await pool.query("SELECT id,data,updated FROM items WHERE user_id=$1 AND (data->>'type'='habit' OR (data->>'type'='rem' AND data->>'kind' IS DISTINCT FROM 'Assignment')) LIMIT 2000",[u.rows[0].id]);
+ const r=await pool.query("SELECT id,data,updated FROM items WHERE user_id=$1 AND data->>'type'='rem' AND data->>'kind' IS DISTINCT FROM 'Assignment' LIMIT 2000",[u.rows[0].id]);
  const L=['BEGIN:VCALENDAR','VERSION:2.0',"PRODID:-//Dev's Motor Co//Planner//EN",'CALSCALE:GREGORIAN','METHOD:PUBLISH',"X-WR-CALNAME:Dev's Motor Co.",'REFRESH-INTERVAL;VALUE=DURATION:PT1H','X-PUBLISHED-TTL:PT1H'];
  const stamp=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,'');
- for(const x of r.rows){const q=x.data,habit=q.type==='habit',day=habit?(q.start||new Date(x.updated).toISOString().slice(0,10)):q.date,m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(day||'');if(!m||(!habit&&q.done))continue;
+ for(const x of r.rows){const q=x.data,m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(q.date||'');if(!m)continue;
   const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));if(isNaN(d))continue;
   /* a time is saved as an exact moment by the browser, so it lands right in any time zone */
-  const at=!habit&&q.time&&Number.isFinite(q.at)&&Math.abs(q.at-d)<3*864e5?q.at:null;
+  const at=q.time&&Number.isFinite(q.at)&&Math.abs(q.at-d)<3*864e5?q.at:null;
   L.push('BEGIN:VEVENT','UID:'+x.id+'@devs-motor-co','DTSTAMP:'+stamp(x.updated));
   if(at!==null)L.push('DTSTART:'+stamp(at),'DTEND:'+stamp(at+(q.kind==='Test'?60:30)*60000));
   else L.push('DTSTART;VALUE=DATE:'+m[1]+m[2]+m[3],'DTEND;VALUE=DATE:'+new Date(+d+864e5).toISOString().slice(0,10).replace(/-/g,''));
-  if(habit)L.push('RRULE:FREQ=DAILY;INTERVAL='+num(q.len||1,1,365));
   L.push('SUMMARY:'+icsText(String(q.text||'Event').slice(0,300)),'TRANSP:'+(at!==null?'OPAQUE':'TRANSPARENT'),'END:VEVENT')}
  L.push('END:VCALENDAR');const b=Buffer.from(L.map(fold).join('\r\n')+'\r\n');
  res.writeHead(200,{'Content-Type':'text/calendar; charset=utf-8','Content-Length':b.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex'});res.end(b);

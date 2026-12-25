@@ -436,9 +436,19 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #calNowH{margin-top:18px;padding-top:14px;border-top:2px dashed var(--line)}.calend{display:flex;justify-content:flex-end;margin-top:12px}
 #calNow li{gap:10px}#calNow .btnlink{padding:4px 14px;flex:none}
 .dots .k-habit{background:var(--habit)}
-#gbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#gcal{padding:6px 18px;font-size:.9rem}#gset{border-color:transparent;color:var(--soft);padding:6px 10px;font-size:.85rem}
+#gbar{display:flex;flex-direction:column;align-items:center;gap:0}#gcal{padding:6px 18px;font-size:.9rem}#gset{border-color:transparent;color:var(--soft);padding:6px 10px;font-size:.85rem}
 #itemSet #idate{width:150px}
 @media (max-width:560px){#itemSet #idateWrap{flex:1 1 100%}#itemSet #idate{flex:1}}
+/* finished: a dashed line runs across, and Undo sits where the X was */
+#agenda li.done .what,#habits li.done .what{position:relative}
+#agenda li.done .what::after,#habits li.done .what::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:2px dashed var(--ink)}
+#agenda li.done .what,#habits li.done .what,li.done .tag,li.done .dt{color:var(--soft)}
+#agenda li.done .what b,#habits li.done .what b{text-decoration:none;opacity:.7;color:inherit}
+.undo{flex:none;border-color:var(--berry);color:var(--berry);padding:3px 11px!important;font-size:.82rem!important}
+#agenda li .undo{order:1}
+.clr{border:0;padding:2px 6px;font-family:var(--body);font-size:.75rem;color:var(--soft);text-decoration:underline}
+.dots{flex-wrap:wrap;justify-content:center;height:auto;min-height:6px;max-width:36px}.dots .off{opacity:.35}
+@media (max-width:1000px) and (min-width:761px),(max-width:560px){#agenda li.done .chk1{flex-basis:calc(100% - 96px)}}
 </style>
 
 <div class="awning" aria-hidden="true"></div>
@@ -555,7 +565,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <div id="calLive" hidden><a id="calGo" class="btnlink go" target="_blank" rel="noopener noreferrer">Add to my Google Calendar</a>
    <p>If that does not work, copy this link. In Google Calendar on a computer, choose Other calendars, then From URL, and paste it.</p>
    <div class="calrow"><input type="text" id="calUrl" readonly aria-label="Your private calendar link"><button type="button" id="calCopy">Copy</button></div>
-   <p>Keep this link private. Anyone who has it can see your events, reminders and habits.</p>
+   <p>Keep this link private. Anyone who has it can see your events and reminders.</p>
    <button type="button" id="calOff">Turn off sync</button></div>
   <p id="calMsg" role="status"></p></div>
  <h3 id="calNowH">Add one right now</h3><ul id="calNow"></ul>
@@ -639,8 +649,7 @@ function cycle(h){
 /* a habit with a timer stays locked until its timer has run all the way down this cycle */
 const unlocked=h=>!h.dur||!!(h.timed&&h.timed>=cycle(h).from);
 const cup=full=>`<svg viewBox="0 0 34 32" aria-hidden="true">${full?'<path class="steam" d="M11 9q-3-3 0-6M18 9q-3-3 0-6" fill="none" stroke="#a8825c" stroke-width="1.6" stroke-linecap="round"/>':''}<path d="M5 13h20v7a10 9 0 0 1-20 0z" fill="${full?'#e2a84b':'none'}" stroke="${full?'#e2a84b':'#c2ae92'}" stroke-width="2"/><path d="M25 15h2a4 4 0 0 1 0 8h-3" fill="none" stroke="${full?'#e2a84b':'#c2ae92'}" stroke-width="2"/></svg>`;
-const justDone=new Set();
-const visibleHabits=()=>all('habit').filter(h=>!cycle(h).done||justDone.has(h.id)).sort((a,b)=>a.id.localeCompare(b.id));
+const visibleHabits=()=>all('habit').sort((a,b)=>a.id.localeCompare(b.id));
 let hb=1;try{hb=+localStorage.getItem('smc-hb')||1}catch(e){}
 const inBucket=h=>{const n=+h.len||1;return hb===1?n<=1:hb===3?n>=2&&n<=3:n>=4};
 const BUCKETS=[1,3,7];
@@ -654,21 +663,22 @@ function renderHabits(){
  $('hN').textContent=visibleHabits().filter(h=>inBucket(h)&&!cycle(h).done).length;
  $('habits').innerHTML=visibleHabits().filter(inBucket).sort((a,b)=>a.id.localeCompare(b.id)).map(h=>{
   const c=cycle(h),id=esc(h.id),wait=!c.done&&!unlocked(h),what=`<span class="what"><b>${esc(h.text)}</b></span>`;
-  return `<li class="${c.done?'done':''}">${cup(c.done)}${what}<span class="hb">${h.dur?`<button type="button" class="splay" data-play="${id}" aria-label="Start ${+h.dur} minute timer for ${esc(h.text)}">&#9654; ${+h.dur} min</button>`:''}<button type="button" class="brew${c.done?' on':wait?' locked':''}" data-hd="${id}" data-f="h${id}"${wait?' disabled title="Run the timer first"':''}>${c.done?'Undo':'Done'}</button>${del(h)}</span></li>`;
+  return `<li class="${c.done?'done':''}">${cup(c.done)}${what}<span class="hb">${c.done?`<button type="button" class="undo" data-hd="${id}" data-f="h${id}" aria-label="Undo ${esc(h.text)}">Undo</button>`:(h.dur?`<button type="button" class="splay" data-play="${id}" aria-label="Start ${+h.dur} minute timer for ${esc(h.text)}">&#9654; ${+h.dur} min</button>`:'')+`<button type="button" class="brew${wait?' locked':''}" data-hd="${id}" data-f="h${id}"${wait?' disabled title="Run the timer first"':''}>Done</button>`+del(h)}</span></li>`;
  }).join('')||(all('habit').filter(inBucket).length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No '+({1:'1 day',3:'3 day',7:'1 week'})[hb]+' habits yet. Add one above.</li>');
 }
 
 const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee',Reminder:'--c:var(--remind);--t:#2b1a0e'};
 const fmtT=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';const h=+m[1];return (h%12||12)+':'+m[2]+' '+(h<12?'AM':'PM')};
-const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><label class="chk1"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b>${r.kind==='Test'?` is on <b>${esc(fmt(r.date))}</b>${r.time?` at <b>${esc(fmtT(r.time))}</b>`:''}`:r.kind!=='Assignment'&&r.time?` is at <b>${esc(fmtT(r.time))}</b>`:''}</span></label>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt&&r.kind!=='Test'?`<span class="dt">${esc(fmt(r.date))}${r.time&&r.kind==='Assignment'?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${del(r)}</li>`;
+const undoBtn=i=>`<button type="button" class="undo" data-undo="${esc(i.id)}" data-f="u${esc(i.id)}" aria-label="Undo ${esc(i.text)}">Undo</button>`;
+const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><label class="chk1"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}"${r.done?' checked':''} aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b>${r.kind==='Test'?` is on <b>${esc(fmt(r.date))}</b>${r.time?` at <b>${esc(fmtT(r.time))}</b>`:''}`:r.kind!=='Assignment'&&r.time?` is at <b>${esc(fmtT(r.time))}</b>`:''}</span></label>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt&&r.kind!=='Test'?`<span class="dt">${esc(fmt(r.date))}${r.time&&r.kind==='Assignment'?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${r.done?undoBtn(r):del(r)}</li>`;
 function allTasks(open){
  const regions=[['Test','Events','--test'],['Assignment','Work','--assign'],['Reminder','Reminders','--remind']];
  const kind=r=>r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder';
  return regions.map(([k,title,c])=>{const list=open.filter(r=>kind(r)===k);
-  return `<div class="reg" style="--c:var(${c})"><h4 class="mh"><i class="rdot"></i>${title}<span class="rn">${list.length}</span></h4>${list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">Nothing here yet.</p>`}</div>`}).join('');
+  return `<div class="reg" style="--c:var(${c})"><h4 class="mh"><i class="rdot"></i>${title}${list.some(r=>r.done)?`<button type="button" class="clr" data-clear="${k}">Clear finished</button>`:''}<span class="rn">${list.filter(r=>!r.done).length}</span></h4>${list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">Nothing here yet.</p>`}</div>`}).join('');
 }
 function renderAgenda(rems){
- const t=today(),tm=shift(t,1),y=shift(t,-1),open=rems.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99'));
+ const t=today(),tm=shift(t,1),y=shift(t,-1),open=[...rems].sort((a,b)=>!!a.done-!!b.done||a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99'));
  const missed=open.filter(r=>r.date<t),tom=open.filter(r=>r.date===tm),later=open.filter(r=>r.date>tm);
  const sec=(title,list,none)=>`<h4 class="mh">${title}</h4>`+(list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">${none}</p>`);
  $('agenda').innerHTML=allTasks(open);
@@ -680,8 +690,8 @@ function renderCalendar(){
  $('monthName').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});
  let h=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<i>${d}</i>`).join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
-  const k=key(new Date(y,m,d)),on=rems.filter(r=>r.date===k&&!r.done),n=on.length,K={Test:'k-test',Assignment:'k-assign',Reminder:'k-remind'};
-  h+=`<button class="day${k===today()?' today':''}" data-day="${k}" data-f="${k}" aria-pressed="${k===selected}" aria-label="${fmt(k,{month:'long',day:'numeric'})}, ${n} reminders">${d}<span class="dots">${on.slice(0,3).map(r=>`<u class="${K[r.kind]}"></u>`).join('')}${hdot(k)?'<u class="k-habit"></u>':''}</span></button>`;
+  const k=key(new Date(y,m,d)),on=rems.filter(r=>r.date===k),n=on.filter(r=>!r.done).length,K={Test:'k-test',Assignment:'k-assign',Reminder:'k-remind'};
+  h+=`<button class="day${k===today()?' today':''}" data-day="${k}" data-f="${k}" aria-pressed="${k===selected}" aria-label="${fmt(k,{month:'long',day:'numeric'})}, ${n} reminders">${d}<span class="dots">${on.map(r=>`<u class="${K[r.kind]||'k-remind'}${r.done?' off':''}"></u>`).join('')}${hdot(k)?'<u class="k-habit"></u>':''}</span></button>`;
  }
  $('grid').innerHTML=h;$('idate').min=today();$('idate').value=selected;
  renderAgenda(rems);
@@ -743,18 +753,20 @@ function pickDay(k){selected=k;renderCalendar();renderMode()}
 $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dataset.day);$('grid').querySelector(`[data-day="${selected}"]`).focus({preventScroll:true})}};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCalendar()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCalendar()};
+/* finished things stay, crossed out, until you undo or clear them */
+const finish=(i,auto)=>{logDone({kind:i.kind==='Reminder'?'reminder':'task',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind,auto}});put({...i,done:true,doneOn:today()})};
+/* kept: you brought back something from a past day, so it is not checked off again by itself */
+const unfinish=i=>put({...i,done:false,doneOn:'',...(i.date&&i.date<today()?{kept:true}:{})});
 document.querySelector('main').addEventListener('change',e=>{
- const i=items[e.target.dataset.check];if(!i)return;
- /* finished things show crossed out for a moment, then clear themselves */
- e.target.closest('li').classList.add('done');e.target.disabled=true;
- logDone({kind:i.type==='rem'&&!i.diff?'reminder':'task',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});
- setTimeout(()=>{if(items[i.id])drop(i.id);if(i.link&&items[i.link])drop(i.link)},700);
+ const i=items[e.target.dataset.check];if(i)e.target.checked?finish(i):unfinish(i);
 });
 document.querySelector('main').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;const {del:d,play,hd}=b.dataset;
+ const b=e.target.closest('button');if(!b)return;const {del:d,play,hd,undo,clear}=b.dataset;
+ if(undo&&items[undo]){unfinish(items[undo]);return}
+ if(clear){all('rem').filter(r=>r.done&&(r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder')===clear).forEach(r=>drop(r.id));return}
  if(hd&&items[hd]){const h=items[hd],was=cycle(h).done;if(!was&&!unlocked(h))return;
-  if(was){justDone.delete(hd);if(API)call('POST','/api/history/undo',{ref:hd}).catch(()=>{})}
-  else{logDone({kind:'habit',text:h.text,ref:hd,detail:{every:h.len}});justDone.add(hd);setTimeout(()=>{if(justDone.delete(hd))renderHabits()},3000)}
+  if(was){if(API)call('POST','/api/history/undo',{ref:hd}).catch(()=>{})}
+  else{logDone({kind:'habit',text:h.text,ref:hd,detail:{every:h.len}});}
   put({...h,start:h.start||key(new Date(parseInt(hd.slice(0,-5),36))),doneOn:was?'':today(),hide:false,stamps:[]});return}
  if(d&&items[d]){const l=items[d].link;drop(d);if(l&&items[l])drop(l);return}
  if(play&&items[play]&&items[play].dur){startAppetizer(items[play].dur*60,play);return}
@@ -767,8 +779,8 @@ const migrate=()=>all('task').forEach(t=>{const tw=t.link&&items[t.link];
  if(tw&&tw.type==='rem'){put({...tw,diff:t.diff});drop(t.id)}
  else put({id:t.id,type:'rem',text:t.text,kind:'Assignment',date:t.day||today(),done:!!t.done,diff:t.diff})});
 /* tests and reminders whose day has gone by are checked off on their own; homework stays until you finish it */
-const autoCheck=()=>all('rem').filter(i=>!i.done&&i.kind!=='Assignment'&&i.date&&i.date<today()).forEach(i=>{logDone({kind:i.kind==='Test'?'task':'reminder',text:i.text,ref:i.id,detail:{label:i.kind,auto:true}});drop(i.id)});
-const sweep=()=>{untab();migrate();autoCheck();all('rem').filter(i=>i.done).forEach(i=>drop(i.id))};
+const autoCheck=()=>all('rem').filter(i=>!i.done&&!i.kept&&i.kind!=='Assignment'&&i.date&&i.date<today()).forEach(i=>finish(i,true));
+const sweep=()=>{untab();migrate();autoCheck()};
 
 
 /* ---------- Google Calendar ----------
@@ -785,13 +797,12 @@ $('gcal').onclick=async()=>{if(!API){openSync();return}
 $('gset').onclick=()=>openSync();$('gset').hidden=!API;
 const calMsg=m=>{$('calMsg').textContent=m||''};
 function paintSync(tok){$('calOn').hidden=!!tok;$('calLive').hidden=!tok;
- $('calTxt').textContent=tok?'Sync is on. Google checks for changes by itself, usually every few hours and sometimes up to a day.':'Turn this on and your events, reminders and habits show up in Google Calendar by themselves, including changes and deletions.';
+ $('calTxt').textContent=tok?'Sync is on. Google checks for changes by itself, usually every few hours and sometimes up to a day.':'Turn this on and your events and reminders show up in Google Calendar by themselves, including changes and deletions.';
  if(tok){const u=location.origin+'/cal/'+tok+'.ics';$('calUrl').value=u;$('calGo').href=feedUrl(tok)}}
-async function openSync(){calMsg('');const L=all('rem').filter(r=>r.kind!=='Assignment'&&!r.done&&r.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')),H=all('habit').sort((a,b)=>a.id.localeCompare(b.id));
+async function openSync(){calMsg('');const L=all('rem').filter(r=>r.kind!=='Assignment'&&!r.done&&r.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
  const z=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,''),d8=k=>k.replace(/-/g,'');
- const line=(txt,when,dates,more)=>`<li><span class="what"><b>${esc(txt)}</b> ${esc(when)}</span><a class="btnlink" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=${encodeURIComponent(txt)}&amp;dates=${dates}${more||''}">Add</a></li>`;
- $('calNow').innerHTML=L.map(r=>line(r.text,fmt(r.date)+(r.time?' at '+fmtT(r.time):''),r.time&&r.at?z(r.at)+'/'+z(r.at+(r.kind==='Test'?60:30)*60000):d8(r.date)+'/'+d8(shift(r.date,1)))).join('')
-  +H.map(h=>{const n=+h.len||1;return line(h.text,n===1?'every day':n===7?'every week':'every '+n+' days',d8(today())+'/'+d8(shift(today(),1)),'&amp;recur='+encodeURIComponent('RRULE:FREQ=DAILY;INTERVAL='+n))}).join('')||'<li class="empty">Nothing to add yet.</li>';
+ const line=(txt,when,dates)=>`<li><span class="what"><b>${esc(txt)}</b> ${esc(when)}</span><a class="btnlink" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=${encodeURIComponent(txt)}&amp;dates=${dates}">Add</a></li>`;
+ $('calNow').innerHTML=L.map(r=>line(r.text,fmt(r.date)+(r.time?' at '+fmtT(r.time):''),r.time&&r.at?z(r.at)+'/'+z(r.at+(r.kind==='Test'?60:30)*60000):d8(r.date)+'/'+d8(shift(r.date,1)))).join('')||'<li class="empty">Nothing to add yet.</li>';
  if(!API){$('calTxt').textContent='Automatic sync works on your website version. Here you can add things one at a time.';$('calOn').hidden=$('calLive').hidden=true}
  else{$('calTxt').textContent='Checking\u2026';$('calOn').hidden=$('calLive').hidden=true}
  $('calDlg').showModal();
