@@ -391,30 +391,24 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 @media (max-width:805px){#mmMode button{padding:6px 12px;font-size:0}#mmMode button svg{width:24px;height:24px}}
 /* sessions */
 :root{--habit:#2f6fb0}
-#sessStart{align-self:center;width:min(460px,100%);padding:14px 20px;font-size:1.25rem;font-family:var(--disp);font-weight:400}
+#sessStart{align-self:center;width:min(460px,100%);padding:10px 20px}
 #sessStart.stop{background:var(--paper);border-color:var(--berry);color:var(--berry)}
 .habit-grid{grid-template-columns:minmax(0,1fr)}
 .hbody #habits{flex:1}
 #pgHabit{margin-top:8px}
 .calspot{min-width:0}
-.chk1{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer;min-height:34px}
+.chk1{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
 .chk1 .what{flex:1;min-width:0}
-#agenda .chk1 input,#habits .chk1 input{width:26px;height:26px;margin:0}
+#agenda .chk1 input,#habits .chk1 input{width:22px;height:22px;margin:0}
 .chk1:has(input:disabled){cursor:default}
 #agenda li.done .what b,#habits li.done .what b{text-decoration:line-through;opacity:.55;color:inherit}
 #agenda li span.x{width:26px}
 .splay{border-color:var(--woodt)!important;color:var(--woodt);white-space:nowrap}
-body.insess main{max-width:1400px}
-body.insess .menu-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-body.insess #agenda .what b,body.insess #habits .what b{font-size:1.12rem}
-#sessTimer .side-timer{border-width:8px;padding:24px 18px}
-#sessTimer .dial{width:min(360px,100%);container-type:inline-size}
-#sessTimer .read{font-size:23cqw}
-#sessTimer .ctl{max-width:380px;gap:8px}#sessTimer .ctl button{min-height:48px;font-size:1.05rem}
-#sessTimer .setrow{gap:10px;flex-wrap:nowrap}#sessTimer .setrow input{width:72px;padding:8px}
-@media (max-width:1000px){body.insess #agenda li{flex-wrap:wrap;gap:4px 10px}body.insess #agenda li .chk1{flex:1 1 calc(100% - 60px)}body.insess #agenda li .x{order:1}body.insess #agenda li .tag,body.insess #agenda li .dt{order:2}body.insess #agenda li .chk1~.tag,body.insess #agenda li .chk1+.dt{margin-left:38px}}
-@media (max-width:760px){body.insess .menu-grid{grid-template-columns:minmax(0,1fr)}body.insess .calspot{order:-1}#sessTimer .dial{width:min(260px,100%)}}
-@media (max-width:560px){#agenda li .chk1,#habits li .chk1{flex:1 1 calc(100% - 60px)}body.insess #agenda li .chk1~.tag{margin-left:38px}body.insess #agenda li .chk1+.dt{margin-left:38px}#habits li .splay{order:2;margin-left:38px}}
+#sessTimer .dial{width:min(210px,100%)}#sessTimer .read{font-size:2.4rem}
+#sessTimer .setrow{flex-wrap:nowrap}
+@media (max-width:1000px){body.insess #agenda li{flex-wrap:wrap;gap:4px 10px}body.insess #agenda li .chk1{flex:1 1 calc(100% - 60px)}body.insess #agenda li .x{order:1}body.insess #agenda li .tag,body.insess #agenda li .dt{order:2}body.insess #agenda li .chk1~.tag,body.insess #agenda li .chk1+.dt{margin-left:32px}}
+@media (max-width:760px){body.insess .calspot{order:-1}}
+@media (max-width:560px){#agenda li .chk1,#habits li .chk1{flex:1 1 calc(100% - 60px)}body.insess #agenda li .chk1~.tag{margin-left:32px}body.insess #agenda li .chk1+.dt{margin-left:32px}#habits li .splay{order:2;margin-left:32px}}
 </style>
 
 <div class="awning" aria-hidden="true"></div>
