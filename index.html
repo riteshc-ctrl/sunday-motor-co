@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style><script>window.SMC_API=1</script></head><body>
-<title>Sunday Motor Co.</title>
+<title>Dev's Motor Co.</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="A cozy café-themed planner with a to-do list for today rated easy, medium or hard, habit tabs that reset every 1 day, 3 days or week, and a month calendar called Check for tests and reminders. Each lives in its own tab, and habits reset daily, every 3 days or weekly.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -428,11 +428,35 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 /* the line under the calendar runs left until it meets the one beside the lists */
 @media (min-width:761px){#calBox{margin-left:-20px;padding-left:20px}}
 @media (max-width:760px){.calspot{border-left:0;border-top:2px solid var(--rule);padding:18px 0 0}}
+/* your own tabs */
+#tabNew{width:100%;border:2px dashed var(--line);border-radius:14px;color:var(--soft);padding:10px;margin-bottom:12px}
+.tedit{border:0;padding:4px;min-width:30px;min-height:30px;color:var(--soft);display:inline-flex;align-items:center;justify-content:center}.tedit svg{width:15px;height:15px}
+#agenda li.cu{flex-wrap:wrap;gap:4px 10px}#agenda li.cu .chk1{flex:1 1 140px}
+.ex{order:3;flex:1 1 100%;margin-left:32px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:.85rem;color:var(--soft)}
+.ex b{font-weight:800}.ex a{color:var(--berry);font-weight:800}.st5{font-style:normal;color:var(--honey)}.ex .splay{padding:3px 11px;font-size:.82rem}
+.prog{display:flex;align-items:center;gap:6px;font-weight:700}.pbar{width:90px;height:9px;border-radius:9px;background:color-mix(in srgb,var(--c) 20%,transparent);overflow:hidden}.pbar i{display:block;height:100%;background:var(--c)}
+.prog input{width:70px;padding:3px 6px}
+#itemSet:has(#cfSet:not([hidden])){flex-wrap:wrap}
+#cfSet{order:9;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}#cfSet input,#cfSet select{flex:1 1 150px;min-width:0;padding:7px 10px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit}
+.ddmenu{max-height:320px;overflow-y:auto}
+#tabDlg{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto;border:2px solid var(--wood);border-radius:18px;background:var(--paper);color:var(--ink);padding:20px;box-shadow:0 20px 60px #0006}
+#tabDlg::backdrop{background:#1d141199}
+#tabForm{display:flex;flex-direction:column;flex-wrap:nowrap;gap:14px;align-items:stretch}
+#tabAI{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--honey) 16%,var(--paper));font-weight:700}
+#tabAI textarea{resize:vertical;font:inherit;font-weight:400;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:9px 11px}#tabBuild{align-self:flex-start}#tabBuild:disabled{opacity:.55}
+#tabMsg{margin:0;color:var(--berry);font-weight:700}#tabMsg:empty{display:none}
+.tl{display:flex;flex-direction:column;gap:6px;font-weight:800}#tabForm .tl input[type=text]{flex:none;font-weight:400}
+#tabCols,#tabFeats,#tabFields{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{width:34px;height:34px;padding:0;border-radius:50%;background:var(--c);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--line)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}#tabCols .cpick{width:36px;height:36px}
+.fch{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.9rem}label.fch{cursor:pointer}.fch input{accent-color:var(--berry);width:17px;height:17px;margin:0}.fch small{color:var(--soft)}
+.fadd{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}#tabForm .fadd input{flex:1 1 130px}
+.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tbar .grow{flex:1}#tabDel{color:var(--hard);border-color:var(--hard)}
+@media (max-width:1000px) and (min-width:761px),(max-width:560px){#agenda li.cu .chk1{flex:1 1 calc(100% - 60px)}}
 </style>
 
 <div class="awning" aria-hidden="true"></div>
 <main>
-<header><h1>Sunday Motor Co.</h1><p class="hand" id="hello"></p><p id="acct" hidden><b id="acctName"></b> · <button type="button" id="logout">Log out</button></p></header>
+<header><h1>Dev's Motor Co.</h1><p class="hand" id="hello"></p><p id="acct" hidden><b id="acctName"></b> · <button type="button" id="logout">Log out</button></p></header>
 
 <div class="layout"><div class="main-col">
 
@@ -458,6 +482,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
      </fieldset>
      <label class="timew" id="itimeWrap" hidden>Due at <input type="time" id="itime" value="08:00" aria-label="Due time"></label>
      <span class="slot" id="itemSlot"></span>
+     <div id="cfSet" hidden></div>
     </div>
     <div class="prow" id="habitSet" hidden>
      <label>Repeats <select id="repeat" aria-label="How often this repeats"><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="c">Custom…</option></select></label>
@@ -473,12 +498,13 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    <div id="pgHabit" class="reg" style="--c:var(--habit)" hidden>
     <h4 class="mh" id="hHabits"><i class="rdot"></i>Habits<span class="rn" id="hN"></span></h4>
     <div class="hbody"><ul id="habits" aria-labelledby="hHabits"></ul><div class="wheelwrap"><div class="wheel" id="wheel" role="listbox" aria-label="How often habits repeat" tabindex="0"><div role="option" data-b="1">1 day</div><div role="option" data-b="3">3 days</div><div role="option" data-b="7">1 week</div></div></div></div>
-   </div></div>
+   </div>
+   <button type="button" id="tabNew">+ New tab</button></div>
 <div class="calspot"><div class="cal" id="calBox">
   <div class="side">
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
    <div class="grid" id="grid"></div>
-   <div class="key"><span style="--c:var(--test)">Test</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--remind)">Reminder</span></div>
+   <div class="key" id="calKey"><span style="--c:var(--test)">Test</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--remind)">Reminder</span></div>
   </div>
  </div>
 <section class="board side-timer" id="p-timer" aria-label="Timer">
@@ -535,6 +561,18 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 
 <p id="note">Saved in this browser.</p>
 </main>
+<dialog id="tabDlg" aria-labelledby="tabH"><form id="tabForm" method="dialog">
+ <h2 id="tabH">New tab</h2>
+ <div id="tabAI"><label for="tabAsk">Tell Claude what you want</label>
+  <textarea id="tabAsk" rows="2" maxlength="600" placeholder="A tab for books I'm reading that tracks my pages and lets me give stars"></textarea>
+  <button type="button" id="tabBuild" class="add">Build with Claude</button></div>
+ <p id="tabMsg" role="status"></p>
+ <label class="tl">Name <input type="text" id="tabName" maxlength="24" placeholder="Projects"></label>
+ <div class="tl">Color <span id="tabCols" role="group" aria-label="Color"></span></div>
+ <div class="tl">Features <span id="tabFeats"></span></div>
+ <div class="tl">Extra boxes <span id="tabFields"></span></div>
+ <div class="tbar"><button type="button" id="tabDel" hidden>Delete tab</button><span class="grow"></span><button type="button" id="tabCancel">Cancel</button><button type="submit" id="tabSave" class="add">Save tab</button></div>
+</form></dialog>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -596,6 +634,32 @@ async function connect(){
 
 try{localStorage.removeItem('smc-sess-v2')}catch(e){}
 
+/* ---------- your own tabs ----------
+   A tab is saved like any other item: {type:'list',name,color,feats:{},fields:[]}. Its items are reminders whose kind is 'c:'+tab id.
+   Claude only fills in this same form, so a tab can never run code. */
+const FEATS={date:'Due date',time:'Due time',diff:'Easy / Medium / Hard',goal:'Progress toward a goal',timer:'Timer',auto:'Clear itself after its date'};
+const FTYPES={text:'Words',number:'Number',choice:'Pick one',stars:'Stars',link:'Link'};
+const SWATCH=['#2a8c82','#7b4fb0','#c2477f','#3f7d3a','#b5532a','#4a5fb8','#5b6470','#8a6d1f'];
+const clip=(v,n)=>String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,n);
+function cleanTab(x){x=x&&typeof x==='object'?x:{};const f=x.feats&&typeof x.feats==='object'?x.feats:{},feats={};
+ for(const k in FEATS)feats[k]=f[k]===true;if(feats.time||feats.auto)feats.date=true;
+ const fields=(Array.isArray(x.fields)?x.fields:[]).filter(q=>q&&typeof q==='object'&&FTYPES[q.type]&&clip(q.label,20)).slice(0,4)
+  .map(q=>({label:clip(q.label,20),type:q.type,...(q.type==='choice'?{options:(Array.isArray(q.options)?q.options:[]).map(o=>clip(o,24)).filter(Boolean).slice(0,8)}:{})})).filter(q=>q.type!=='choice'||q.options.length>1);
+ return{name:clip(x.name,24),color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:SWATCH[0],unit:clip(x.unit,14),feats,fields}}
+const tabs=()=>all('list').sort((a,b)=>a.id.localeCompare(b.id)).map(l=>({id:l.id,...cleanTab(l)}));
+const tabOf=k=>{const l=typeof k==='string'&&k.startsWith('c:')?items[k.slice(2)]:null;return l&&l.type==='list'?{id:l.id,...cleanTab(l)}:null};
+const inkOn=h=>{const n=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return n[0]*.299+n[1]*.587+n[2]*.114>165?'#2b1a0e':'#fff9ee'};
+const num=(v,m)=>{v=parseFloat(v);return isFinite(v)?Math.max(0,Math.min(m,Math.round(v*100)/100)):0};
+/* the extra line under an item: its boxes, progress and timer */
+function extras(r,t){if(!t)return '';let h='';
+ t.fields.forEach((f,i)=>{const v=(r.vals||[])[i];if(v==null||v==='')return;
+  if(f.type==='stars'){const n=Math.min(5,num(v,5));h+=`<span class="fx" aria-label="${esc(f.label)}: ${n} of 5 stars"><i class="st5">${'\u2605'.repeat(n)}</i>${'\u2606'.repeat(5-n)}</span>`}
+  else if(f.type==='link'){if(/^https?:\/\//i.test(v))h+=`<a class="fx" href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(f.label)} \u2197</a>`}
+  else h+=`<span class="fx">${esc(f.label)}: <b>${esc(v)}</b></span>`});
+ if(t.feats.goal&&+r.goal>0){const n=num(r.n,1e6),g=num(r.goal,1e6);h+=`<span class="fx prog"><span class="pbar"><i style="width:${Math.min(100,n/g*100)}%"></i></span><input type="number" min="0" step="any" value="${n}" data-prog="${esc(r.id)}" data-f="g${esc(r.id)}" aria-label="Progress on ${esc(r.text)}"> / ${g}${t.unit?' '+esc(t.unit):''}${n>=g?' \u2713':''}</span>`}
+ if(t.feats.timer&&+r.dur>0)h+=`<button type="button" class="splay" data-play="${esc(r.id)}" aria-label="Start ${+r.dur} minute timer for ${esc(r.text)}">&#9654; ${+r.dur} min</button>`;
+ return h?`<div class="ex">${h}</div>`:''}
+
 /* ---------- views ---------- */
 const all=t=>Object.values(items).filter(i=>i.type===t);
 let len=1,selected=today(),view=date(today()),seenDay=today();
@@ -634,12 +698,13 @@ function renderHabits(){
 
 const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee',Reminder:'--c:var(--remind);--t:#2b1a0e'};
 const fmtT=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';const h=+m[1];return (h%12||12)+':'+m[2]+' '+(h<12?'AM':'PM')};
-const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><label class="chk1"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b></span></label>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt?`<span class="dt">${esc(fmt(r.date))}${r.time?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${del(r)}</li>`;
+const remRow=(r,dt,t)=>`<li class="${r.done?'done':''}${t?' cu':''}"><label class="chk1"><input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}" aria-label="Done: ${esc(r.text)}"><span class="what"><b>${esc(r.text)}</b></span></label>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt&&r.date?`<span class="dt">${esc(fmt(r.date))}${r.time?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${del(r)}${extras(r,t)}</li>`;
 function allTasks(open){
  const regions=[['Test','Tests','--test'],['Assignment','Tasks','--assign'],['Reminder','Reminders','--remind']];
- const kind=r=>r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder';
- return regions.map(([k,title,c])=>{const list=open.filter(r=>kind(r)===k);
-  return `<div class="reg" style="--c:var(${c})"><h4 class="mh"><i class="rdot"></i>${title}<span class="rn">${list.length}</span></h4>${list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">Nothing here yet.</p>`}</div>`}).join('');
+ const own=tabs();own.forEach(t=>regions.push(['c:'+t.id,t.name||'Untitled',t.color,t]));
+ const kind=r=>r.kind==='Test'||r.kind==='Assignment'||tabOf(r.kind)?r.kind:'Reminder';
+ return regions.map(([k,title,c,t])=>{const list=open.filter(r=>kind(r)===k);
+  return `<div class="reg" style="--c:${t?c:'var('+c+')'}"><h4 class="mh"><i class="rdot"></i>${esc(title)}${t?`<button type="button" class="tedit" data-tedit="${esc(t.id)}" aria-label="Edit ${esc(title)} tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l1.6 1.6a2 2 0 0 1 0 2.8L8.6 20.8z" fill="currentColor"/></svg></button>`:''}<span class="rn">${list.length}</span></h4>${list.length?`<ul>${list.map(r=>remRow(r,true,t)).join('')}</ul>`:`<p class="mnone">Nothing here yet.</p>`}</div>`}).join('');
 }
 function renderAgenda(rems){
  const t=today(),tm=shift(t,1),y=shift(t,-1),open=rems.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99'));
@@ -653,7 +718,7 @@ function renderCalendar(){
  let h=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<i>${d}</i>`).join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
   const k=key(new Date(y,m,d)),on=rems.filter(r=>r.date===k&&!r.done),n=on.length,K={Test:'k-test',Assignment:'k-assign',Reminder:'k-remind'};
-  h+=`<button class="day${k===today()?' today':''}" data-day="${k}" data-f="${k}" aria-pressed="${k===selected}" aria-label="${fmt(k,{month:'long',day:'numeric'})}, ${n} reminders">${d}<span class="dots">${on.slice(0,3).map(r=>`<u class="${K[r.kind]}"></u>`).join('')}</span></button>`;
+  h+=`<button class="day${k===today()?' today':''}" data-day="${k}" data-f="${k}" aria-pressed="${k===selected}" aria-label="${fmt(k,{month:'long',day:'numeric'})}, ${n} reminders">${d}<span class="dots">${on.slice(0,3).map(r=>`<u ${tabOf(r.kind)?`style="background:${tabOf(r.kind).color}"`:`class="${K[r.kind]||'k-remind'}"`}></u>`).join('')}</span></button>`;
  }
  $('grid').innerHTML=h;
  renderAgenda(rems);
@@ -664,7 +729,7 @@ function render(){
  const f=document.activeElement?.dataset?.f;
  const hr=new Date().getHours();
  $('hello').textContent=`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}. It's ${fmt(today(),{weekday:'long',month:'long',day:'numeric'})}.`;
- renderHabits();renderCalendar();
+ renderHabits();renderCalendar();renderKinds();
  if(f)document.querySelector(`[data-f="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
 }
 
@@ -674,7 +739,22 @@ function syncRepeat(){$('repCustom').hidden=$('repeat').value!=='c'}
 const MODES={item:{ph:'Paste or type what you need to get done\u2026',aria:'New item',btn:'Add item',slot:'itemSlot',set:'itemSet'},
  habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'},
  map:{ph:'',aria:'Mind Map',btn:'Add',slot:'itemSlot',set:'mapSet'}};
-function syncItem(){const a=mode==='item'&&$('ikind').value==='Assignment';$('diffSet').hidden=!a;$('itimeWrap').hidden=!a}
+function syncItem(){const a=mode==='item'&&$('ikind').value==='Assignment',t=mode==='item'?tabOf($('ikind').value):null;$('diffSet').hidden=!(a||t&&t.feats.diff);$('itimeWrap').hidden=!(a||t&&t.feats.time);
+ const box=$('cfSet'),sig=t?JSON.stringify(t):'';if(box.dataset.sig===sig)return;box.dataset.sig=sig;let h='';
+ if(t){if(t.feats.goal)h+=`<input type="number" id="cfGoal" min="0" step="any" placeholder="Goal${t.unit?' ('+esc(t.unit)+')':''}" aria-label="Goal">`;
+  if(t.feats.timer)h+='<input type="number" id="cfDur" min="1" max="999" placeholder="Timer minutes" aria-label="Timer minutes">';
+  t.fields.forEach((f,i)=>{const l=esc(f.label);
+   h+=f.type==='choice'||f.type==='stars'?`<select data-cf="${i}" aria-label="${l}"><option value="">${l}</option>${f.type==='stars'?[5,4,3,2,1].map(n=>`<option value="${n}">${'\u2605'.repeat(n)}</option>`).join(''):f.options.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`
+    :`<input type="${f.type==='number'?'number':f.type==='link'?'url':'text'}" data-cf="${i}" ${f.type==='number'?'step="any"':'maxlength="200"'} placeholder="${l}${f.type==='link'?' (https://\u2026)':''}" aria-label="${l}">`})}
+ box.innerHTML=h;box.hidden=!h}
+/* the dropdown and the calendar key list your own tabs too */
+function renderKinds(){const T=tabs(),sig=JSON.stringify(T);if(renderKinds.sig===sig)return;renderKinds.sig=sig;
+ const m=$('ikindMenu');m.querySelectorAll('[data-own]').forEach(b=>b.remove());const hb=m.querySelector('[data-v=Habit]');
+ $('calKey').querySelectorAll('[data-own]').forEach(b=>b.remove());
+ T.forEach(t=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.dataset.v='c:'+t.id;b.dataset.own='1';b.setAttribute('style',`--c:${t.color};--t:${inkOn(t.color)}`);b.textContent=t.name;m.insertBefore(b,hb);
+  if(t.feats.date){const k=document.createElement('span');k.dataset.own='1';k.setAttribute('style','--c:'+t.color);k.textContent=t.name;$('calKey').appendChild(k)}});
+ if($('ikind').value.startsWith('c:')&&!tabOf($('ikind').value))$('ikind').value='Test';
+ paintKind();syncItem()}
 function renderMode(){
  const M=MODES[mode],map=mode==='map';
  document.querySelectorAll('#pickRow [data-mode]').forEach(b=>b.setAttribute('aria-selected',String((b.dataset.mode==='map')===map)));
@@ -691,7 +771,7 @@ function renderMode(){
 const addMode=()=>$('ikind').value==='Habit'?'habit':'item';
 $('pickRow').addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode==='map'?'map':addMode();renderMode()}});
 const KNAMES={Test:'Test',Assignment:'Homework/Assignment',Reminder:'Reminder',Habit:'Habit'};
-function paintKind(){const o=$('ikindMenu').querySelector(`[data-v="${$('ikind').value}"]`),b=$('ikindBtn');b.textContent=KNAMES[$('ikind').value]+' \u25be';b.style.cssText=o.getAttribute('style')}
+function paintKind(){const o=$('ikindMenu').querySelector(`[data-v="${$('ikind').value}"]`),b=$('ikindBtn');b.textContent=(KNAMES[$('ikind').value]||(tabOf($('ikind').value)||{}).name||'Tab')+' \u25be';b.style.cssText=o.getAttribute('style')}
 function closeKind(){$('ikindMenu').hidden=true;$('ikindBtn').setAttribute('aria-expanded','false')}
 $('ikindBtn').onclick=e=>{e.stopPropagation();const h=$('ikindMenu').hidden;$('ikindMenu').hidden=!h;$('ikindBtn').setAttribute('aria-expanded',String(h))};
 $('ikindMenu').onclick=e=>{const o=e.target.closest('[data-v]');if(!o)return;$('ikind').value=o.dataset.v;mode=addMode();paintKind();closeKind();renderMode();$('ikindBtn').focus()};
@@ -705,6 +785,10 @@ $('taskForm').onsubmit=e=>{e.preventDefault();
  if(kind==='habit'){const rv=$('repeat').value,n=rv==='c'?Math.min(365,Math.max(2,Math.round(+$('repDays').value||2))):+rv;
   const dur=Math.min(999,Math.max(0,Math.round(+$('habitMin').value||0)));
   $('habitMin').value='';put({id:uid(),type:'habit',text,len:n,start:today(),doneOn:'',dur})}
+ else if(kind==='item'&&tabOf($('ikind').value)){const t=tabOf($('ikind').value),d=t.feats.date?selected:'',v=[];
+  t.fields.forEach((f,i)=>{const e=$('cfSet').querySelector(`[data-cf="${i}"]`);let x=e?e.value.trim():'';if(f.type==='link'&&x&&!/^https?:\/\//i.test(x))x='';v[i]=x;if(e)e.value=''});
+  const g=$('cfGoal')?num($('cfGoal').value,1e6):0,u=$('cfDur')?Math.min(999,Math.round(num($('cfDur').value,999))):0;if($('cfGoal'))$('cfGoal').value='';if($('cfDur'))$('cfDur').value='';
+  put({id:uid(),type:'rem',text,kind:'c:'+t.id,date:d,done:false,vals:v,...(t.feats.diff?{diff:+document.querySelector('[name=diff]:checked').value}:{}),...(t.feats.time&&$('itime').value?{time:$('itime').value}:{}),...(g?{goal:g,n:0}:{}),...(u?{dur:u}:{})})}
  else if(kind==='item'){const d=selected,k=$('ikind').value;view=date(d);put({id:uid(),type:'rem',text,kind:k,date:d,done:false,...(k==='Assignment'?{diff:+document.querySelector('[name=diff]:checked').value,...($('itime').value?{time:$('itime').value}:{})}:{})});$('itime').value='08:00'}
 };
 function pickDay(k){selected=k;renderCalendar();renderMode()}
@@ -712,6 +796,7 @@ $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dat
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCalendar()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCalendar()};
 document.querySelector('main').addEventListener('change',e=>{
+ const pg=items[e.target.dataset.prog];if(pg){put({...pg,n:num(e.target.value,1e6)});return}
  const i=items[e.target.dataset.check];if(!i)return;
  /* finished things show crossed out for a moment, then clear themselves */
  e.target.closest('li').classList.add('done');e.target.disabled=true;
@@ -719,7 +804,8 @@ document.querySelector('main').addEventListener('change',e=>{
  setTimeout(()=>{if(items[i.id])drop(i.id);if(i.link&&items[i.link])drop(i.link)},700);
 });
 document.querySelector('main').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;const {del:d,play,hd}=b.dataset;
+ const b=e.target.closest('button');if(!b)return;const {del:d,play,hd,tedit}=b.dataset;
+ if(tedit){openTab(tedit);return}
  if(hd&&items[hd]){const h=items[hd],was=cycle(h).done;if(!was&&!unlocked(h))return;
   if(was){justDone.delete(hd);if(API)call('POST','/api/history/undo',{ref:hd}).catch(()=>{})}
   else{logDone({kind:'habit',text:h.text,ref:hd,detail:{every:h.len}});justDone.add(hd);setTimeout(()=>{if(justDone.delete(hd))renderHabits()},3000)}
@@ -733,9 +819,56 @@ const migrate=()=>all('task').forEach(t=>{const tw=t.link&&items[t.link];
  if(tw&&tw.type==='rem'){put({...tw,diff:t.diff});drop(t.id)}
  else put({id:t.id,type:'rem',text:t.text,kind:'Assignment',date:t.day||today(),done:!!t.done,diff:t.diff})});
 /* tests and reminders whose day has gone by are checked off on their own; homework stays until you finish it */
-const autoCheck=()=>all('rem').filter(i=>!i.done&&i.kind!=='Assignment'&&i.date&&i.date<today()).forEach(i=>{logDone({kind:i.kind==='Test'?'task':'reminder',text:i.text,ref:i.id,detail:{label:i.kind,auto:true}});drop(i.id)});
+const autoCheck=()=>all('rem').filter(i=>!i.done&&(i.kind==='Test'||i.kind==='Reminder'||(tabOf(i.kind)||{feats:{}}).feats.auto)&&i.date&&i.date<today()).forEach(i=>{logDone({kind:i.kind==='Test'?'task':'reminder',text:i.text,ref:i.id,detail:{label:i.kind,auto:true}});drop(i.id)});
 const sweep=()=>{migrate();autoCheck();all('rem').filter(i=>i.done).forEach(i=>drop(i.id))};
 
+
+/* ---------- tab editor ---------- */
+let tabId=null,tabDraft=null,tabBusy=null,tabSure=0;
+const tabSay=m=>{$('tabMsg').textContent=m||''};
+function paintTab(){const t=tabDraft;$('tabName').value=t.name;
+ $('tabCols').innerHTML=SWATCH.map(c=>`<button type="button" class="sw" data-col="${c}" style="--c:${c}" aria-pressed="${c===t.color}" aria-label="Color ${c}"></button>`).join('')+`<input type="color" class="cpick" id="tabCol" value="${t.color}" aria-label="Any color">`;
+ $('tabFeats').innerHTML=Object.entries(FEATS).map(([k,l])=>`<label class="fch"><input type="checkbox" data-feat="${k}"${t.feats[k]?' checked':''}>${l}</label>`).join('')+(t.feats.goal?`<input type="text" id="tabUnit" maxlength="14" placeholder="Counts what? (pages)" aria-label="What the goal counts" value="${esc(t.unit)}">`:'');
+ $('tabFields').innerHTML=t.fields.map((f,i)=>`<span class="fch">${esc(f.label)} <small>${f.type==='choice'?esc(f.options.join(', ')):FTYPES[f.type]}</small><button type="button" class="x" data-fx="${i}" aria-label="Remove ${esc(f.label)}">\u2715</button></span>`).join('')+(t.fields.length<4?`<span class="fadd"><input type="text" id="fLab" maxlength="20" placeholder="Box name" aria-label="Box name"><select id="fTyp" aria-label="Kind of box">${Object.entries(FTYPES).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><input type="text" id="fOpt" maxlength="200" placeholder="Choices, with commas" aria-label="Choices" hidden><button type="button" id="fAdd">Add</button></span>`:'')}
+function openTab(id){const l=id&&items[id];tabId=l?id:null;tabDraft=cleanTab(l||{feats:{date:true},color:SWATCH[tabs().length%SWATCH.length]});tabSure=0;tabSay('');$('tabAsk').value='';
+ $('tabH').textContent=l?'Edit tab':'New tab';$('tabDel').hidden=!l;$('tabDel').textContent='Delete tab';$('tabAsk').placeholder=l?'Add a star rating and a goal':"A tab for books I'm reading that tracks my pages and lets me give stars";
+ if(!(window.claude&&window.claude.use)){$('tabAsk').hidden=$('tabBuild').hidden=true;$('tabAI').firstElementChild.textContent='Claude can build tabs when you open this page from Claude. Here you can set one up yourself:'}
+ paintTab();$('tabDlg').showModal()}
+const readTab=()=>{tabDraft.name=clip($('tabName').value,24);if($('tabUnit'))tabDraft.unit=clip($('tabUnit').value,14)};
+$('tabNew').onclick=()=>{if(tabs().length>=12){say('You can have up to 12 of your own tabs.');return}openTab(null)};
+$('tabCancel').onclick=()=>$('tabDlg').close();
+$('tabDlg').addEventListener('close',()=>{if(tabBusy){tabBusy.abort();tabBusy=null}$('tabBuild').disabled=false});
+$('tabForm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.col){readTab();tabDraft.color=b.dataset.col;paintTab()}
+ else if(b.dataset.fx){readTab();tabDraft.fields.splice(+b.dataset.fx,1);paintTab()}
+ else if(b.id==='fAdd')addField()});
+function addField(){readTab();const q={label:$('fLab').value,type:$('fTyp').value,options:$('fOpt').value.split(',')},c=cleanTab({fields:[q]}).fields[0];
+ if(!c){tabSay(!clip(q.label,20)?'Give the box a name first.':'Pick one needs at least two choices, with a comma between them.');return}tabDraft.fields.push(c);tabSay('');paintTab()}
+$('tabForm').addEventListener('change',e=>{const d=e.target.dataset;
+ if(d.feat){readTab();tabDraft.feats[d.feat]=e.target.checked;if(d.feat==='date'&&!e.target.checked)tabDraft.feats.time=tabDraft.feats.auto=false;tabDraft=cleanTab(tabDraft);paintTab()}
+ else if(e.target.id==='tabCol'){readTab();tabDraft.color=e.target.value;paintTab()}
+ else if(e.target.id==='fTyp')$('fOpt').hidden=e.target.value!=='choice'});
+$('tabForm').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='fLab'||e.target.id==='fOpt')){e.preventDefault();addField()}});
+$('tabForm').onsubmit=e=>{e.preventDefault();readTab();if($('fLab')&&$('fLab').value.trim()){addField();if($('fLab')&&$('fLab').value.trim())return}
+ if(!tabDraft.name){tabSay('Give your tab a name first.');$('tabName').focus();return}
+ const id=tabId||uid(),isNew=!tabId;put({id,type:'list',...cleanTab(tabDraft)});if(isNew){$('ikind').value='c:'+id;mode='item';paintKind();renderMode()}$('tabDlg').close()};
+$('tabDel').onclick=()=>{const mine=all('rem').filter(r=>r.kind==='c:'+tabId);if(!tabSure){tabSure=1;$('tabDel').textContent=mine.length?`Tap again: also deletes its ${mine.length} item${mine.length>1?'s':''}`:'Tap again to delete';return}
+ const id=tabId;$('tabDlg').close();mine.forEach(r=>drop(r.id));drop(id);renderMode()};
+$('tabBuild').onclick=async()=>{const ask=$('tabAsk').value.trim();if(!ask){tabSay('Type what you want first.');$('tabAsk').focus();return}
+ readTab();const ac=new AbortController();tabBusy=ac;$('tabBuild').disabled=true;tabSay('Claude is building your tab\u2026');
+ try{const sample=await window.claude.use('sample');if(!sample)throw{code:'unavailable'};
+  const out=await sample.json(`You set up a list ("tab") in a student's planner app by filling in a form. Reply with only one JSON object:
+{"name": string up to 24 characters, "color": "#rrggbb" (rich and readable with white text, fitting the topic), "unit": string up to 14 characters (what the goal counts, such as "pages"; "" if no goal),
+"feats": {"date": due date and calendar dot, "time": due time, "diff": easy/medium/hard rating, "goal": each item has a number goal with a progress bar, "timer": each item can start a countdown timer in minutes, "auto": items disappear after their date} (every value true or false),
+"fields": up to 4 extra boxes, each {"label": up to 20 characters, "type": "text"|"number"|"choice"|"stars"|"link", "options": 2 to 8 strings, only for choice},
+"note": one short plain sentence, only if part of the request cannot be done with this form; otherwise ""}
+Every item already has a name, a checkbox and a delete button, so do not add boxes for those. Turn on only what the request needs. Nothing beyond this form is possible, so never claim it is.
+The tab right now: ${JSON.stringify(cleanTab(tabDraft))}
+Change only what the request asks for if the tab already has a name.
+The student's request: ${JSON.stringify(ask)}`,{signal:ac.signal,cache:false});
+  if(tabBusy!==ac)return;const t=cleanTab(out);if(!t.name)t.name=tabDraft.name;tabDraft=t;paintTab();const n=clip(out&&out.note,200);tabSay((n?n+' ':'')+'Check it over, change anything you like, then press Save tab.')}
+ catch(err){if(tabBusy!==ac)return;const c=err&&err.code;tabSay(c==='not_granted'?'Claude was not allowed to help. You can still set it up below.':c==='rate_limited'?'Claude is busy. Wait a minute and try again.':c==='unavailable'?'Claude is not available here. You can still set it up below.':'That did not work. Try again, or set it up below.')}
+ finally{if(tabBusy===ac){tabBusy=null;$('tabBuild').disabled=false}}};
 
 /* ---------- Mind map (folders of notes) ---------- */
 (()=>{
@@ -1059,7 +1192,7 @@ function paintTimers(){
   const d=el.querySelector('.dial');d.classList.toggle('go',!!t.end);d.classList.toggle('end',n===0&&t.rang);
   const g=el.querySelector('.start');g.textContent=t.end?'Pause':n===0?'Restart':n<t.total?'Resume':'Start';g.classList.toggle('on',!!t.end);
  });
- document.title=first===null?'Sunday Motor Co.':`\u23F1 ${clock(first)} Sunday Motor Co.`;
+ document.title=first===null?"Dev's Motor Co.":`\u23F1 ${clock(first)} Dev's Motor Co.`;
 }
 function setTimer(i,sec){sec=Math.max(1,Math.min(999*60+59,Math.round(sec)||0));tms[i]=mk(sec);
  const v=document.querySelectorAll(`.tm[data-i="${i}"] .setrow input`);if(v.length){v[0].value=Math.floor(sec/60);v[1].value=sec%60}
