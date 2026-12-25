@@ -397,9 +397,15 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #pickRow #sessCancel{border-color:transparent;padding-inline:14px}
 #sessLive{font-variant-numeric:tabular-nums}
 #sessStart:disabled{opacity:.5;cursor:default}
-.habit-grid{grid-template-columns:minmax(0,1fr)}
 .hbody #habits{flex:1}
-#pgHabit{margin-top:8px}
+/* Habits is a box like Tests, Tasks and Reminders, with its wheel on the right */
+.lists{min-width:0}
+#pgHabit{margin:0 0 12px}
+#pgHabit .mh{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2;color:var(--berry)}
+#pgHabit .hbody{padding-top:0;gap:12px;align-items:center}
+#pgHabit .wheelwrap{width:84px;border-left:2px dashed var(--line);padding-left:10px;box-sizing:content-box}
+#pgHabit .wheelwrap::before{left:10px;border-color:var(--habit)}
+#habits li:last-child{border-bottom:0}
 .calspot{min-width:0}
 .chk1{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
 .chk1 .what{flex:1;min-width:0}
@@ -411,8 +417,8 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #sessTimer .dial{width:min(300px,100%)}#sessTimer .read{font-size:3.3rem}#sessTimer .side-timer{padding:20px 16px}
 @media (min-width:761px){body.insess .menu-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}}
 /* the new-item row uses the whole width of the card */
-#itemSet:has(.timew:not([hidden])){gap:10px 14px;justify-content:space-between}
-#itemSet #diffSet{gap:4px}#itemSet #diffSet .pick span{padding:3px 9px;font-size:.78rem;border-width:1.5px}
+#itemSet:has(.timew:not([hidden])){gap:10px 8px;justify-content:space-between}
+#itemSet #diffSet{gap:5px}#itemSet #diffSet .pick span{padding:5px 11px;font-size:.84rem}
 #itemSet .timew{margin:0}#itemSet .timew input{width:130px}
 @media (max-width:560px){#pickRow{flex-wrap:wrap!important}#sessBar{flex:1 1 100%}#pickRow #sessStart{flex:1}#pickRow #sessCancel{flex:0 0 auto}body:has(#pgMap:not([hidden])) #sessBar{display:none}}
 @media (max-width:760px){body.insess .calspot{order:-1}}
@@ -458,7 +464,11 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
    </div>
   </form>
   <div id="pgItem">
-  <div class="menu-grid"><div id="agenda" aria-live="polite"></div>
+  <div class="menu-grid"><div class="lists"><div id="agenda" aria-live="polite"></div>
+   <div id="pgHabit" class="reg" style="--c:var(--habit)" hidden>
+    <h4 class="mh" id="hHabits"><i class="rdot"></i>Habits<span class="rn" id="hN"></span></h4>
+    <div class="hbody"><ul id="habits" aria-labelledby="hHabits"></ul><div class="wheelwrap"><div class="wheel" id="wheel" role="listbox" aria-label="How often habits repeat" tabindex="0"><div role="option" data-b="1">1 day</div><div role="option" data-b="3">3 days</div><div role="option" data-b="7">1 week</div></div></div></div>
+   </div></div>
 <div class="calspot"><div id="sessTimer" hidden>
 <section class="board side-timer" id="p-timer" aria-label="Timer">
  <div id="sTimer"><div id="timers"></div></div>
@@ -498,17 +508,6 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
      <div id="mmEmpty" hidden><b></b><span></span></div>
     </div>
    </div>
-  </div>
-  <div id="pgHabit" hidden>
-  <div class="habit-grid">
-   <div class="hpanel">
-    <div class="htab" role="tablist"><button type="button" role="tab" aria-selected="true" id="hHabits">Habits</button></div>
-    <div class="hbody">
-     <div class="wheelwrap"><div class="wheel" id="wheel" role="listbox" aria-label="How often habits repeat" tabindex="0"><div role="option" data-b="1">1 day</div><div role="option" data-b="3">3 days</div><div role="option" data-b="7">1 week</div></div></div>
-     <ul id="habits" aria-labelledby="hHabits"></ul>
-    </div>
-   </div>
-  </div>
   </div>
  </section>
 
@@ -635,6 +634,7 @@ $('wheel').addEventListener('scroll',()=>{clearTimeout(wTimer);wTimer=setTimeout
 $('wheel').addEventListener('click',e=>{const o=e.target.closest('[data-b]');if(o){const i=BUCKETS.indexOf(+o.dataset.b);setWheel(i,true);pickBucket(i)}});
 $('wheel').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=BUCKETS.indexOf(hb)+(e.key==='ArrowDown'?1:-1);if(i>=0&&i<3){setWheel(i,true);pickBucket(i)}}});
 function renderHabits(){
+ $('hN').textContent=visibleHabits().filter(h=>(sess&&sess.pick?inSess(h.id):inBucket(h))&&!cycle(h).done).length;
  $('habits').innerHTML=visibleHabits().filter(h=>sess&&sess.pick?inSess(h.id):inBucket(h)).sort((a,b)=>a.id.localeCompare(b.id)).map(h=>{
   const c=cycle(h),id=esc(h.id),wait=!c.done&&!unlocked(h),what=`<span class="what"><b>${esc(h.text)}</b></span>`;
   return `<li class="${c.done?'done':''}">${choosing?boxed(h.id,what):cup(c.done)+what}${h.dur?(sess&&!c.done?`<button type="button" class="splay" data-play="${id}" aria-label="Start ${+h.dur} minute timer for ${esc(h.text)}">&#9654; ${+h.dur} min</button>`:`<span class="dt">${+h.dur} min</span>`):''}${sess?`<button type="button" class="brew${c.done?' on':wait?' locked':''}" data-hd="${id}" data-f="s${id}"${wait?' disabled title="Run the timer first"':''}>${c.done?'Undo':'Done'}</button>`:del(h)}</li>`;
