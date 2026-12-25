@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS items(user_id bigint NOT NULL REFERENCES users(id) ON
 CREATE TABLE IF NOT EXISTS history(id bigserial PRIMARY KEY,user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,kind text NOT NULL,text text NOT NULL,ref text,detail jsonb,at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS history_user_at ON history(user_id,at DESC);
 CREATE TABLE IF NOT EXISTS sessions(user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,id text NOT NULL,title text NOT NULL,secs int NOT NULL,dur int NOT NULL,start_at bigint NOT NULL,end_at bigint NOT NULL,song jsonb,thumb text,mime text,video bytea,summary jsonb,PRIMARY KEY(user_id,id));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS cal text UNIQUE;
 `;
 
 /* ---------- helpers ---------- */
@@ -49,6 +50,22 @@ function cleanSong(s){
  return {title:str(s.title,120),artist:str(s.artist,120),preview,art:okHost(str(s.art,500),['mzstatic.com'])?s.art:'',url:okHost(str(s.url,500),['apple.com'])?s.url:'',start:num(s.start,0,30)};
 }
 const ID=/^[A-Za-z0-9_-]{1,40}$/;
+
+/* ---------- calendar feed: a private link that Google Calendar reads by itself ---------- */
+const icsText=s=>String(s).replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/([\\;,])/g,'\\$1');
+/* lines in this format may be at most 75 bytes long */
+function fold(l){let out='',n=0;for(const ch of l){const b=Buffer.byteLength(ch);if(n+b>73){out+='\r\n ';n=1}out+=ch;n+=b}return out}
+async function calendarFeed(res,tok){
+ const u=await pool.query('SELECT id FROM users WHERE cal=$1',[tok]);
+ if(!u.rows[0]){res.writeHead(404,{'Content-Type':'text/plain','Cache-Control':'no-store'});return res.end('Not found')}
+ const r=await pool.query("SELECT id,data,updated FROM items WHERE user_id=$1 AND data->>'type'='rem' AND data->>'kind'='Test' LIMIT 2000",[u.rows[0].id]);
+ const L=['BEGIN:VCALENDAR','VERSION:2.0',"PRODID:-//Dev's Motor Co//Planner//EN",'CALSCALE:GREGORIAN','METHOD:PUBLISH',"X-WR-CALNAME:Dev's Motor Co.",'REFRESH-INTERVAL;VALUE=DURATION:PT1H','X-PUBLISHED-TTL:PT1H'];
+ for(const x of r.rows){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x.data.date||'');if(!m||x.data.done)continue;
+  const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));if(isNaN(d))continue;const end=new Date(+d+864e5).toISOString().slice(0,10).replace(/-/g,'');
+  L.push('BEGIN:VEVENT','UID:'+x.id+'@devs-motor-co','DTSTAMP:'+new Date(x.updated).toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;VALUE=DATE:'+m[1]+m[2]+m[3],'DTEND;VALUE=DATE:'+end,'SUMMARY:'+icsText(String(x.data.text||'Event').slice(0,300)),'TRANSP:TRANSPARENT','END:VEVENT')}
+ L.push('END:VCALENDAR');const b=Buffer.from(L.map(fold).join('\r\n')+'\r\n');
+ res.writeHead(200,{'Content-Type':'text/calendar; charset=utf-8','Content-Length':b.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex'});res.end(b);
+}
 
 /* ---------- session summary ---------- */
 async function summarize(uid,s,dayStart,tz){
@@ -99,6 +116,12 @@ async function api(req,res,url){
  if(!me)return fail(res,401,'Please sign in.');
  const uid=me.id;
  if(p==='/api/me')return send(res,200,{username:me.username});
+
+ if(p==='/api/cal'){
+  if(m==='GET'){const r=await pool.query('SELECT cal FROM users WHERE id=$1',[uid]);return send(res,200,{token:r.rows[0].cal||null})}
+  if(m==='POST'){const t=crypto.randomBytes(24).toString('base64url'),r=await pool.query('UPDATE users SET cal=COALESCE(cal,$2) WHERE id=$1 RETURNING cal',[uid,t]);return send(res,200,{token:r.rows[0].cal})}
+  if(m==='DELETE'){await pool.query('UPDATE users SET cal=NULL WHERE id=$1',[uid]);return send(res,200,{token:null})}
+ }
 
  if(p==='/api/items'&&m==='GET'){const r=await pool.query('SELECT data FROM items WHERE user_id=$1',[uid]);return send(res,200,r.rows.map(x=>x.data))}
  let mt=p.match(/^\/api\/items\/([^/]+)$/);
@@ -177,6 +200,7 @@ const server=http.createServer(async(req,res)=>{
   for(const k in SEC)res.setHeader(k,SEC[k]);
   if(url.pathname==='/healthz'){res.writeHead(200);return res.end('ok')}
   if(url.pathname.startsWith('/api/'))return await api(req,res,url);
+  const feed=/^\/cal\/([A-Za-z0-9_-]{32})\.ics$/.exec(url.pathname);if(feed&&(req.method==='GET'||req.method==='HEAD'))return await calendarFeed(res,feed[1]);
   const f=PAGES[url.pathname];
   if(!f||(req.method!=='GET'&&req.method!=='HEAD')){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found')}
   const data=fs.readFileSync(path.join(__dirname,f));
