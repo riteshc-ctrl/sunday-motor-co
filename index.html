@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style><script>window.SMC_API=1</script></head><body>
 <title>Dev's Motor Co.</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="A cozy café-themed planner with a to-do list for today rated easy, medium or hard, habit tabs that reset every 1 day, 3 days or week, and a month calendar called Check for tests and reminders. Each lives in its own tab, and habits reset daily, every 3 days or weekly.">
+<meta name="claude:search" content="A cozy café-themed planner with a to-do list for today rated easy, medium or hard, habit tabs that reset every 1 day, 3 days or week, and a month calendar for events and homework. Each lives in its own tab, and habits reset daily, every 3 days or weekly.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;600;800&family=Caveat:wght@600&display=swap">
 <style>
@@ -358,7 +358,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .day[aria-pressed=true]{background:var(--berry);color:var(--paper);border-color:var(--berry)}
 .dots{display:flex;gap:3px;height:6px;margin-top:3px}
 .dots u{width:6px;height:6px;border-radius:50%}
-.dots .k-test{background:var(--test)}.dots .k-assign{background:var(--assign)}.dots .k-remind{background:var(--remind)}
+.dots .k-test{background:var(--test)}.dots .k-assign{background:var(--assign)}
 .key{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;font-weight:700;color:var(--soft)}
 .key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--c)}
 .side{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -389,7 +389,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .mmbar .lbl i,.mmbar button.ic.arm svg{display:none}
 @media (max-width:1000px){#mmMode button{padding-inline:7px;gap:4px;font-size:.85rem}.mmbar button.ic.arm{padding:0 10px}.mmbar button.ic{width:42px;height:42px;min-height:42px}#mmNewN:has(+#mmDel.arm){display:none}}
 @media (max-width:805px){#mmMode button{padding:6px 12px;font-size:0}#mmMode button svg{width:24px;height:24px}}
-:root{--habit:#2f6fb0}
+:root{--habit:var(--remind)}
 .hbody #habits{flex:1}
 .calspot{min-width:0}
 .chk1{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
@@ -397,7 +397,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #agenda .chk1 input,#habits .chk1 input{width:22px;height:22px;margin:0;flex:none}
 #agenda li.done .what b,#habits li.done .what b{text-decoration:line-through;opacity:.55;color:inherit}
 .splay{border-color:var(--woodt)!important;color:var(--woodt);white-space:nowrap}
-/* Habits is a box like Tests, Tasks and Reminders, with its wheel on the right */
+/* Habits is a box like Events and Work, with its wheel on the right */
 .lists{min-width:0}
 #pgHabit{margin:0 0 12px}
 #pgHabit .mh{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2;color:var(--berry)}
@@ -469,8 +469,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
       <div class="ddmenu" role="listbox" id="ikindMenu" hidden>
        <button type="button" role="option" data-v="Test" style="--c:var(--test);--t:#fff9ee">Event</button>
        <button type="button" role="option" data-v="Assignment" style="--c:var(--assign);--t:#fff9ee">Homework/Assignment</button>
-       <button type="button" role="option" data-v="Reminder" style="--c:var(--remind);--t:#2b1a0e">Reminder</button>
-       <button type="button" role="option" data-v="Habit" style="--c:var(--habit);--t:#fff">Habit</button>
+       <button type="button" role="option" data-v="Habit" style="--c:var(--habit);--t:#2b1a0e">Habit</button>
       </div></div>
      <fieldset id="diffSet" hidden><legend>Difficulty</legend>
       <label class="pick" style="--c:var(--easy)"><input type="radio" name="diff" value="1" id="d1"><span>Easy</span></label>
@@ -500,7 +499,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <div class="side">
    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="monthName"></h3><button id="next" aria-label="Next month">›</button></div>
    <div class="grid" id="grid"></div>
-   <div class="key"><span style="--c:var(--test)">Event</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--remind)">Reminder</span><span style="--c:var(--habit)">Habit</span></div>
+   <div class="key"><span style="--c:var(--test)">Event</span><span style="--c:var(--assign)">Homework/Assignment</span><span style="--c:var(--habit)">Habit</span></div>
    <div id="gbar"><button type="button" id="gcal" class="add">Google Calendar</button><button type="button" id="gset">Sync settings</button></div>
   </div>
  </div>
@@ -565,7 +564,7 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
   <div id="calLive" hidden><a id="calGo" class="btnlink go" target="_blank" rel="noopener noreferrer">Add to my Google Calendar</a>
    <p>If that does not work, copy this link. In Google Calendar on a computer, choose Other calendars, then From URL, and paste it.</p>
    <div class="calrow"><input type="text" id="calUrl" readonly aria-label="Your private calendar link"><button type="button" id="calCopy">Copy</button></div>
-   <p>Keep this link private. Anyone who has it can see your events and reminders.</p>
+   <p>Keep this link private. Anyone who has it can see your events.</p>
    <button type="button" id="calOff">Turn off sync</button></div>
   <p id="calMsg" role="status"></p></div>
  <h3 id="calNowH">Add one right now</h3><ul id="calNow"></ul>
@@ -667,13 +666,13 @@ function renderHabits(){
  }).join('')||(all('habit').filter(inBucket).length?'<li class="empty">All done. These come back when they reset.</li>':'<li class="empty">No '+({1:'1 day',3:'3 day',7:'1 week'})[hb]+' habits yet. Add one above.</li>');
 }
 
-const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee',Reminder:'--c:var(--remind);--t:#2b1a0e'};
+const KSTY={Test:'--c:var(--test);--t:#fff9ee',Assignment:'--c:var(--assign);--t:#fff9ee'};
 const fmtT=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');if(!m)return '';const h=+m[1];return (h%12||12)+':'+m[2]+' '+(h<12?'AM':'PM')};
 const undoBtn=i=>`<button type="button" class="undo" data-undo="${esc(i.id)}" data-f="u${esc(i.id)}" aria-label="Undo ${esc(i.text)}">Undo</button>`;
 const remRow=(r,dt)=>`<li class="${r.done?'done':''}"><label class="chk1">${r.kind==='Assignment'?`<input type="checkbox" data-check="${esc(r.id)}" data-f="r${esc(r.id)}"${r.done?' checked':''} aria-label="Done: ${esc(r.text)}">`:''}<span class="what"><b>${esc(r.text)}</b>${r.kind!=='Assignment'?` is on <b>${esc(fmt(r.date))}</b>${r.time?` at <b>${esc(fmtT(r.time))}</b>`:''}`:''}</span></label>${r.diff?`<span class="tag d${+r.diff}">${DIFF[+r.diff]}</span>`:''}${dt&&r.kind==='Assignment'?`<span class="dt">${esc(fmt(r.date))}${r.time?' \u00b7 '+esc(fmtT(r.time)):''}</span>`:''}${r.done?undoBtn(r):del(r)}</li>`;
 function allTasks(open){
- const regions=[['Test','Events','--test'],['Assignment','Work','--assign'],['Reminder','Reminders','--remind']];
- const kind=r=>r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder';
+ const regions=[['Test','Events','--test'],['Assignment','Work','--assign']];
+ const kind=r=>r.kind==='Assignment'?r.kind:'Test';
  return regions.map(([k,title,c])=>{const list=open.filter(r=>kind(r)===k);
   return `<div class="reg" style="--c:var(${c})"><h4 class="mh"><i class="rdot"></i>${title}${list.some(r=>r.done)?`<button type="button" class="clr" data-clear="${k}">Clear finished</button>`:''}<span class="rn">${list.filter(r=>!r.done).length}</span></h4>${list.length?`<ul>${list.map(r=>remRow(r,true)).join('')}</ul>`:`<p class="mnone">Nothing here yet.</p>`}</div>`}).join('');
 }
@@ -690,8 +689,8 @@ function renderCalendar(){
  $('monthName').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});
  let h=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<i>${d}</i>`).join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
-  const k=key(new Date(y,m,d)),on=rems.filter(r=>r.date===k),n=on.filter(r=>!r.done).length,K={Test:'k-test',Assignment:'k-assign',Reminder:'k-remind'};
-  h+=`<button class="day${k===today()?' today':''}" data-day="${k}" data-f="${k}" aria-pressed="${k===selected}" aria-label="${fmt(k,{month:'long',day:'numeric'})}, ${n} reminders">${d}<span class="dots">${on.filter(r=>!r.done).map(r=>`<u class="${K[r.kind]||'k-remind'}"></u>`).join('')}${hdot(k)?'<u class="k-habit"></u>':''}</span></button>`;
+  const k=key(new Date(y,m,d)),on=rems.filter(r=>r.date===k),n=on.filter(r=>!r.done).length,K={Test:'k-test',Assignment:'k-assign'};
+  h+=`<button class="day${k===today()?' today':''}" data-day="${k}" data-f="${k}" aria-pressed="${k===selected}" aria-label="${fmt(k,{month:'long',day:'numeric'})}, ${n} item${n===1?'':'s'}">${d}<span class="dots">${on.filter(r=>!r.done).map(r=>`<u class="${K[r.kind]||'k-test'}"></u>`).join('')}${hdot(k)?'<u class="k-habit"></u>':''}</span></button>`;
  }
  $('grid').innerHTML=h;$('idate').min=today();$('idate').value=selected;
  renderAgenda(rems);
@@ -713,7 +712,7 @@ const MODES={item:{ph:'Paste or type what you need to get done\u2026',aria:'New 
  habit:{ph:'Drink a glass of water',aria:'New habit',btn:'Add habit',slot:'habSlot',set:'habitSet'},
  map:{ph:'',aria:'Mind Map',btn:'Add',slot:'itemSlot',set:'mapSet'}};
 function syncItem(){const a=mode==='item'&&$('ikind').value==='Assignment';$('diffSet').hidden=!a;$('itimeWrap').hidden=mode!=='item';const dt=mode==='item'&&!a;$('idateWrap').hidden=!dt;$('idate').disabled=!dt;$('itimeLbl').textContent=a?'Due at':'At'}
-/* homework starts at 8 AM; events and reminders have no time until you give them one */
+/* homework starts at 8 AM; events have no time until you give them one */
 const freshTime=()=>{$('itime').value=$('ikind').value==='Assignment'?'08:00':''};
 function renderMode(){
  const M=MODES[mode],map=mode==='map';
@@ -730,7 +729,7 @@ function renderMode(){
 }
 const addMode=()=>$('ikind').value==='Habit'?'habit':'item';
 $('pickRow').addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode==='map'?'map':addMode();renderMode()}});
-const KNAMES={Test:'Event',Assignment:'Homework/Assignment',Reminder:'Reminder',Habit:'Habit'};
+const KNAMES={Test:'Event',Assignment:'Homework/Assignment',Habit:'Habit'};
 function paintKind(){const o=$('ikindMenu').querySelector(`[data-v="${$('ikind').value}"]`),b=$('ikindBtn');b.textContent=KNAMES[$('ikind').value]+' \u25be';b.style.cssText=o.getAttribute('style')}
 function closeKind(){$('ikindMenu').hidden=true;$('ikindBtn').setAttribute('aria-expanded','false')}
 $('ikindBtn').onclick=e=>{e.stopPropagation();const h=$('ikindMenu').hidden;$('ikindMenu').hidden=!h;$('ikindBtn').setAttribute('aria-expanded',String(h))};
@@ -754,7 +753,7 @@ $('grid').onclick=e=>{const b=e.target.closest('[data-day]');if(b){pickDay(b.dat
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCalendar()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCalendar()};
 /* finished work stays, crossed out, for the rest of the day so it can be undone */
-const finish=i=>{logDone({kind:i.kind==='Reminder'?'reminder':'task',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});put({...i,done:true,doneOn:today()})};
+const finish=i=>{logDone({kind:'task',text:i.text,ref:i.id,detail:{diff:i.diff,label:i.kind}});put({...i,done:true,doneOn:today()})};
 const toggleHabit=hd=>{const h=items[hd],was=cycle(h).done;if(!was&&!unlocked(h))return;
   if(was){if(API)call('POST','/api/history/undo',{ref:hd}).catch(()=>{})}
   else{logDone({kind:'habit',text:h.text,ref:hd,detail:{every:h.len}});}
@@ -767,19 +766,20 @@ document.querySelector('main').addEventListener('change',e=>{
 document.querySelector('main').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const {del:d,play,hd,undo,clear}=b.dataset;
  if(undo&&items[undo]){unfinish(items[undo]);return}
- if(clear){all('rem').filter(r=>r.done&&(r.kind==='Test'||r.kind==='Assignment'?r.kind:'Reminder')===clear).forEach(r=>drop(r.id));return}
+ if(clear){all('rem').filter(r=>r.done&&(r.kind==='Assignment'?r.kind:'Test')===clear).forEach(r=>drop(r.id));return}
  if(hd&&items[hd]){toggleHabit(hd);return}
  if(d&&items[d]){const l=items[d].link;drop(d);if(l&&items[l])drop(l);return}
  if(play&&items[play]&&items[play].dur){startAppetizer(items[play].dur*60,play);return}
 });
 /* clear anything that was already ticked off */
 /* older list tasks move onto the calendar; a task that already has its calendar twin just lends it the difficulty */
-/* things added in the custom tabs that used to exist become reminders, so nothing typed there is lost */
-const untab=()=>{all('rem').filter(r=>/^c:/.test(r.kind||'')).forEach(r=>put({id:r.id,type:'rem',text:r.text,kind:'Reminder',date:r.date&&r.date>today()?r.date:today(),done:!!r.done}));all('list').forEach(l=>drop(l.id))};
+/* custom tabs and Reminders used to exist; what was typed there becomes events, so nothing is lost */
+const untab=()=>{all('rem').filter(r=>/^c:/.test(r.kind||'')).forEach(r=>put({id:r.id,type:'rem',text:r.text,kind:'Test',date:r.date&&r.date>today()?r.date:today(),done:!!r.done}));all('list').forEach(l=>drop(l.id));
+ all('rem').filter(r=>r.kind!=='Test'&&r.kind!=='Assignment').forEach(r=>put({...r,kind:'Test'}))};
 const migrate=()=>all('task').forEach(t=>{const tw=t.link&&items[t.link];
  if(tw&&tw.type==='rem'){put({...tw,diff:t.diff});drop(t.id)}
  else put({id:t.id,type:'rem',text:t.text,kind:'Assignment',date:t.day||today(),done:!!t.done,diff:t.diff})});
-/* events and reminders are deleted the day after they happen; finished work is deleted the day after it was checked off */
+/* events are deleted the day after they happen; finished work is deleted the day after it was checked off */
 const tidy=()=>all('rem').forEach(i=>{
  if(i.kind==='Assignment'){if(i.done){if(!i.doneOn)put({...i,doneOn:today()});else if(i.doneOn<today())drop(i.id)}}
  else if(i.date&&i.date<today())drop(i.id)});
@@ -800,7 +800,7 @@ $('gcal').onclick=async()=>{if(!API){openSync();return}
 $('gset').onclick=()=>openSync();$('gset').hidden=!API;
 const calMsg=m=>{$('calMsg').textContent=m||''};
 function paintSync(tok){$('calOn').hidden=!!tok;$('calLive').hidden=!tok;
- $('calTxt').textContent=tok?'Sync is on. Google checks for changes by itself, usually every few hours and sometimes up to a day.':'Turn this on and your events and reminders show up in Google Calendar by themselves, including changes and deletions.';
+ $('calTxt').textContent=tok?'Sync is on. Google checks for changes by itself, usually every few hours and sometimes up to a day.':'Turn this on and your events show up in Google Calendar by themselves, including changes and deletions.';
  if(tok){const u=location.origin+'/cal/'+tok+'.ics';$('calUrl').value=u;$('calGo').href=feedUrl(tok)}}
 async function openSync(){calMsg('');const L=all('rem').filter(r=>r.kind!=='Assignment'&&!r.done&&r.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
  const z=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,''),d8=k=>k.replace(/-/g,'');
