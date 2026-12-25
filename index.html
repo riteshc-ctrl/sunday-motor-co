@@ -445,8 +445,22 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
  #itemSet #idateWrap input,#itemSet #idateWrap:not([hidden])~#itimeWrap input{flex:1;width:auto;min-width:0;min-height:42px}}
 @media (max-width:560px){#itemSet #idateWrap{flex:1 1 100%}#itemSet #idate{flex:1}#itemSet #idateWrap:not([hidden])~#itimeWrap{flex:1}#itemSet #idateWrap:not([hidden])~#itimeWrap input{flex:1;width:auto;min-width:0}}
 /* finished: one solid line runs across, and Undo sits where the X was */
-#agenda li.done .what,#habits li.done .what{position:relative}
-#agenda li.done .what::after,#habits li.done .what::after{content:'';position:absolute;left:0;right:0;top:50%;top:calc(.5lh - 1px);border-top:2px solid var(--ink)}
+/* the line belongs to the whole row, so it runs through the difficulty and date too; its height follows the first line of the name */
+#agenda li.done,#habits li.done{position:relative}
+#agenda li.done .undo,#habits li.done .undo{width:62px;padding-left:0!important;padding-right:0!important;text-align:center}
+#habits li.done .what{display:block}
+/* everything sits level with the first line of the name, and every extra line of a long name is crossed out too */
+#agenda li.done,#habits li.done,#agenda li.done .chk1,#habits li.done .chk1{align-items:flex-start}
+#agenda li.done .chk1,#habits li.done .chk1{padding-top:4px}
+#agenda li.done .what,#habits li.done .what{background:repeating-linear-gradient(transparent 0 calc(.5lh - 1px),var(--ink) calc(.5lh - 1px) calc(.5lh + 1px),transparent calc(.5lh + 1px) 1lh) 0 1lh no-repeat}
+@media (min-width:1001px),(min-width:561px) and (max-width:760px){#agenda li.done .tag,#agenda li.done .dt{height:30px;display:flex;align-items:center}#agenda li.done .tag{height:22px;margin-top:4px}}
+#agenda li.done .what::before,#habits li.done .what::before{content:'';display:block;position:absolute;z-index:1;left:32px;right:70px;margin-top:10px;margin-top:calc(.5lh - 1px);border-top:2px solid var(--ink)}
+#agenda li.done .what:first-child::before{left:0}
+/* where the difficulty and date sit on a second row, that row is crossed out as well */
+@media (max-width:1000px) and (min-width:761px),(max-width:560px){#agenda li.done .tag,#agenda li.done .dt{align-self:center}#agenda li.done .dt::before{content:'';display:block;position:absolute;z-index:1;left:32px;right:0;margin-top:8px;margin-top:calc(.5lh - 1px);border-top:2px solid var(--ink)}}
+@media (min-width:561px) and (max-width:700px){#itemSet:has(#idateWrap:not([hidden])){gap:10px 12px}#itemSet:has(#idateWrap:not([hidden])) #ikindBtn{padding-left:14px;padding-right:14px}#itemSet #idateWrap input,#itemSet #idateWrap:not([hidden])~#itimeWrap input{padding-left:8px;padding-right:6px}}
+/* the three boxes share the full height beside the calendar and timer */
+@media (min-width:761px){.lists{display:flex;flex-direction:column}#agenda{margin-bottom:0;flex:2 1 auto;display:flex;flex-direction:column}#agenda .reg{flex:1 1 auto}#pgHabit{flex:1 1 auto;margin-bottom:0}}
 #agenda li.done .what,#habits li.done .what,li.done .tag,li.done .dt{color:var(--soft)}
 #agenda li.done .what b,#habits li.done .what b{text-decoration:none;opacity:.7;color:inherit}
 .undo{flex:none;border-color:var(--berry);color:var(--berry);padding:3px 11px!important;font-size:.82rem!important}
