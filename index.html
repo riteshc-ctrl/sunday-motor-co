@@ -486,6 +486,66 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 .clr{border:0;padding:2px 6px;font-family:var(--body);font-size:.75rem;color:var(--soft);text-decoration:underline}
 .dots{flex-wrap:wrap;justify-content:center;height:auto;min-height:6px;max-width:36px}.dots .off{opacity:.35}
 @media (max-width:1000px) and (min-width:761px),(max-width:560px){#agenda li.done .chk1{flex-basis:calc(100% - 96px)}}
+/* ===== polish: same layout, colors and text sizes; only finish. Delete this block to go back. ===== */
+:root{--sh1:0 1px 2px #2a150814,0 3px 10px #2a150812;--sh2:0 2px 4px #2a150814,0 14px 34px #2a150824;--woodt:#7a4a2c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sh1:0 1px 2px #0005,0 3px 10px #0003;--sh2:0 2px 4px #0005,0 14px 34px #0006;--woodt:#d9a777}}
+:root[data-theme="dark"]{--sh1:0 1px 2px #0005,0 3px 10px #0003;--sh2:0 2px 4px #0005,0 14px 34px #0006;--woodt:#d9a777}
+body{margin:0;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;background:radial-gradient(900px 420px at 50% 60px,color-mix(in srgb,var(--paper) 45%,var(--wall)),transparent) no-repeat var(--wall)}
+.awning{height:38px;-webkit-mask:none;mask:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='38'%3E%3Cpath d='M0 0h40v18a20 20 0 0 1-40 0z' fill='%238e3b46'/%3E%3Cpath d='M40 0h40v18a20 20 0 0 1-40 0z' fill='%23f7ead3'/%3E%3Cpath d='M0 0h80v5H0z' fill='%232a1508' fill-opacity='.12'/%3E%3C/svg%3E") 0 0/80px 38px round no-repeat;background-repeat:round no-repeat;filter:drop-shadow(0 4px 4px #2a150830)}
+.ticket{border-radius:10px 10px 18px 18px;box-shadow:var(--sh2)}
+/* buttons and boxes answer when you touch them */
+button,.pick span,input,select,#wdayWrap,.day{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,filter .15s}
+#pickRow button,.add,.mv,.undo,.splay,#ikindBtn,.ddmenu button,.month button,.pick span,#wdayWrap,#mmMode button,.mmbar button.ic,.board button{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,filter .15s,transform .1s}
+#pickRow button:active,.add:active,.mv:active,.undo:active,.splay:active,#ikindBtn:active,.ddmenu button:active,.month button:active,.pick:active span,#wdayWrap:active,.mmbar button.ic:active,.board button:active{transform:scale(.96)}
+@media (hover:hover){.add:hover,#ikindBtn:hover,.ddmenu button:hover{filter:brightness(1.07)}
+ #pickRow button:not([aria-selected=true]):hover,.month button:hover,.mv:hover,#wdayWrap:hover,.pick:hover input:not(:checked)+span{border-color:var(--woodt);background:color-mix(in srgb,var(--honey) 12%,var(--paper))}
+ .undo:hover{background:color-mix(in srgb,var(--berry) 10%,var(--paper))}.x:hover{color:var(--berry)}
+ .day:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--honey) 20%,transparent)}}
+.add,#pickRow button[aria-selected=true],#ikindBtn{box-shadow:0 2px 6px #2a150826}
+/* add row: every control is the same rounded shape */
+#taskText{border-radius:14px;padding-left:15px;background:color-mix(in srgb,#fff 45%,var(--paper))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #taskText{background:color-mix(in srgb,#000 16%,var(--paper))}}
+:root[data-theme="dark"] #taskText{background:color-mix(in srgb,#000 16%,var(--paper))}
+#itemSet .timew input,#habitSet select,#habitSet input{border-radius:999px;padding-left:15px;padding-right:13px}
+#taskText:focus,#itemSet .timew input:focus,#habitSet select:focus,#habitSet input:focus{border-color:var(--berry)}
+@media (max-width:560px){#itemSet .timew input{padding-left:11px;padding-right:8px;width:138px}}
+.ddmenu{border-radius:20px;box-shadow:var(--sh2)}
+/* Events, Work, Habits */
+.reg{border-radius:16px;box-shadow:var(--sh1)}
+.rdot{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 20%,transparent);margin:0 4px}
+.rn{min-width:26px;padding:1px 8px;border-radius:999px;text-align:center;background:color-mix(in srgb,var(--line) 32%,var(--paper))}
+#agenda li,#habits li{border-bottom-width:1.5px}
+#agenda .reg{display:flex;flex-direction:column}#agenda .mnone{margin:auto;padding:10px 0 14px;text-align:center}
+#pgHabit #habits:has(>.empty){align-self:center}
+li input[type=checkbox]{appearance:none;-webkit-appearance:none;border:2px solid color-mix(in srgb,var(--woodt) 60%,var(--line));border-radius:7px;background:var(--paper) center/15px no-repeat;cursor:pointer}
+li input[type=checkbox]:checked{border-color:var(--berry);background-color:var(--berry);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.3 3.3L13 4.6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+li input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}
+li input[type=checkbox]:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+/* calendar and timer */
+.day{border-radius:12px}.month button{box-shadow:var(--sh1)}
+.day[aria-pressed=true]{box-shadow:0 3px 8px #2a150833}.day[aria-pressed=true] .dots u{box-shadow:0 0 0 1.5px var(--paper)}
+.board{border-radius:16px;box-shadow:inset 0 0 26px #0006,var(--sh1)}
+.board .setrow input{background:#ffffff12;color:var(--chalk);border-color:#f1ede055}.board .setrow input:focus{border-color:var(--honey)}
+/* mind map */
+.mmside{border-radius:16px;box-shadow:var(--sh1)}
+@media (min-width:721px){.mmlay{align-items:stretch}}
+#mmNewF{border-style:dashed;text-align:center;color:var(--woodt)}#mmNewF:hover{background:color-mix(in srgb,var(--honey) 14%,var(--paper))}
+.mmf[aria-selected=true]{border-color:var(--honey);background:color-mix(in srgb,var(--honey) 20%,var(--paper))}
+.mmnr,.mmnr .mmnm{border-radius:10px}
+#mmMode,.mmbar button.ic{border-color:var(--line);box-shadow:var(--sh1)}
+.mmbar button.ic:not(.arm){color:var(--woodt)}
+#mmMode button[aria-pressed=true]{box-shadow:0 2px 6px #2a150833}
+#mmView{border-color:var(--line);border-radius:16px;background-color:color-mix(in srgb,var(--paper) 55%,var(--wall));box-shadow:inset 0 2px 14px #2a150814}
+#mmWorld{--c:var(--woodt)}#mmEdges path{stroke:var(--woodt);opacity:.7}
+.mmn{border-color:color-mix(in srgb,var(--woodt) 55%,var(--line));box-shadow:var(--sh2)}
+.mmh{background:color-mix(in srgb,var(--honey) 26%,var(--paper));border-radius:0}
+.mmn.mmkey{border-color:var(--berry)}.mmkey .mmh{background:var(--berry)}.mmkey .mmh button,.mmkey .mmgrip{color:var(--paper)!important}
+.mmh button:hover{background:#2a15081a}
+.mmrz{opacity:.4}
+#mmTools{border-color:var(--line);box-shadow:var(--sh2)}
+#mmEmpty{border-width:2px;border-radius:16px;gap:8px;background:color-mix(in srgb,var(--honey) 5%,var(--paper))}
+#mmEmpty::before{content:"";width:132px;height:84px;background:currentColor;opacity:.55;-webkit-mask:var(--mmart) center/contain no-repeat;mask:var(--mmart) center/contain no-repeat;--mmart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 84' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Crect x='44' y='4' width='44' height='28' rx='7'/%3E%3Crect x='4' y='54' width='38' height='26' rx='7'/%3E%3Crect x='90' y='54' width='38' height='26' rx='7'/%3E%3Cpath d='M58 32c0 14-35 8-35 22M74 32c0 14 35 8 35 22M53 14h26M53 22h16'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){button,.pick span,#wdayWrap{transition:none!important}button:active,.pick:active span,#wdayWrap:active{transform:none!important}}
 </style>
 
 <div class="awning" aria-hidden="true"></div>
@@ -1011,7 +1071,7 @@ function edges(){const m=M();if(!m){svg.textContent='';return}let h='';
 function build(){world.querySelectorAll('.mmn').forEach(e=>{ro.unobserve(e);e.remove()});notes={};svg.textContent='';
  const f=F(),p=M(),t=inTrash();
  $('mmBody').hidden=!f;$('mmCanvas').hidden=!p;$('mmEmpty').hidden=!!p;view.classList.toggle('trash',t);
- const em=!f?['No folders yet','Make a folder on the left, then press + New Note.']:t?['','']:['No notes in this folder','Press + New Note to start a writing space.'];
+ const em=!f?['No folders yet','Make a folder first, then tap the new note button.']:t?['','']:['No notes in this folder','Press + New Note to start a writing space.'];
  $('mmEmpty').querySelector('b').textContent=em[0];$('mmEmpty').querySelector('span').textContent=em[1];
  renderStrip();if(f)renderSettings();if(!p)return
  p.nodes.forEach(mkNode);applyView();edges()}
