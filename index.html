@@ -469,6 +469,10 @@ li input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--berr
 #wdayWrap svg{width:18px;height:18px;flex:none;color:var(--berry)}#wdayWrap:focus-within{outline:3px solid var(--honey);outline-offset:2px}
 #itemSet #wday{position:absolute;inset:0;width:100%;height:100%;min-width:0;opacity:0;cursor:pointer;margin:0;padding:0}
 #itemSet:has(#wdayWrap:not([hidden])){gap:10px 8px;justify-content:space-between}#itemSet:has(#wdayWrap:not([hidden])) .slot{margin-left:0}
+/* one row stays one row, so no empty second row is reserved under it, and the space above and below the row matches */
+@media (min-width:701px){#itemSet{flex-wrap:nowrap}}
+#panel{margin-bottom:0}.menu-grid{margin-top:0}
+.ddmenu{min-width:180px;padding:10px;gap:8px}.ddmenu button{text-align:center;padding:9px 18px}
 @media (max-width:700px){#itemSet:has(#wdayWrap:not([hidden])) .slot{margin-left:auto}}
 .reg .mv,#agenda li .tag{box-sizing:border-box;height:30px;min-width:80px;display:inline-flex;align-items:center;justify-content:center;font-size:.82rem!important;line-height:1}#agenda li.done .tag::before{margin-top:0!important}
 .mv{flex:none;border-color:var(--line);color:var(--woodt);background:transparent;padding:3px 11px!important;font-size:.82rem!important;white-space:nowrap}
